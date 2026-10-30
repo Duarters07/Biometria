@@ -84,7 +84,7 @@ Nenhuma modalidade isolada atinge 2,5e-10 com um FNMR utilizável, o que torna a
 
 | Etapa                   | Slides                                     |
 |-------------------------|--------------------------------------------|
-| 1 - Problem Definition  | (link)[https://canva.link/84q6i5iosr3ehhv] |
+| 1 - Problem Definition  | [Link](https://canva.link/84q6i5iosr3ehhv) |
 | 2 - System Architecture | - |
 | 3 - Implementation      | - |
 
