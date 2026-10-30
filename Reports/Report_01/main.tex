@@ -1,0 +1,161 @@
+\documentclass[11pt]{report}
+\usepackage[margin=1in]{geometry}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{textcomp}
+\usepackage{graphicx}
+\usepackage{tikz-cd}
+\usepackage{multicol}
+\usepackage{url}
+\usepackage[table]{xcolor}
+\usepackage{array}
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.5}
+\usepackage{longtable}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\rowcolors{2}{white}{gray!20} % Define as cores alternadas
+\setcounter{secnumdepth}{0}
+
+\usepackage{titlesec}
+
+% Força o comando \chapter a se comportar como uma seção (sem quebra de página)
+\titleclass{\chapter}{straight}
+
+% Modifica o formato do capítulo para remover o "Chapter X"
+\titleformat{\chapter}[hang]
+  {\normalfont\huge\bfseries} % Estilo do texto
+  {\thechapter.\ }             % O que aparece antes do título (ex: "1. ")
+  {0pt}                       % Espaço entre o número e o título
+  {}                          % Código executado antes do título
+
+% Ajusta o espaçamento antes e depois do título do capítulo
+\titlespacing*{\chapter}{0pt}{3.5ex plus 1ex minus .2ex}{2.3ex plus .2ex}
+
+\usepackage{listings}   % para lstlisting
+\usepackage{float}      % para o [H]
+\usepackage[hidelinks]{hyperref}  % \nameref nas secções não numeradas
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcommand{\optionalfigure}[2]{%
+\IfFileExists{#1}{\includegraphics[width=0.9\textwidth]{#1}}{\fbox{\parbox{0.85\textwidth}{\centering #2}}}%
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1\baselineskip}
+\setlength{\emergencystretch}{3em}
+\hfuzz=5pt
+\hbadness=10000
+\vbadness=10000
+
+\setcounter{tocdepth}{1}
+
+%================================
+% Atalhos do relatório
+%================================
+\definecolor{navy}{HTML}{1E2761}
+\definecolor{tealdk}{HTML}{046A5C}
+\definecolor{golddk}{HTML}{8A6D13}
+\definecolor{reddk}{HTML}{B3261E}
+\definecolor{slate}{HTML}{7A8CA8}
+
+\newcommand{\EUR}{\texteuro}
+\newcommand{\id}[1]{\textcolor{navy}{\texttt{\textbf{#1}}}}
+\newcommand{\num}[1]{\texttt{#1}}
+\newcommand{\Hg}{\textcolor{tealdk}{\textbf{H}}}
+\newcommand{\Mg}{\textcolor{slate}{\textbf{M}}}
+\newcommand{\Lg}{\textcolor{reddk}{\textbf{L}}}
+\newcommand{\yes}{\textcolor{tealdk}{\textbf{selected}}}
+\newcommand{\no}{\textcolor{slate}{rejected}}
+\newcommand{\upg}{\textcolor{golddk}{\textbf{upgrade path}}}
+
+% Caixa de destaque: barra colorida à esquerda
+\newenvironment{callout}[1][navy]{%
+  \par\nobreak\vspace{0.3\baselineskip}\noindent
+  \begin{tabular}{@{}p{0.35em}@{\hspace{0.9em}}L{\dimexpr\linewidth-2.4em\relax}@{}}
+  \cellcolor{#1}\rule{0pt}{1.1em} &
+}{%
+  \end{tabular}\par\vspace{0.3\baselineskip}
+}
+
+\begin{document}
+
+
+\begin{titlepage}
+    \begin{center}
+        \Large Departamento de Eletrónica, Telecomunicações e Informática\\da Universidade de Aveiro\\
+        \vspace{15mm}
+        \begin{figure}[h]
+        \center
+        \includegraphics[height=80pt]{./imgs/uaveiro}
+        \end{figure}
+        \vspace{35mm}
+        \Huge\textbf{Access Control System for Executive Management \& High-Security Vault}\\
+        \vspace{5mm}
+        \LARGE Report 1 --- Problem Definition\\
+        \vspace{10mm}
+        \LARGE Duarte Santos (113304), Tiago Garcia, Miguel Reis, Diogo Silva \\
+        \vspace{50mm}
+        \Large\today
+    \end{center}
+\end{titlepage}
+
+
+%================================
+% abstract
+%================================
+\begin{abstract}
+\noindent
+
+This report defines the problem for Project 5, the design of a biometric access control
+system for FinCorp S.A., covering two zones with opposite risk profiles: an Executive
+Suite on floor 15 used continuously by 12 board members, and a high-security Vault on
+floor $-2$ accessed once or twice a week by 4 signatories under 50 lux. The client has
+suffered two intrusions, an RFID card cloning and a social-engineered PIN, and the Board
+has decided to remove cards and PINs entirely. That decision is shown to be the decisive
+technical constraint: without a credential the system must run in identification mode, so
+the per-comparison false accept rate must be $N$ times stricter than the headline figure,
+yielding derived requirements of \num{8.3e-6} for the suite and \num{2.5e-10} for the
+vault. No single modality reaches the latter at a usable false non-match rate, which makes
+multibiometric fusion mandatory rather than optional. Iris and palm vein are selected
+after re-weighting the seven classical factors against the client's own constraints,
+with iris used multi-instance at both zones because a binocular camera is one sensor
+capturing two instances, and therefore the only affordable second factor under the
+\EUR20\,000 ceiling. Decision-level AND fusion yields a modelled system FAR of
+\num{1.2e-7} at the suite and \num{3.6e-13} at the vault, at false reject rates of
+1.89\,\% and 3.02\,\%. A sensitivity analysis shows the architecture survives one order of
+magnitude of vendor optimism and fails at two. Every performance figure in this report is
+a provisional placeholder pending ISO/IEC 19795 datasheets, and the report states
+explicitly why a FAR of \num{1e-9} can be modelled but never measured on site.
+
+\end{abstract}
+
+
+%=================================
+% List of Content
+%=================================
+\tableofcontents
+%\listoffigures
+\listoftables
+\newpage
+
+
+%================================
+% Structure
+%================================
+\include{body}
+
+
+\begin{thebibliography}{9}
+\bibitem{jain2008} A.~K. Jain, P.~Flynn and A.~A. Ross (eds.). \textit{Handbook of Biometrics}. Springer, 2008.
+\bibitem{ross2006} A.~A. Ross, K.~Nandakumar and A.~K. Jain. \textit{Handbook of Multibiometrics}. Springer, 2006.
+\bibitem{hollingsworth2009} K.~Hollingsworth, K.~W. Bowyer and P.~J. Flynn. \textit{Pupil dilation degrades iris biometric performance}. Computer Vision and Image Understanding, vol.~113, no.~1, pp.~150--157, 2009.
+\bibitem{iso19795} ISO/IEC 19795-1. \textit{Information technology --- Biometric performance testing and reporting --- Part 1: Principles and framework}.
+\bibitem{iso30107} ISO/IEC 30107-3. \textit{Information technology --- Biometric presentation attack detection --- Part 3: Testing and reporting}.
+\bibitem{gdpr} União Europeia. \textit{Regulation (EU) 2016/679 (General Data Protection Regulation)}, Articles 5, 9, 17 and 25.
+\end{thebibliography}
+
+\end{document}
