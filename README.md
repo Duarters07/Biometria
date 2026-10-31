@@ -6,7 +6,7 @@
 
 - Duarte Santos (113304);
 - Tiago Garcia (xxxxxx);
-- Miguel Reis (xxxxxx);
+- Miguel Reis (108545);
 - Diogo Silva (108212);
 
 ---
