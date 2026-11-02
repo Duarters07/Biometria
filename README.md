@@ -2,10 +2,10 @@
 
 **Access Control System for Executive Management & High-Security Vault**
 
-**Grupo:** 
+**Grupo:**
 
 - Duarte Santos (113304);
-- Tiago Garcia (xxxxxx);
+- Tiago Garcia (114184);
 - Miguel Reis (108545);
 - Diogo Silva (108212);
 
@@ -69,9 +69,9 @@ Nenhuma modalidade isolada atinge 2,5e-10 com um FNMR utilizável, o que torna a
 ├── Reports/
 │   ├── Report_01/                              Problem Definition - LaTeX, compila com `make`
 │   │   ├── main.tex
-│   │   ├── body.tex 
+│   │   ├── body.tex
 │   │   ├── imgs/
-│   │   └── build/ 
+│   │   └── build/
 │   ├── Report_02/                              System Architecture (por começar)
 │   └── Report_03/                              Implementation (por começar)
 │
