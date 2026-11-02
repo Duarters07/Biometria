@@ -197,19 +197,19 @@ not buying security we already have.
 **Step 1 - multi-instance AND across the two eyes:**
 ```
 FMR_iris2  = 3e-5 × 3e-5                     = 9e-10
-FNMR_iris2 = 1 − (1 − 0.0078)²               = 1.546 %
+FNMR_iris2 = 1 − (1 − 0.0078)²               = 1.554 %
 ```
 
 **Step 2 - multimodal AND with palm vein:**
 ```
 FMR_comp  = 9e-10 × 1e-4                     = 9e-14
-FNMR_comp = 1 − (1 − 0.01546)(1 − 0.005)     = 2.038 %
+FNMR_comp = 1 − (1 − 0.01554)(1 − 0.005)     = 2.046 %
 ```
 
 **Step 3 - apply 1:N over the 4 signatories, and FTA (assume 1.0 %, two gestures):**
 ```
 FAR_system = 4 × 9e-14                       = 3.6e-13  ✅  vs  ≤ 1e-9   (margin ≈ 2 800×)
-FRR        = 0.010 + 0.990 × 0.02038         = 3.02 %   ✅  vs  ≤ 5 %    (A-03)
+FRR        = 0.010 + 0.990 × 0.02046         = 3.03 %   ✅  vs  ≤ 5 %    (A-03)
 ```
 
 **Friction (C-01):** exactly **two contactless gestures** - look at the iris camera,
@@ -244,7 +244,7 @@ FRR = 0.010 + 0.990 × 0.0562 = 6.56 %   ❌  breaches A-03 (≤ 5 %)
 | 1 eye, at budget | 2.5e-10 | 1e-9 | **1×** | 3.71 % ✅ | ❌ → 1e-7 |
 | 1 eye, with margin | 2.5e-11 | 1e-10 | 10× | **6.56 %** ❌ | ❌ |
 | 2 eyes @ 1e-5 | 1e-14 | 4e-14 | 25 000× | 4.43 % ✅ | ✅ |
-| **2 eyes @ 3e-5 (chosen)** | **9e-14** | **3.6e-13** | **2 800×** | **3.02 %** ✅ | ✅ |
+| **2 eyes @ 3e-5 (chosen)** | **9e-14** | **3.6e-13** | **2 800×** | **3.03 %** ✅ | ✅ |
 
 **With one eye you can have the FAR target or a safety margin, but not both.** The
 chosen design gets both, *and* a lower FRR than the single-eye option.
@@ -286,7 +286,7 @@ The real case for palm vein is three-fold, and only the first is arithmetic:
 |---|---|---|
 | FAR_system | 4e-10 ✅ | **3.6e-13** ✅ |
 | Margin vs 1e-9 | 2.5× | **2 800×** |
-| FRR | 3.46 % | **3.02 %** |
+| FRR | 3.46 % | **3.03 %** |
 | Survives ×10 vendor optimism | **❌ 4e-8** | ✅ 3.6e-10 |
 | Independent attack surfaces | **1** | **2** |
 | User gestures | 1 | 2 |
@@ -305,7 +305,7 @@ unrelated artefacts. This argument does not appear anywhere in the FAR arithmeti
 arguably more important than it at a vault door.
 
 **3 — FRR is not the price.** The counter-intuitive result: the multimodal design has a
-*lower* FRR (3.02 %) than the iris-only design (3.46 %), despite the extra gesture.
+*lower* FRR (3.03 %) than the iris-only design (3.46 %), despite the extra gesture.
 Adding palm vein lets us relax each eye from 1e-5 to 3e-5, and the FNMR bought back by
 that relaxation (1.50 % → 0.78 % per eye) exceeds the 0.5 % that palm vein costs. The
 second modality is close to free in convenience terms; what it costs is **hardware and a
@@ -370,14 +370,14 @@ t          = capture ≈ 1 s + PAD + match     < 2 s      ⚠️  to be verified
 >    figure.
 >
 > **Design freedom still available.** τ_suite can be relaxed from per-eye FMR 1e-4 up to
-> **2.9e-4** and still survive ×10 vendor optimism:
+> **2.88e-4** and still survive ×10 vendor optimism:
 > ```
-> 12 × (10 f)² ≤ 1e-4   ⇒   f ≤ 2.9e-4
+> 12 × (10 f)² ≤ 1e-4   ⇒   f ≤ 2.88675e-4 (approximately)
 > ```
 > Moving down the DET curve in that window buys FNMR headroom at the cost of FAR margin we
 > demonstrably do not need. We cannot quantify the gain without a real DET curve, so
 > **Report 2 must pick τ_suite from measured data**, maximising FNMR headroom subject to
-> `f ≤ 2.9e-4` — rather than inheriting 1e-4, which was chosen here only as a round
+> `f ≤ 2.88e-4` — rather than inheriting 1e-4, which was chosen here only as a round
 > placeholder.
 >
 > **If the measured on-the-move figures miss those two ceilings**, the escalation order is:
@@ -413,13 +413,13 @@ iris (1e-4 / 0.7 %)  :  d' = 3.719 + 2.457 = 6.176
 face (1e-4 / 2.0 %)  :  d' = 3.719 + 2.054 = 5.773
 
 sum rule     : d'_fused = (6.176 + 5.773)/√2 = 8.45
-optimal      : d'_fused = √(6.176² + 5.773²) = 8.45      (they coincide here)
+optimal      : d'_fused = √(6.176² + 5.773²) = 8.45      (both round to 8.45)
 ```
 Evaluated **at the same FAR as the iris-only design** (FMR_comp = 1e-8, Q⁻¹ = 5.612):
 ```
 FNMR_fused = Q(8.45 − 5.612) = Q(2.838) ≈ 0.23 %      vs  1.40 % for iris-only
 ```
-⇒ roughly a **6× reduction in false rejections at identical security**. That is the
+⇒ roughly a **6× reduction in comparison FNMR at identical comparison FMR**. That is the
 property AND and OR cannot deliver.
 
 > ⚠️ **Honesty caveat, to be written into the report.** The equal-variance Gaussian
@@ -564,7 +564,7 @@ mandate, with supervised enrolment.
 Two different architectures, because the two zones have opposite failure costs:
 - **Vault** - multi-instance AND (two eyes) nested in multimodal AND (iris + palm vein),
   at **decision level**. Delivers FAR_system = 3.6e-13 against a 1e-9 target, with
-  FRR = 3.02 % and only two contactless gestures.
+  FRR = 3.03 % and only two contactless gestures.
 - **Suite** - multi-instance AND (two eyes) at a relaxed threshold, also at **decision
   level**. Delivers FAR_system = 1.2e-7 against a 1e-4 target, with FRR = 1.89 % and no
   second sensor, which is what keeps the design inside the €20,000 budget. Score-level

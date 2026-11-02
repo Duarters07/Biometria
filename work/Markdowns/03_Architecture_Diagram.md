@@ -133,7 +133,7 @@ flowchart TB
     B7{"<b>MULTI-INSTANCE AND</b><br/>left eye × right eye<br/>3e-5 × 3e-5 = 9e-10"}
     B8["Matcher — palm vein<br/>1:N over 4 · FMR 1e-4"]
     B9{"<b>MULTIMODAL AND</b><br/>decision level<br/>threshold τ_vault"}
-    B10["FMR_comp = 9e-14<br/><b>FAR_sys = 4 × 9e-14 = 3.6e-13</b> ✓<br/>FRR = 3.02% · 2 gestures · ~5 s"]
+    B10["FMR_comp = 9e-14<br/><b>FAR_sys = 4 × 9e-14 = 3.6e-13</b> ✓<br/>FRR = 3.03% · 2 gestures · ~5 s"]
     B1 --> B3
     B2 --> B4
     B3 --> B5
@@ -220,7 +220,7 @@ every point that earns marks and drops the rest:
                  │                   │  τ_vault               │
                  │                   └───────────┬────────────┘
    FAR = 12 x 1e-8 = 1.2e-7 ✓         FAR = 4 x 9e-14 = 3.6e-13 ✓
-   FRR = 1.89 %  ✓   t < 2 s            FRR = 3.02 %  2 gestures
+   FRR = 1.89 %  ✓   t < 2 s            FRR = 3.03 %  2 gestures
                  │                                │
                  └───────────────┬────────────────┘
                                  │
