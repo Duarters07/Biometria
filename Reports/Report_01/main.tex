@@ -1,66 +1,69 @@
-\documentclass[11pt]{report}
-\usepackage[margin=1in]{geometry}
+\documentclass[a4paper,11pt]{article}
+
+%================================================================
+% Geometry and typography
+%================================================================
+\usepackage[margin=2.3cm,top=2.4cm,bottom=2.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
 \usepackage[english]{babel}
+\usepackage{microtype}
 \usepackage{amsmath}
 \usepackage{amssymb}
-\usepackage{enumitem}
-\usepackage{textcomp}
 \usepackage{graphicx}
-\usepackage{tikz-cd}
-\usepackage{multicol}
-\usepackage{url}
-\usepackage[table]{xcolor}
+\usepackage{booktabs}
 \usepackage{array}
-\setlength{\tabcolsep}{2pt}
-\renewcommand{\arraystretch}{1.5}
-\usepackage{longtable}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{tikz}
 \usepackage{pgfplots}
+\usepackage{titlesec}
+\usepackage{longtable}
+\usepackage[hidelinks]{hyperref}
+
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\usepgfplotslibrary{polar}
 \pgfplotsset{compat=1.18}
 \rowcolors{2}{white}{gray!20} % Define as cores alternadas
-\setcounter{secnumdepth}{0}
 
-\usepackage{titlesec}
-
-% Força o comando \chapter a se comportar como uma seção (sem quebra de página)
-\titleclass{\chapter}{straight}
-
-% Modifica o formato do capítulo para remover o "Chapter X"
-\titleformat{\chapter}[hang]
-  {\normalfont\huge\bfseries} % Estilo do texto
-  {\thechapter.\ }             % O que aparece antes do título (ex: "1. ")
-  {0pt}                       % Espaço entre o número e o título
-  {}                          % Código executado antes do título
-
-% Ajusta o espaçamento antes e depois do título do capítulo
-\titlespacing*{\chapter}{0pt}{3.5ex plus 1ex minus .2ex}{2.3ex plus .2ex}
-
-\usepackage{listings}   % para lstlisting
-\usepackage{float}      % para o [H]
-\usepackage[hidelinks]{hyperref}  % \nameref nas secções não numeradas
-
-\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
-\newcommand{\optionalfigure}[2]{%
-\IfFileExists{#1}{\includegraphics[width=0.9\textwidth]{#1}}{\fbox{\parbox{0.85\textwidth}{\centering #2}}}%
-}
-
+%================================================================
+% Density. The previous version set parskip to a full baseline,
+% which is what produced the white space.
+%================================================================
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{1\baselineskip}
+\setlength{\parskip}{0.42\baselineskip}
 \setlength{\emergencystretch}{3em}
-\hfuzz=5pt
-\hbadness=10000
-\vbadness=10000
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{5pt}
+\captionsetup{font=small,labelfont=bf}
+\captionsetup[table]{position=top,skip=5pt}
+\captionsetup[figure]{position=bottom,skip=5pt}
+\setlist[itemize]{nosep,topsep=2pt,leftmargin=1.4em,label=\textbf{\textendash}}
+\hbadness=10000 \vbadness=10000 \hfuzz=4pt
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.75}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 3pt}
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
 
-\setcounter{tocdepth}{1}
-
-%================================
-% Atalhos do relatório
-%================================
 \definecolor{navy}{HTML}{1E2761}
 \definecolor{tealdk}{HTML}{046A5C}
 \definecolor{golddk}{HTML}{8A6D13}
 \definecolor{reddk}{HTML}{B3261E}
 \definecolor{slate}{HTML}{7A8CA8}
+\definecolor{icegrey}{HTML}{EEF1F6}
+
+\titleformat{\section}{\normalfont\Large\bfseries\color{navy}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{navy!80!black}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.9ex plus .4ex minus .2ex}{0.9ex}
+\titlespacing*{\subsection}{0pt}{1.4ex plus .3ex minus .2ex}{0.5ex}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
 
 \newcommand{\EUR}{\texteuro}
 \newcommand{\id}[1]{\textcolor{navy}{\texttt{\textbf{#1}}}}
@@ -72,90 +75,56 @@
 \newcommand{\no}{\textcolor{slate}{rejected}}
 \newcommand{\upg}{\textcolor{golddk}{\textbf{upgrade path}}}
 
-% Caixa de destaque: barra colorida à esquerda
-\newenvironment{callout}[1][navy]{%
-  \par\nobreak\vspace{0.3\baselineskip}\noindent
-  \begin{tabular}{@{}p{0.35em}@{\hspace{0.9em}}L{\dimexpr\linewidth-2.4em\relax}@{}}
-  \cellcolor{#1}\rule{0pt}{1.1em} &
-}{%
-  \end{tabular}\par\vspace{0.3\baselineskip}
+\pgfplotsset{
+  bioaxis/.style={
+    width=\linewidth, height=5.4cm,
+    tick align=outside, tick pos=left,
+    grid=major, grid style={icegrey, line width=0.4pt},
+    label style={font=\small}, tick label style={font=\footnotesize},
+    legend style={font=\footnotesize, draw=none, fill=none},
+    axis line style={slate}, every axis plot/.append style={line width=1pt},
+  }
 }
 
 \begin{document}
 
-
 \begin{titlepage}
-    \begin{center}
-        \Large Departamento de Eletrónica, Telecomunicações e Informática\\da Universidade de Aveiro\\
-        \vspace{15mm}
-        \begin{figure}[h]
-        \center
-        \includegraphics[height=80pt]{./imgs/uaveiro}
-        \end{figure}
-        \vspace{35mm}
-        \Huge\textbf{Access Control System for Executive Management \& High-Security Vault}\\
-        \vspace{5mm}
-        \LARGE Report 1 --- Problem Definition\\
-        \vspace{10mm}
-        \LARGE Duarte Santos (113304), Tiago Garcia, Miguel Reis, Diogo Silva \\
-        \vspace{50mm}
-        \Large\today
-    \end{center}
+\centering
+{\large Departamento de Eletr\'onica, Telecomunica\c{c}\~oes e Inform\'atica\\
+Universidade de Aveiro\par}
+\vspace{14mm}
+\includegraphics[height=74pt]{./imgs/uaveiro}\par
+\vspace{26mm}
+{\huge\bfseries Access Control System for Executive\\[2mm] Management and High-Security Vault\par}
+\vspace{7mm}
+{\Large Report 1 - Problem Definition\par}
+\vspace{10mm}
+{\large Biometrics (41788) - Project 5 - Group 1\par}
+\vspace{4mm}
+{\large Duarte Santos (113304), Tiago Garcia,\\ Miguel Reis, Diogo Silva\par}
+\vfill
+{\large\today\par}
 \end{titlepage}
 
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
 
-%================================
-% abstract
-%================================
-\begin{abstract}
-\noindent
+This report defines the design of a biometric access control system for FinCorp S.A. The system covers two zones with opposite risk profiles, an Executive Suite on floor 15 used continuously by twelve board members and a high-security Vault on floor $-2$ entered once or twice a week by four signatories under 50 lux. The client has suffered two intrusion attempts, an RFID card cloning and a social-engineered PIN, and the Board has decided to remove cards and PINs entirely. That decision turns out to be the decisive technical constraint. No single modality reaches the latter at a usable false non-match rate (\num{8.3e-6} for the suite and \num{2.5e-10} for the vault), which makes multibiometric fusion mandatory rather than optional. Iris and palm vein are selected after re-weighting the seven classical factors against the client's own constraints, with iris used multi-instance in both zones because a binocular camera is one sensor capturing two instances and therefore the only second factor affordable under the \EUR20\,000 ceiling.
 
-This report defines the problem for Project 5, the design of a biometric access control
-system for FinCorp S.A., covering two zones with opposite risk profiles: an Executive
-Suite on floor 15 used continuously by 12 board members, and a high-security Vault on
-floor $-2$ accessed once or twice a week by 4 signatories under 50 lux. The client has
-suffered two intrusions, an RFID card cloning and a social-engineered PIN, and the Board
-has decided to remove cards and PINs entirely. That decision is shown to be the decisive
-technical constraint: without a credential the system must run in identification mode, so
-the per-comparison false accept rate must be $N$ times stricter than the headline figure,
-yielding derived requirements of \num{8.3e-6} for the suite and \num{2.5e-10} for the
-vault. No single modality reaches the latter at a usable false non-match rate, which makes
-multibiometric fusion mandatory rather than optional. Iris and palm vein are selected
-after re-weighting the seven classical factors against the client's own constraints,
-with iris used multi-instance at both zones because a binocular camera is one sensor
-capturing two instances, and therefore the only affordable second factor under the
-\EUR20\,000 ceiling. Decision-level AND fusion yields a modelled system FAR of
-\num{1.2e-7} at the suite and \num{3.6e-13} at the vault, at false reject rates of
-1.89\,\% and 3.02\,\%. A sensitivity analysis shows the architecture survives one order of
-magnitude of vendor optimism and fails at two. Every performance figure in this report is
-a provisional placeholder pending ISO/IEC 19795 datasheets, and the report states
-explicitly why a FAR of \num{1e-9} can be modelled but never measured on site.
+\vspace{2mm}
+{\small\tableofcontents}
 
-\end{abstract}
-
-
-%=================================
-% List of Content
-%=================================
-\tableofcontents
-%\listoffigures
-\listoftables
-\newpage
-
-
-%================================
-% Structure
-%================================
+\clearpage
 \include{body}
 
-
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}
 \bibitem{jain2008} A.~K. Jain, P.~Flynn and A.~A. Ross (eds.). \textit{Handbook of Biometrics}. Springer, 2008.
 \bibitem{ross2006} A.~A. Ross, K.~Nandakumar and A.~K. Jain. \textit{Handbook of Multibiometrics}. Springer, 2006.
-\bibitem{hollingsworth2009} K.~Hollingsworth, K.~W. Bowyer and P.~J. Flynn. \textit{Pupil dilation degrades iris biometric performance}. Computer Vision and Image Understanding, vol.~113, no.~1, pp.~150--157, 2009.
-\bibitem{iso19795} ISO/IEC 19795-1. \textit{Information technology --- Biometric performance testing and reporting --- Part 1: Principles and framework}.
-\bibitem{iso30107} ISO/IEC 30107-3. \textit{Information technology --- Biometric presentation attack detection --- Part 3: Testing and reporting}.
-\bibitem{gdpr} União Europeia. \textit{Regulation (EU) 2016/679 (General Data Protection Regulation)}, Articles 5, 9, 17 and 25.
+\bibitem{hollingsworth2009} K.~Hollingsworth, K.~W. Bowyer and P.~J. Flynn. \textit{Pupil dilation degrades iris biometric performance}. Computer Vision and Image Understanding, vol.~113, no.~1, pp.~150-157, 2009.
+\bibitem{iso19795} ISO/IEC 19795-1. \textit{Information technology, biometric performance testing and reporting, Part 1: Principles and framework}.
+\bibitem{iso30107} ISO/IEC 30107-3. \textit{Information technology, biometric presentation attack detection, Part 3: Testing and reporting}.
+\bibitem{gdpr} European Union. \textit{Regulation (EU) 2016/679 (General Data Protection Regulation)}, Articles 5, 9, 17 and 25.
 \end{thebibliography}
 
 \end{document}
