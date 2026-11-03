@@ -55,6 +55,24 @@ Two physically and operationally distinct access points, under one system:
 
 ---
 
+## 4. Assumptions
+
+The client's memo leaves several things unstated. Where a choice had to be made, it is
+recorded here rather than buried in a calculation. Each is a point a reviewer may
+legitimately challenge.
+
+| ID | Assumption | Why, and what it costs if wrong |
+|---|---|---|
+| **A-02** | **Enrolment is supervised.** An operator is present, multiple samples are taken, and quality is checked before a template is committed. | The population is 12 known, cooperative employees. Makes FTE manageable and exceptions immediately visible. If enrolment were unsupervised, FTE and FTA figures would both degrade. |
+| **A-03** | **Vault FRR ceiling of 5 %.** The client specifies no FRR for the vault. | C-01 warns that a slow or unreliable vault gets propped open, so an unbounded FRR is not actually acceptable to him - he simply did not say so. A looser ceiling would let us buy more FAR margin; a tighter one would break the chosen operating point. |
+| **A-04** | **The client's FAR targets are system (per-transaction) rates, not per-comparison rates.** So `1e-4` and `1e-9` are the probabilities that *the door wrongly opens*, and the per-comparison requirement is these divided by N (section 6). | **He never says which.** Four reasons for this reading: (1) he states FAR paired with FRR, and FRR is unambiguously per-transaction ("I cannot have the CEO locked outside"); (2) he glosses `1e-9` as "1 in a billion" and ties it to "if an unauthorized person gains entry" - an event at a door, not a template comparison; (3) in ISO/IEC 19795, FAR/FRR *are* the transaction-level rates (FMR/FNMR are the comparison-level ones), so taking his words literally is the standard-conformant reading; (4) the brief states the client is deliberately **not** a domain expert. **If wrong**, every per-comparison target is 4x (vault) / 12x (suite) stricter than it needed to be - we over-deliver. The opposite error would ship a non-compliant vault. |
+
+> **A-01 is unassigned.** The identifier is not used anywhere in the project documents;
+> the slot is left open rather than renumbering A-02/A-03, which are cited in
+> `02_Modality_Matrix_and_Fusion.md`, `03_Architecture_Diagram.md` and `04_Report1_A3.md`.
+
+---
+
 ## 6. Derived requirements (the 1:N problem)
 
 Because of F-GLB-01 the system runs in identification mode. For N enrolled users and independent comparisons:
@@ -63,7 +81,7 @@ Because of F-GLB-01 the system runs in identification mode. For N enrolled users
 FAR_system = 1 - (1 - FAR_comparison)^N  ~=  N * FAR_comparison
 ```
 
-Applying this to the client's targets:
+Applying this to the client's targets, **read as system rates per A-04**:
 
 | ID       | Zone  | N  | Required FAR_system | **Required FAR per comparison** |
 |----------|-------|----|---------------------|---------------------------------|
