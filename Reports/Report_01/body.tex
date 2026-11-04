@@ -67,11 +67,7 @@ The Board's response was to eliminate cards and PINs entirely and move to biomet
 
 \vspace{1cm}
 
-We do not treat an unspecified requirement as an absent one. For the vault we propose an
-FRR ceiling of 5\,\%, recorded as assumption \id{A-03}, because \id{C-01} warns that a
-vault which rejects its own signatories will be left propped open, and we measure FTE and
-FTA explicitly rather than assuming them away. Both proposals are flagged for client
-confirmation.
+It should be noted that unspecified requirements are not treated as absent. For the vault, we propose an FRR upper limit of 5\%, recorded as an assumption in the report document under \id{A-03}, because \id{C-01} warns that a vault that rejects its own authorised signatories will be left open. We also measure FTE and FTA explicitly rather than assuming their values.
 
 \begin{table}[htbp]
 \centering\small
@@ -132,42 +128,6 @@ govern the rest of this project.
 \end{tabular}
 \end{table}
 
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}
-\begin{axis}[bioaxis, width=0.95\linewidth, height=6.2cm, ymode=log,
-  xlabel={Enrolled population $N$ searched at the door},
-  ylabel={$\mathrm{FAR}_{\text{system}}$},
-  xmin=1, xmax=20, ymin=1e-14, ymax=3e-2,
-  ytick={1e-13,1e-11,1e-9,1e-7,1e-5,1e-3},
-  legend cell align=left,
-  legend style={font=\scriptsize,draw=none,fill=white,fill opacity=0.85,
-                text opacity=1,at={(0.98,0.03)},anchor=south east}]
-\addplot[navy,domain=1:20,samples=20]{x*1e-4};
-\addlegendentry{single unit at FMR \num{1e-4}}
-\addplot[tealdk,domain=1:20,samples=20]{x*1e-5};
-\addlegendentry{single unit at FMR \num{1e-5}}
-\addplot[golddk,domain=1:20,samples=20]{x*1e-8};
-\addlegendentry{two irides AND at \num{1e-4} each}
-\addplot[reddk,domain=1:20,samples=20]{x*9e-14};
-\addlegendentry{vault design, \num{9e-14} per comp.}
-\addplot[black,dashed,line width=0.7pt,domain=1:20,samples=2]{1e-4};
-\addlegendentry{\id{P-EXE-01} target}
-\addplot[black,dotted,line width=0.9pt,domain=1:20,samples=2]{1e-9};
-\addlegendentry{\id{P-VLT-01} target}
-\draw[slate,line width=0.6pt] (axis cs:12,1e-14) -- (axis cs:12,3e-2);
-\node[slate,font=\scriptsize,anchor=north west] at (axis cs:12.3,1.6e-2) {$N=12$ suite};
-\draw[slate,line width=0.6pt] (axis cs:4,1e-14) -- (axis cs:4,3e-2);
-\node[slate,font=\scriptsize,anchor=north west] at (axis cs:4.3,1.6e-2) {$N=4$ vault};
-\end{axis}
-\end{tikzpicture}
-\caption{The 1:N penalty. Every curve is a straight line of slope one on these axes, because
-the system rate grows linearly with the number of templates searched. A single iris at FMR
-\num{1e-5} is well inside the suite target at $N=1$ and crosses it before $N=12$, which is
-why the obvious answer fails in the easier zone.}
-\label{fig:1n}
-\end{figure}
-
 Three consequences follow. The first is that the obvious solution already fails: a unit
 specified at FMR \num{1e-4} and deployed over twelve users delivers a system FAR of about
 \num{1.2e-3}, missing \id{P-EXE-01} by more than an order of magnitude.
@@ -185,44 +145,6 @@ the gallery to the zone before matching. Matching first and checking authorisati
 afterwards would make $N=12$ at the vault and tighten \id{D-VLT-01} threefold for no
 benefit.
 
-\section{Challenges}
-\label{sec:challenges}
-
-Seven challenges follow from the requirements, and they are the backbone of everything
-after this section.
-
-The first is that \textbf{a credential is not an identity}. A token is a proxy, and once
-the proxy is copied the system is blind. A biometric measures the trait itself, which is
-statistical rather than binary but is bound to the person.
-
-The second is that \textbf{removing the cards forces 1:N identification}, as Section~\ref{sec:derived} derives. The client asked for convenience and received, free of
-charge, a requirement $N$ times harder.
-
-The third is that \textbf{no single modality reaches \num{2.5e-10} at a usable FNMR}. The
-caveat matters more than the number. Any modality can reach an arbitrarily low FMR simply
-by raising the threshold, so the claim is not that \num{2.5e-10} is unreachable but that it
-is unreachable while still admitting legitimate users. Published iris operating points
-roughly double FNMR for each order of magnitude removed from FMR, and the vault requirement
-sits four and a half orders below a comfortable single-eye point. Fusion is therefore not a
-design preference but the only way across the gap.
-
-The fourth is that \textbf{a circumvented system is not a secure system}. If the suite
-reader takes longer than two seconds the executives will prop the door open, and if the
-vault procedure is cumbersome it will be left unlocked. A bypassed system has an effective
-FAR of 1, which dwarfs every figure in this report.
-
-The fifth is that \textbf{biometrics cannot be reissued}. A stolen card is cancelled and
-replaced for a few euros, while a compromised iris cannot be replaced at all. Template
-protection is consequently a design requirement rather than a late addition.
-
-The sixth is that \textbf{vendor figures are not evidence}. This is the 2024 lesson,
-formalised as \id{C-05}, and it is why every performance figure in this report is
-given as a provisional placeholder carrying its margin rather than as a single number.
-
-The seventh is \textbf{ambient light at the vault}. At 50 lux anything relying on visible
-light is structurally disadvantaged, and as Section~\ref{sec:pupil} shows, near-infrared
-imaging solves less of this than it first appears.
-
 \section{Modality Selection}
 \label{sec:modality}
 
@@ -231,16 +153,13 @@ Universality asks whether every person possesses the trait, uniqueness whether i
 sufficiently between people, and permanence whether it is stable over time. Collectability
 asks whether it can be measured conveniently, performance covers the accuracy, speed and
 robustness achievable, and acceptability asks whether users will willingly present it. The
-seventh is circumvention, which asks how easily the system can be fooled.
-
-We score \textbf{circumvention resistance}, where high is good. Jain's own tables score
-circumvention, where high is bad. It is the same word with the opposite sign and an easy
-way to misread a row, so every value in the last column of Table~\ref{tab:matrix} is
-flipped relative to the source. The ratings themselves are our own reading of the
-literature rather than a table reproduced from a standard, and Report 2 replaces them with
-measured figures from the NIST IREX, FRVT and FpVTE evaluations. Until then the matrix is
-a screening tool and not evidence, which is exactly how \id{C-05} requires us to treat
-anything we have not measured.
+seventh is circumvention, which asks how easily the system can be fooled. We score
+\textbf{circumvention resistance}, where high is good, which is the opposite sign to Jain's
+own tables and therefore an easy row to misread. The ratings in Table~\ref{tab:matrix} are
+our reading of the literature rather than a table reproduced from a standard, and Report 2
+replaces them with measured figures from the NIST IREX, FRVT and FpVTE evaluations. Until
+then the matrix is a screening tool and not evidence, which is how \id{C-05} requires us to
+treat anything we have not measured.
 
 \begin{table}[htbp]
 \centering\small
@@ -265,13 +184,13 @@ Gait & \Mg & \Lg & \Lg & \Hg & \Lg & \Hg & \Mg \\ \bottomrule
 \centering
 \begin{tikzpicture}
 \begin{polaraxis}[
-  width=9.4cm, height=9.4cm,
+  width=7.4cm, height=7.4cm,
   xtick={0,51.43,102.86,154.29,205.71,257.14,308.57},
   xticklabels={Universality,Uniqueness,Permanence,Collectability,Performance,Acceptability,Circumv.\ res.},
   xticklabel style={font=\scriptsize},
   ymin=0, ymax=3.2, ytick={1,2,3}, yticklabels={,,},
   grid=both, grid style={icegrey},
-  legend style={font=\scriptsize,draw=none,fill=none,at={(1.02,0.95)},anchor=north west},
+  legend style={font=\scriptsize,draw=none,fill=none,at={(1.32,0.5)},anchor=west},
   legend cell align=left]
 \addplot[navy,line width=1pt,fill=navy,fill opacity=0.12,mark=*,mark size=1.3pt]
   coordinates {(0,3)(51.43,3)(102.86,3)(154.29,2)(205.71,3)(257.14,1)(308.57,3)(360,3)};
@@ -291,245 +210,385 @@ exactly the ones a vault needs.}
 \label{fig:radar}
 \end{figure}
 
-\subsection{Re-weighting for this scenario}
-
-A generic matrix ranks traits but does not make a decision. The weights come from the
-requirements of Section~\ref{sec:req}, and two factors matter far less here than they
-normally would. Universality is nearly irrelevant because the population is twelve known,
-cooperative adult employees rather than the general public, so a trait that fails for
-1\,\% of humanity does not matter if it works for these twelve under supervised enrolment.
-Acceptability, normally the Achilles heel of iris, drops from a veto to a
-change-management issue because these are employees under a Board mandate rather than
-volunteers. It does not vanish, because \id{C-01} says that a system they dislike is a
-system they will bypass, so we re-express acceptability as \textbf{friction} measured in
-user actions and seconds.
-
-Three factors dominate instead. Performance dominates because the 1:N penalty makes the
+A generic matrix ranks traits but does not decide anything. The weights come from the
+requirements of Section~\ref{sec:req}, and two of the seven carry far less weight here than
+they normally would. Universality is nearly irrelevant because the population is twelve
+known, cooperative adult employees under supervised enrolment rather than the general
+public, so a trait that fails for a small fraction of humanity is immaterial if it works for
+these twelve. Acceptability, normally the weak point of iris, drops from a veto to a
+change-management problem because these are employees under a Board mandate. It does not
+disappear, because \id{C-01} says that a system they dislike is a system they will bypass,
+so we re-express it as \textbf{friction}, measured in user actions and seconds. Three
+factors dominate instead. Performance dominates because the 1:N penalty makes the
 per-comparison requirement twelve and four times harsher than the headline. Circumvention
-resistance dominates because \id{F-GLB-01} removed every non-biometric factor, so the
-biometric \emph{is} the entire security perimeter with no second line of defence.
-Collectability under 50 lux dominates at the vault, because anything relying on ambient
-visible light is structurally disadvantaged there.
+resistance dominates because \id{F-GLB-01} removed every non-biometric factor, leaving the
+biometric as the entire security perimeter. And collectability under 50 lux dominates at
+the vault, because anything relying on ambient visible light is structurally disadvantaged
+there (\id{C-07}).
 
-\subsection{Why 50 lux is not irrelevant to iris}
-\label{sec:pupil}
-
-It is tempting to dismiss \id{C-07} for iris, on the grounds that the sensor supplies its
-own near-infrared illumination between 700 and 900\,nm and the \emph{image} therefore forms
-correctly at 50 lux. That much is true. But ambient \emph{visible} light controls pupil
-dilation, and dilation is a documented cause of iris matching
-degradation~\cite{hollingsworth2009}. Daugman's rubber-sheet normalisation compensates
-radially, yet the tissue deformation is non-linear and is not fully undone.
-
-The concrete risk is a mismatch between gallery and probe. A typical office runs at 300 to
-500 lux while the vault corridor runs at 50, so a subject enrolled upstairs and verified
-downstairs presents a differently dilated pupil, raising FNMR exactly where our threshold
-is tightest. The cheapest mitigation is a small controlled white-LED panel on the vault
-reader, fixing pupil size at a reference value and solving the problem at source for a
-negligible cost. Enrolment performed at the vault under operating illumination is a second
-option, and the pupil-to-iris ratio can serve as a quality metric that triggers recapture
-when out of band. This is a design requirement for the vault reader rather than a footnote.
 
 \subsection{Verdict by zone}
+\label{sec:verdict}
 
-The same table points to different answers in the two zones, because the usage profiles
-differ. At the \textbf{vault}, where $N=4$ and the per-comparison requirement is
-\num{2.5e-10} under 50 lux, iris is \yes\ for its uniqueness, its NIR imaging and the fact
-that two eyes are available at no extra user effort, and palm vein is \yes\ because it is
-an \textbf{internal} trait that cannot be lifted from a glass or photographed, is immune to
-\id{C-07} and is physically unrelated to the eye, which makes the independence assumption
-defensible. Fingerprint is \no\ because the memo itself flags failure after hand washing
-and because latent prints are left on every surface in the building, the worst possible
-circumvention profile for a vault. Face is \no\ for insufficient uniqueness at this
-operating point, compounded by the client having already been burned. Hand geometry, voice
-and gait are \no\ for uniqueness far below what FAR \num{1e-9} demands.
-
-At the \textbf{suite}, where $N=12$, the requirement is \num{8.3e-6} and the transaction
-must finish inside two seconds, \textbf{iris used across both eyes} is \yes\ because it is
-the only trait reaching the required FMR \emph{without a second sensor}, which is the
-cheapest possible way to satisfy \id{C-02}, and because it needs no deliberate user action.
-Face in its 3D or NIR form is held as an \upg, fast and frictionless but carrying both the
-\id{C-05} history and the project's main \id{C-06} fairness risk, retained as a documented
-score-level upgrade if iris-only FNMR proves too high in practice. Fingerprint is \no\
-because it contradicts the hand-washing complaint and costs seconds against \id{P-EXE-03}.
-Palm vein is \no\ \emph{here}, and this is the most instructive line in the report. It is an
-excellent trait which we select one floor below, but it requires a deliberate gesture at a
-fixed sensor. That is acceptable for one or two vault accesses per week and unacceptable
-for a peak-hour flow under two seconds. Same trait, same budget, same matrix, opposite
-verdict. What changed is the usage profile, which is the sense in which a modality is never
-chosen in the abstract.
-
-\section{Proposed Architecture}
-\label{sec:arch}
-
-Following Ross, Nandakumar and Jain~\cite{ross2006}, fusion is described along two
-orthogonal axes. The \textbf{source} of the extra information can be multi-sensor,
-multi-algorithm, multi-instance, multi-sample or multimodal, and the \textbf{level} at
-which it is combined can be sensor, feature, score or decision. We use two sources and one
-level. The multi-instance source combines the left and the right iris, and this is
-\emph{not} a second sensor, because a binocular camera is one sensor capturing two
-instances in a single glance. That distinction is what makes a second factor affordable
-under \id{C-02}. The multimodal source combines iris with palm vein, at the vault only.
-Both zones fuse at \textbf{decision level}, chosen because it works with any
-commercial unit, whereas score-level fusion performs better but requires the vendor to
-expose match scores through the SDK and is therefore retained as the documented upgrade
-path rather than the baseline.
-
-At decision level, for two independent subsystems,
-
-\begin{align}
-\text{AND:}\quad & \mathrm{FMR} = \mathrm{FMR}_1 \times \mathrm{FMR}_2,
-                 & \mathrm{FNMR} &\approx \mathrm{FNMR}_1 + \mathrm{FNMR}_2 \\
-\text{OR:}\quad  & \mathrm{FMR} = \mathrm{FMR}_1 + \mathrm{FMR}_2,
-                 & \mathrm{FNMR} &= \mathrm{FNMR}_1 \times \mathrm{FNMR}_2
-\end{align}
-
-Under 1:N the system FAR is already multiplied by $N$, so a rule that \emph{adds} false
-matches moves in the wrong direction and OR is unusable here. AND collapses FMR
-multiplicatively, which is the only mechanism that reaches \num{2.5e-10}, and we pay for it
-in FNMR, which Section~\ref{sec:perf} shows we can afford in one zone far more comfortably
-than in the other.
-
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[font=\footnotesize, node distance=4mm and 6mm,
-  sens/.style={draw=navy,fill=navy!8,rounded corners=2pt,text width=23mm,align=center,minimum height=9mm,inner sep=2.5pt},
-  proc/.style={draw=slate,fill=icegrey,rounded corners=2pt,text width=20mm,align=center,minimum height=9mm,inner sep=2.5pt},
-  dec/.style={draw=tealdk,fill=tealdk!8,rounded corners=2pt,text width=23mm,align=center,minimum height=9mm,inner sep=2.5pt},
-  shared/.style={draw=golddk,fill=golddk!10,rounded corners=2pt,text width=23mm,align=center,minimum height=9mm,inner sep=2.5pt},
-  ar/.style={-{Stealth[length=4pt]},slate,line width=0.7pt}]
-
-\node[sens] (s1) {Binocular iris camera\\\textit{one glance}};
-\node[proc,right=of s1] (s2) {Quality gate\\L and R};
-\node[dec,right=of s2] (s3) {Multi-instance AND\\$\tau_{\text{suite}}$, $N=12$};
-
-\node[sens,below=15mm of s1] (v1) {Binocular iris camera\\+ LED panel};
-\node[sens,below=3.5mm of v1] (v0) {Palm vein reader};
-\node[proc,right=of v1] (v2) {Quality gate\\L, R and palm};
-\node[dec,right=of v2] (v3) {(L AND R) AND palm\\$\tau_{\text{vault}}$, $N=4$};
-
-\coordinate (mid) at ($(s3.east)!0.5!(v3.east)$);
-\node[shared,right=9mm of mid] (db) {Cancelable template store, one key per zone};
-\node[shared,right=6mm of db] (log) {Decision\\+ audit log};
-
-\draw[ar] (s1) -- (s2);  \draw[ar] (s2) -- (s3);
-\draw[ar] (v1) -- (v2);  \draw[ar] (v0.east) -- ++(3mm,0) |- (v2.west);
-\draw[ar] (v2) -- (v3);
-\draw[ar] (s3.east) -| ($(s3.east)!0.5!(db.west)$) |- (db.west);
-\draw[ar] (v3.east) -| ($(v3.east)!0.5!(db.west)$) |- (db.west);
-\draw[ar] (db) -- (log);
-
-\node[navy,font=\scriptsize\bfseries,left=1.5mm of s1,rotate=90,anchor=south] {SUITE};
-\node[reddk,font=\scriptsize\bfseries,left=1.5mm of v1,rotate=90,anchor=south] {VAULT};
-\end{tikzpicture}
-\caption{Two zones, two operating points, one back end. The suite uses one sensor and asks
-for no deliberate gesture. The vault adds a second, physically unrelated modality and asks
-for two gestures in total. Everything downstream of the decision is shared.}
-\label{fig:arch}
-\end{figure}
-
-The client's memo objected that three factors plus dual eye scanning was too complex. That
-objection conflates \emph{information sources} with \emph{user actions}. Binocular capture
-is one glance, and the vault asks for two gestures in total rather than four.
-
-\section{Performance Metrics}
-\label{sec:perf}
-
-Genuine and impostor score distributions are characterised, the ROC or DET curve is
-plotted, a threshold is chosen per zone and the equal error rate is reported. Beyond FAR
-and FRR we track \textbf{FTE}, the failure to enrol, and \textbf{FTA}, the failure to
-acquire, because
-
-\begin{equation}
-\mathrm{FRR} = \mathrm{FTA} + (1 - \mathrm{FTA}) \times \mathrm{FNMR}.
-\label{eq:frr}
-\end{equation}
-
-Budgeting FNMR as though it were FRR silently misses the 2\,\% target of \id{P-EXE-02},
-and Figure~\ref{fig:budget} shows how much of each zone's error budget the acquisition
-stage consumes before the matcher is even reached.
-
-At the \textbf{suite} we take a per-eye FMR of \num{1e-4}, a per-eye FNMR of 0.7\,\% and an
-FTA of 0.5\,\%, which gives
-$\mathrm{FMR}_{\text{comp}} = (\num{1e-4})^2 = \num{1e-8}$ and therefore
-$\mathrm{FAR}_{\text{sys}} = 12 \times \num{1e-8} = \num{1.2e-7}$, with
-$\mathrm{FNMR}_{\text{comp}} = 1 - (1-0.007)^2 = 1.395\,\%$ and
-$\mathrm{FRR} = 0.005 + 0.995 \times 0.01395 = 1.89\,\%$.
-
-At the \textbf{vault} we deliberately \emph{relax} the per-eye FMR from \num{1e-5} to
-\num{3e-5} in order to buy back FRR, giving a per-eye FNMR of 0.78\,\%, and we add palm
-vein at FMR \num{1e-4} with FNMR 0.5\,\% under an FTA of 1\,\%. That gives
-$\mathrm{FMR}_{\text{comp}} = (\num{3e-5})^2 \times \num{1e-4} = \num{9e-14}$ and therefore
-$\mathrm{FAR}_{\text{sys}} = 4 \times \num{9e-14} = \num{3.6e-13}$, with
-$\mathrm{FNMR}_{\text{comp}} = 1 - (1-0.01546)(1-0.005) = 2.038\,\%$ and
-$\mathrm{FRR} = 0.010 + 0.990 \times 0.02038 = 3.02\,\%$.
-
-\begin{figure}[htbp]
-\centering
-\begin{minipage}{0.52\textwidth}
-\centering
-\begin{tikzpicture}
-\begin{axis}[bioaxis, width=0.97\linewidth, height=5.2cm, xmode=log,
-  xlabel={False match rate per comparison, single eye},
-  ylabel={FNMR (\%)},
-  xmin=5e-8, xmax=2e-3, ymin=0, ymax=5,
-  legend pos=north east, legend cell align=left]
-\addplot[navy,mark=none,smooth] coordinates
-  {(1e-3,0.45)(1e-4,0.70)(3e-5,0.78)(1e-5,1.50)(1e-6,2.60)(1e-7,4.20)};
-\addlegendentry{iris, illustrative DET}
-\addplot[only marks,mark=*,mark size=2.4pt,tealdk] coordinates {(1e-4,0.70)};
-\addlegendentry{suite operating point}
-\addplot[only marks,mark=square*,mark size=2.4pt,reddk] coordinates {(3e-5,0.78)};
-\addlegendentry{vault operating point}
-\end{axis}
-\end{tikzpicture}
-\captionof{figure}{Where the two thresholds sit. Moving left costs FNMR, and the curve is
-flat between the two chosen points, which is the property the vault exploits.}
-\label{fig:det}
-\end{minipage}\hfill
-\begin{minipage}{0.45\textwidth}
-\centering
-\begin{tikzpicture}
-\begin{axis}[bioaxis, width=0.97\linewidth, height=5.2cm,
-  xbar stacked, xmin=0, xmax=6.6, ymin=-0.65, ymax=1.65,
-  xlabel={contribution to FRR (\%)},
-  ytick={0,1}, yticklabels={Suite,Vault}, bar width=8mm,
-  legend style={font=\scriptsize,draw=none,fill=white,fill opacity=0.85,
-                text opacity=1,at={(0.98,0.5)},anchor=east,legend columns=1}]
-\addplot[fill=reddk!75,draw=none] coordinates {(0.50,0)(1.00,1)};
-\addlegendentry{FTA, acquisition}
-\addplot[fill=navy!45,draw=none] coordinates {(1.39,0)(2.02,1)};
-\addlegendentry{FNMR, matching}
-\draw[tealdk,dashed,line width=0.9pt] (axis cs:2,-0.62) -- (axis cs:2,0.45);
-\draw[tealdk,dashed,line width=0.9pt] (axis cs:5,0.55) -- (axis cs:5,1.62);
-\node[tealdk,font=\scriptsize,anchor=north west] at (axis cs:2.1,-0.3) {limit 2\,\%};
-\node[tealdk,font=\scriptsize,anchor=north east] at (axis cs:4.9,1.6) {limit 5\,\%};
-\end{axis}
-\end{tikzpicture}
-\captionof{figure}{The error budget. The suite spends almost all of its allowance and the
-vault spends about three fifths of a far larger one.}
-\label{fig:budget}
-\end{minipage}
-\end{figure}
+The same matrix points to different answers in the two zones, because the usage profiles
+differ. Table~\ref{tab:verdict} states the outcome and the reason for every trait
+considered.
 
 \begin{table}[htbp]
-\centering\small
-\caption{Required against designed. Every figure is provisional, and the two entries in red
-are the ones this report considers at risk.}
-\label{tab:perf}
-\begin{tabular}{L{5.6cm} L{3.2cm} L{3.4cm} L{2.6cm}}
+\centering\footnotesize
+\caption{Modality verdict per zone, with the requirement that decides each one.}
+\label{tab:verdict}
+\begin{tabular}{L{2.9cm} L{2.4cm} L{2.4cm} L{7.2cm}}
 \toprule
-& \textbf{Required} & \textbf{Designed} & \textbf{Margin} \\ \midrule
-Suite, FAR (1:N, $N=12$) & $\leq$ \num{1e-4} & \textbf{\num{1.2e-7}} & $833\times$ \\
-Suite, FRR & $\leq$ 2\,\% & \textbf{1.89\,\%} & \textcolor{reddk}{0.11 pp} \\
-Suite, transaction time & $<$ 2\,s & $\approx$ 1\,s plus PAD & \textcolor{reddk}{to verify} \\
-Vault, FAR (1:N, $N=4$) & $\leq$ \num{1e-9} & \textbf{\num{3.6e-13}} & $2\,800\times$ \\
-Vault, FRR & $\leq$ 5\,\% (\id{A-03}) & \textbf{3.02\,\%} & \textcolor{tealdk}{2.0 pp} \\
-Budget & $\leq$ \EUR20\,000 & BOM in Report 2 & \textcolor{golddk}{open} \\ \bottomrule
+\textbf{Modality} & \textbf{Vault} & \textbf{Suite} & \textbf{Deciding reason} \\ \midrule
+\textbf{Iris, both eyes} & \yes & \yes & Highest uniqueness of any practical trait, NIR imaging forms the image at 50 lux, and two eyes give a second factor from one binocular camera at no extra user action. \\
+\textbf{Palm vein} & \yes & \no & Internal trait that cannot be lifted or photographed, and physically unrelated to the eye. It needs a deliberate gesture, acceptable at one or two accesses per week and not inside \id{P-EXE-03}. \\
+Face (3D / NIR) & \upg & \upg & Fast and frictionless, but it carries the 2024 history (\id{C-05}) and the project's main fairness risk (\id{C-06}). Held as the documented score-level upgrade. \\
+Fingerprint & \no & \no & The memo itself reports failure after hand washing, and latent prints are left on every surface in the building. \\
+Face (2D visible) & \no & \no & Uniqueness far too low at these operating points, and 50 lux penalises visible-light capture (\id{C-07}). \\
+Hand geometry & \no & \no & Uniqueness far below what \id{D-VLT-01} and \id{D-EXE-01} demand. \\
+Voice, gait & \no & \no & High temporal variability and trivially recorded, which is the worst circumvention profile of the set. \\ \bottomrule
 \end{tabular}
 \end{table}
 
+Palm vein is selected one floor below and rejected one floor above. Same trait, same
+budget, same matrix, opposite verdict, and what changed is only the usage profile. That is
+the sense in which a modality is never chosen in the abstract.
+
+\section{Fusion and Resulting Performance}
+\label{sec:perf}
+
+\subsection{The two fusion rules}
+
+Both zones fuse at \textbf{decision level}, which works with any commercial unit, whereas
+score-level fusion performs better but requires the vendor to expose match scores through
+the SDK and is therefore held as the documented upgrade path. For two independent
+subsystems at decision level,
+
+\begin{align}
+\text{AND:}\quad & \mathrm{FMR} = \mathrm{FMR}_1 \times \mathrm{FMR}_2,
+                 & \mathrm{FNMR} &\approx \mathrm{FNMR}_1 + \mathrm{FNMR}_2
+                 \label{eq:and} \\
+\text{OR:}\quad  & \mathrm{FMR} = \mathrm{FMR}_1 + \mathrm{FMR}_2,
+                 & \mathrm{FNMR} &= \mathrm{FNMR}_1 \times \mathrm{FNMR}_2
+                 \label{eq:or}
+\end{align}
+
+Under 1:N the system FAR is already multiplied by $N$, so a rule that \emph{adds} false
+matches moves in the wrong direction and OR is unusable here. Equation~\ref{eq:and} is the
+only mechanism that reaches \num{2.5e-10}, and the whole of this section is the consequence
+of its two halves: \textbf{security multiplies, friction adds}.
+
+Multiplying FMR values is legitimate only if the subsystems are independent. For the left
+and the right iris this is established rather than assumed, since the two irides of one
+person are statistically as unrelated as those of two different people~\cite{daugman2006}.
+For iris against palm vein the argument is structural, a different organ with different
+imaging physics and a different feature space.
+
+\subsection{Why one iris is not enough}
+\label{sec:whynotone}
+
+Section~\ref{sec:derived} derived the vault requirement, $\mathrm{FMR}_{\text{comp}} \leq
+\num{2.5e-10}$. We now ask, step by step, what it takes to reach it.
+
+\paragraph{Step 0. One eye alone.} A single instance must carry the whole requirement:
+\[
+\mathrm{FMR}_{\text{eye}} \;\leq\; \num{2.5e-10}.
+\]
+Daugman's published operating points for the IrisCode reach about \num{2.5e-7} at a Hamming
+distance criterion of 0.33, and reaching a net false match probability near \num{1e-6}
+requires moving that criterion down to 0.27~\cite{daugman2006}. The requirement sits roughly
+\textbf{four further orders of magnitude} below. One eye is not a candidate.
+
+\paragraph{Step 1. Two eyes, at the ceiling.} AND multiplies, so
+\[
+\mathrm{FMR}_{\text{eye}}^{2} \;\leq\; \num{2.5e-10}
+\qquad\Longrightarrow\qquad
+\mathrm{FMR}_{\text{eye}} \;\leq\; \sqrt{\num{2.5e-10}} \;=\; \num{1.58e-5}.
+\]
+This is reachable, and comfortably so. But \num{1.58e-5} is the \emph{ceiling}, not a design
+point. Defining the margin as how far below the ceiling the design sits,
+\[
+\text{margin} \;=\; \frac{\text{ceiling}}{\text{delivered}}
+\;=\; \frac{\num{2.5e-10}}{\num{2.5e-10}} \;=\; 1 .
+\]
+A margin of one is no margin. Anything at all worse than the datasheet and the vault fails.
+
+\paragraph{Step 2. How much margin is needed.} With $k$ subsystems multiplied in AND, an
+error of a factor of ten in \emph{each} sensor amplifies to $10^{k}$, because the errors
+multiply along with the rates. \id{C-05} requires surviving that, so
+\[
+\text{margin required} \;=\; 10^{k}.
+\]
+With two eyes, $k=2$ and the required margin is 100:
+\[
+\mathrm{FMR}_{\text{comp}} \leq \frac{\num{2.5e-10}}{100} = \num{2.5e-12}
+\qquad\Longrightarrow\qquad
+\mathrm{FMR}_{\text{eye}} \leq \sqrt{\num{2.5e-12}} = \num{1.58e-6}.
+\]
+
+\paragraph{Step 3. What that costs.} Tightening the threshold always raises FNMR, since the
+trade-off along a DET curve is monotonic, and Equation~\ref{eq:and} then adds the two eyes
+together. The iris FNMR assumed in Table~\ref{tab:provenance} roughly doubles for each order
+of magnitude removed from FMR, so at \num{1.58e-6} it stands at about 2.8\,\% per eye, and
+\[
+\mathrm{FNMR}_{\text{comp}} = 1-(1-0.028)^2 = 5.52\,\%,
+\qquad
+\mathrm{FRR} = 0.005 + 0.995 \times 0.0552 = 6.0\,\%,
+\]
+against the 5\,\% ceiling of \id{A-03}. \textbf{Two eyes alone do not fit.} That figure,
+however, rests on an extrapolated FNMR, so the same conclusion is given below in a form
+that does not. Taking only the single anchor
+$\mathrm{FNMR}_{\text{eye}}(\num{1e-5}) = 1.5\,\%$ and using monotonicity,
+\[
+\num{1.58e-6} < \num{1e-5}
+\;\Longrightarrow\;
+\mathrm{FNMR}_{\text{eye}} > 1.5\,\%
+\;\Longrightarrow\;
+\mathrm{FNMR}_{\text{comp}} > 3.0\,\%
+\;\Longrightarrow\;
+\mathrm{FRR} > 3.49\,\%,
+\]
+using $\mathrm{FRR} = \mathrm{FTA} + (1-\mathrm{FTA})\,\mathrm{FNMR}_{\text{comp}}$ with an
+FTA of 0.5\,\% for a single gesture. Set that against the design of
+Section~\ref{sec:design}, which delivers $\mathrm{FMR}_{\text{comp}} = \num{9e-14}$ at an FRR
+of 3.02\,\%. The three-subsystem design is \textbf{28 times more secure and 0.47 percentage
+points better on FRR at the same time}, despite asking for one extra gesture.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{The three steps of Section~\ref{sec:whynotone}, against the design finally chosen.}
+\label{tab:steps}
+\begin{tabular}{L{4.2cm} C{2.4cm} C{2.4cm} C{1.8cm} L{3.6cm}}
+\toprule
+\textbf{Configuration} & \textbf{FMR per eye} & \textbf{FMR\textsubscript{comp}} & \textbf{Margin} & \textbf{Verdict} \\ \midrule
+One eye & \num{2.5e-10} & \num{2.5e-10} & 1 & Four orders beyond published operating points \\
+Two eyes, at the ceiling & \num{1.58e-5} & \num{2.5e-10} & 1 & Reachable, but no margin at all \\
+Two eyes, \id{C-05} compliant & \num{1.58e-6} & \num{2.5e-12} & 100 & FRR above 3.49\,\% \\
+\textbf{Two eyes + palm vein} & \textbf{\num{3e-5}} & \textbf{\num{9e-14}} & \textbf{2\,800} & \textbf{FRR 3.02\,\%} \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Two statements therefore stand side by side, and they are not equally strong. With the
+assumed FNMR values, two eyes reach an FRR of about 6\,\% and breach \id{A-03}, which is the
+concrete answer but inherits the fragility of an extrapolated figure. Without them, using
+only monotonicity and one anchor, the three-subsystem design is simultaneously more secure
+and less rejecting, which is weaker in appearance and much more robust, since it holds for
+\emph{any} monotonic DET curve and therefore survives whatever Report 2 measures.
+\textbf{More subsystems beat tighter thresholds}, and that is the result the design rests
+on.
+
+\subsection{The design, and how the budget is split}
+\label{sec:design}
+
+With three subsystems, $k=3$, so the required margin is 1\,000 and the budget becomes
+\[
+\mathrm{FMR}_{\text{comp}} \;\leq\; \frac{\num{2.5e-10}}{1000} \;=\; \num{2.5e-13}.
+\]
+That is one equation in two unknowns, $\mathrm{FMR}_{\text{eye}}$ and
+$\mathrm{FMR}_{\text{palm}}$, so a second principle is needed to split it. Two round
+candidates both satisfy the budget.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Two valid splits of the same budget, and why the first is chosen.}
+\label{tab:split}
+\begin{tabular}{L{1.9cm} C{2.0cm} C{2.0cm} C{2.0cm} C{1.6cm} L{5.0cm}}
+\toprule
+& \textbf{Per eye} & \textbf{Palm vein} & \textbf{Product} & \textbf{Margin} & \textbf{Reliance on palm vein} \\ \midrule
+\textbf{Design A} & \num{3e-5} & \num{1e-4} & \textbf{\num{9e-14}} & \textbf{2\,800} & $125\times$ looser than the vendor figure \\
+Design B & \num{1e-4} & \num{1e-5} & \num{1e-13} & 2\,500 & only $12\times$ looser \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Design A is chosen}, for two reasons. It carries the larger margin. And, more
+importantly, it demands \emph{less} of the one component in the project that cannot be
+audited. Iris is evaluated publicly by NIST through IREX. Palm vein has no independent
+evaluation programme at all, so compliance should rest on the auditable component and the
+unverifiable one should contribute the minimum the budget allows.
+
+Read the other way round, with the eyes fixed at \num{3e-5} the budget tolerates a palm vein
+unit up to $\num{2.5e-13}/\num{9e-10} = \num{2.78e-4}$. The \num{1e-4} written into the
+design is therefore a \textbf{procurement specification with 2.8 times of slack}, verifiable
+at acceptance testing, rather than a claim about how palm vein performs.
+
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[bioaxis, width=0.95\linewidth, height=6.4cm, xmode=log,
+  xmin=3e-14, xmax=1.1e-9, ymin=0.4, ymax=6.4,
+  xlabel={$\mathrm{FMR}_{\text{comp}}$ delivered. Bar length is the margin},
+  xtick={1e-13,1e-12,1e-11,1e-10},
+  ytick={1,2,3,4,5},
+  yticklabels={Design A, Design B, Two eyes \id{C-05}, Two eyes at ceiling, One eye},
+  yticklabel style={font=\scriptsize}, y=8.4mm]
+
+\draw[slate,dotted,line width=1pt] (axis cs:2.5e-13,0.4) -- (axis cs:2.5e-13,5.6);
+\node[slate,font=\scriptsize,anchor=south] at (axis cs:2.5e-13,5.75) {\id{C-05}, $k=3$};
+\draw[slate,dashed,line width=0.8pt] (axis cs:2.5e-12,0.4) -- (axis cs:2.5e-12,5.6);
+\node[slate,font=\scriptsize,anchor=south] at (axis cs:2.5e-12,5.75) {\id{C-05}, $k=2$};
+\draw[black,line width=1pt] (axis cs:2.5e-10,0.4) -- (axis cs:2.5e-10,5.6);
+\node[black,font=\scriptsize,anchor=south east] at (axis cs:2.4e-10,5.75) {requirement \num{2.5e-10}};
+
+\addplot[only marks,mark=*,mark size=2.6pt,reddk] coordinates {(2.5e-10,5)};
+\node[reddk,font=\scriptsize,anchor=east] at (axis cs:2.3e-10,5) {margin 1};
+\addplot[only marks,mark=*,mark size=2.6pt,reddk] coordinates {(2.5e-10,4)};
+\node[reddk,font=\scriptsize,anchor=east] at (axis cs:2.3e-10,4) {margin 1};
+
+\draw[golddk,line width=3pt] (axis cs:2.5e-12,3) -- (axis cs:2.5e-10,3);
+\addplot[only marks,mark=*,mark size=2.6pt,golddk] coordinates {(2.5e-12,3)};
+\node[golddk,font=\scriptsize,anchor=south] at (axis cs:2.2e-11,3.12) {margin 100};
+
+\draw[tealdk,line width=3pt] (axis cs:1e-13,2) -- (axis cs:2.5e-10,2);
+\addplot[only marks,mark=*,mark size=2.6pt,tealdk] coordinates {(1e-13,2)};
+\node[tealdk,font=\scriptsize,anchor=south] at (axis cs:5e-12,2.12) {margin 2\,500};
+
+\draw[navy,line width=3.4pt] (axis cs:9e-14,1) -- (axis cs:2.5e-10,1);
+\addplot[only marks,mark=*,mark size=3pt,navy] coordinates {(9e-14,1)};
+\node[navy,font=\scriptsize\bfseries,anchor=south] at (axis cs:5e-12,1.12) {margin 2\,800};
+\end{axis}
+\end{tikzpicture}
+\caption{The margin, read as distance. Each dot is what a configuration delivers and the bar
+runs from there to the requirement, so a longer bar is more margin. The two configurations
+in red deliver exactly the requirement and have none. The dashed and dotted lines are where
+\id{C-05} puts the ceiling once the $10^{k}$ amplification is taken into account, at $k=2$
+and at $k=3$. Only the three-subsystem designs clear the $k=3$ line, and they clear it by
+sitting to its left.}
+\label{fig:margin}
+\end{figure}
+
+
+\subsection{Why the suite stops at one modality}
+\label{sec:onemodality}
+
+The obvious objection is that the vault gets two modalities while the suite, which is the
+zone whose false reject rate is tight, gets one. Three reasons answer it, in increasing
+order of force.
+
+\paragraph{It is not needed.} The suite delivers $\mathrm{FAR}_{\text{sys}} = \num{1.2e-7}$
+against a requirement of \num{1e-4}, a margin of 833. Its binding constraints are
+\id{P-EXE-02} and \id{P-EXE-03}, the false reject rate and the two-second transaction, not
+the false accept rate. A second modality is a tool for buying FAR margin, and the suite has
+no shortage of it.
+
+\paragraph{At decision level it would make matters worse, not better.} This is the point
+that is easy to get backwards. Equation~\ref{eq:and} adds FNMR, so a third subsystem under
+an AND rule contributes its own false rejections to the sum. At the vault that cost was
+repaid, because the extra factor let both eyes relax from \num{1e-5} to \num{3e-5}. At the
+suite there is nothing to repay it with, because moving from $k=2$ to $k=3$ raises the
+\id{C-05} ceiling rather than lowering it:
+\[
+k=2:\quad \mathrm{FMR}_{\text{comp}} \leq \frac{\num{8.3e-6}}{100} = \num{8.3e-8},
+\qquad
+k=3:\quad \mathrm{FMR}_{\text{comp}} \leq \frac{\num{8.3e-6}}{1000} = \num{8.3e-9}.
+\]
+The design delivers \num{1e-8}, which clears the first comfortably and \emph{fails} the
+second. Adding a third subsystem at the suite would therefore force the thresholds
+\textbf{tighter}, raising FNMR on both counts at once. A second acquisition also costs time
+against \id{P-EXE-03}, which is the same reason palm vein is rejected here.
+
+\paragraph{The shared budget has an order of priority.} \id{C-02} is \EUR20\,000 for both
+zones together, so every sensor family added at one door is removed from the other. The
+vault is where the banking licence is at stake and where the requirement is five orders of
+magnitude harder, so it has first call on the budget. Spending a third sensor family on a
+zone that already carries 833 times of margin would be spending the vault's robustness on a
+problem the suite does not have.
+
+\paragraph{What is held in reserve.} The one fusion that \emph{would} improve the suite's
+false reject rate is \textbf{score level}, which combines match scores rather than binary
+decisions and can therefore move both error rates in the same direction, unlike AND and OR.
+Face in its 3D or NIR form is retained for exactly that purpose, as a documented upgrade
+rather than part of the baseline, for two reasons. It requires an SDK that exposes raw
+comparison scores, which is a procurement question rather than a design one. And it carries
+both the client's 2024 history (\id{C-05}) and the project's main demographic fairness risk
+(\id{C-06}).
+
+The trigger for taking it up is already identified. Section~\ref{sec:prov} shows the suite
+has an FTA budget of 0.61\,\% and an FRR margin of 0.11 percentage points. If the capture
+tests of Report 2 return figures above those, iris alone will not hold \id{P-EXE-02}, and
+the score-level upgrade is the response that does not cost a second user action.
+
+\subsection{The two operating points}
+
+\textbf{Executive Suite.} Iris across both eyes, no second modality:
+\[
+\mathrm{FMR}_{\text{comp}} = (\num{1e-4})^2 = \num{1e-8},
+\qquad
+\mathrm{FAR}_{\text{sys}} = 12 \times \num{1e-8} = \num{1.2e-7},
+\]
+\[
+\mathrm{FNMR}_{\text{comp}} = 1 - (1-0.007)^2 = 1.395\,\%,
+\qquad
+\mathrm{FRR} = 0.005 + 0.995 \times 0.01395 = 1.89\,\%.
+\]
+
+\textbf{High-Security Vault.} Design A, the iris multi-instance AND nested inside a
+multimodal AND with palm vein:
+\[
+\mathrm{FMR}_{\text{comp}} = (\num{3e-5})^2 \times \num{1e-4} = \num{9e-14},
+\qquad
+\mathrm{FAR}_{\text{sys}} = 4 \times \num{9e-14} = \num{3.6e-13},
+\]
+\[
+\mathrm{FNMR}_{\text{comp}} = 1 - (1-0.0078)^2(1-0.005) = 2.038\,\%,
+\qquad
+\mathrm{FRR} = 0.010 + 0.990 \times 0.02038 = 3.02\,\%.
+\]
+
+The stress test of \id{C-05} is then read directly off the margins. Three FMR figures are
+multiplied at the vault, so ten times optimism in each sensor degrades the result a thousand
+times, to \num{3.6e-10}, which still clears \num{1e-9} with 2.8 times to spare. Two figures
+are multiplied at the suite, so the same optimism degrades it a hundred times, to
+\num{1.2e-5}, which still clears \num{1e-4}.
+
+\subsection{Where every input figure comes from}
+\label{sec:prov}
+
+\id{C-05} forbids taking a datasheet at face value, which also forbids presenting our own
+placeholders without stating their provenance. Nothing in Table~\ref{tab:provenance} is
+measured by us.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Provenance of every figure entering the arithmetic above.}
+\label{tab:provenance}
+\begin{tabular}{L{3.9cm} L{2.4cm} L{8.9cm}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Where it comes from} \\ \midrule
+$N$, suite and vault & 12 and 4 & Client memo, the enrolled population of each zone. \\
+FAR\textsubscript{system} target & \num{1e-4}, \num{1e-9} & Client memo, read as system rates under \id{A-04}. \\
+FRR target, suite & 2\,\% & Client memo. \\
+FRR ceiling, vault & 5\,\% & \textbf{Ours} (\id{A-03}). At one to two accesses per week this is about one extra attempt per signatory per quarter, which \id{C-01} tolerates. The client specified nothing. \\
+Vendor optimism factor & $\times 10$ & \textbf{Ours}. A stress hypothesis, not a prediction. The reported conclusion is that the design survives one order of magnitude and fails at two. \\
+FMR per eye, suite & \num{1e-4} & Design choice. Two instances then clear \id{D-EXE-01} with 833 times of margin. \\
+FMR per eye, vault & \num{3e-5} & Design choice, Section~\ref{sec:design}. The loosest round value inside the \num{2.5e-13} budget, chosen to keep FNMR low. \\
+FMR, palm vein & \num{1e-4} & Procurement specification, Section~\ref{sec:design}. Roughly 125 times looser than the manufacturer's own published figure of below \num{8e-7}, which comes from internal testing. \textbf{No independent evaluation programme exists for vein patterns}, unlike IREX for iris, so this is a floor rather than an estimate. \\
+FNMR per eye & 0.7\,\% at \num{1e-4}, 0.78\,\% at \num{3e-5} & IREX IX reports 0.74\,\% to 1.86\,\% at FMR \num{1e-4} for cooperative capture~\cite{irex9}. Our value sits at the optimistic end, and is applied to on-the-move capture, which is a harder regime. \\
+FNMR, palm vein & 0.5\,\% & Vendor-derived, same caveat as its FMR. \\
+FTA, suite & 0.5\,\% & Optimistic end of the 0\,\% to 1.5\,\% range measured across acquisition systems in the 2018 DHS Biometric Technology Rally~\cite{dhsrally}, a high-throughput walk-up scenario comparable to the suite. \\
+FTA, vault & 1.0\,\% & Derived, two gestures instead of one: $1-(1-0.005)^2 \approx 1.0\,\%$. \\ \bottomrule
+\end{tabular}
+\end{table}
+
+One consequence of Table~\ref{tab:provenance} deserves stating, because it decides what
+Report 2 must do first. Solving $\mathrm{FRR} \leq 2\,\%$ for the suite gives an FTA budget
+of
+\[
+\mathrm{FTA} \;\leq\; \frac{0.02 - 0.01395}{1 - 0.01395} \;=\; 0.61\,\%,
+\]
+which sits inside the published DHS range but near its optimistic end, and systems involving
+iris in the same Rally reported higher rates. \textbf{Compliance with \id{P-EXE-02} therefore
+depends on procuring an acquisition system at the top of that published range.} The same
+literature records why this must be measured rather than assumed, since pre-deployment
+testing is carried out in sterile environments and deployers are consequently unaware of
+failure-to-acquire behaviour in the field at the time of procurement~\cite{faddis2013}.
+
 \section{Challenges and Solutions Across the Pipeline}
+
+The project statement requires solutions and challenges to be addressed at every stage of
+the biometric pipeline, not only at the matcher. Table~\ref{tab:pipeline} does that, and
+each row names the requirement that forces the answer.
 
 \begin{table}[htbp]
 \centering\small
@@ -547,57 +606,66 @@ Storage & Biometrics cannot be reissued & Cancelable templates with one key per 
 \end{tabular}
 \end{table}
 
-\section{Adoption, Privacy and Compliance}
-
-Twelve busy executives at peak hours are the real adoption risk. If the system is slow or
-rejects them they will bypass it, and a bypassed system has an effective FAR of 1, so
-convenience at the suite is a security control rather than a luxury. The memo's own
-complaint about three factors plus dual eye scanning is answered by
-Figure~\ref{fig:arch}, since binocular capture is one glance and the vault asks for two
-gestures in total. Iris acceptability is historically low, which we address through the
-Board mandate, supervised enrolment and a visible commitment that no image ever leaves the
-premises. When a genuine user is rejected, \id{F-GLB-04} provides a supervised exception
-procedure and \emph{never} a PIN fallback, because a fallback weaker than the primary
-determines the system's real FAR and that is precisely how the second intrusion attempt
-succeeded. One edge case needs an explicit rule. A signatory who loses the use of one eye
-would be locked out permanently by the vault's AND rule, so a documented single-eye
-fallback at a tighter threshold, re-enrolled under supervision, is required.
+\section{Privacy, GDPR and the Legal Basis}
+\label{sec:gdpr}
 
 Biometric data processed for the purpose of uniquely identifying a natural person is a
-\textbf{special category} of personal data under Article 9 of the GDPR~\cite{gdpr}, so a
-Data Protection Impact Assessment is required \emph{before} deployment rather than after.
-The IrisCode and the vein pattern are passed through a non-invertible, key-dependent
-transform, and the raw biometric is never written to disk, so a database breach yields no
-reusable biometric data. Suite and vault templates are derived with different keys, which
-means the two databases cannot be cross-matched and delivers the non-linkability that
-\id{C-03} demands. If the database leaks, the key is rotated and subjects are re-enrolled,
-which is the closest available equivalent to reissuing a credential. On departure a
-subject's templates and the associated key material are destroyed provably, satisfying
-Article 17 and \id{C-04}. Storage is on premises under FinCorp's control with no cloud and
-no vendor-hosted matching, which is data protection by design under Article 25. Finally,
-the 2024 demographic failure becomes a contractual acceptance test performed before
-purchase rather than a discovery after deployment, which is how Article 5 and \id{C-06} are
-met in practice.
+\textbf{special category} of personal data under Article 9 of the GDPR~\cite{gdpr}, so
+processing is prohibited unless a specific exception applies and a Data Protection Impact
+Assessment is carried out \emph{before} deployment rather than after.
 
-\section{Open Issues}
-\label{sec:open}
+\textbf{Legal basis.} The processing rests on Article 6(1)(f), the legitimate interests of
+the controller, which here is the security of restricted premises holding cash reserves and
+merger documents, balanced against the limited intrusion of an access check on twelve
+senior employees. For the Article 9 prohibition we rely on Article 9(2)(b), processing
+necessary for obligations in the field of employment law, read with the Portuguese
+implementing Law 58/2019, which permits biometric employee access control under defined
+safeguards. Consent is deliberately \emph{not} invoked, since the employment relationship
+makes it hard to argue that consent is freely given. Retention periods and data subject
+rights procedures are to be fixed with FinCorp and its Data Protection Officer.
 
-Every performance figure in this report is provisional. All FAR, FRR, FNMR, FTA and FTE
-values are modelled placeholders to be replaced by real ISO/IEC 19795 datasheet figures in
-Report 2, and the architecture is sized so that a tenfold correction does not break it.
+\textbf{Technical safeguards.} Three measures carry the compliance argument. The IrisCode
+and the vein pattern pass through a non-invertible, key-dependent transform and the raw
+biometric is never written to disk, so a breach yields nothing reusable. The two zones
+derive their templates with different keys from the same store, so the sets cannot be
+cross-matched, which is the non-linkability \id{C-03} demands. And because a compromised
+iris cannot be reissued, revocation means rotating the key and re-enrolling, while
+departure triggers provable destruction of the subject's templates and key material under
+Article 17 and \id{C-04}. Storage is on premises, with no cloud and no vendor-hosted
+matching, which is data protection by design under Article 25, and the 2024 demographic
+failure becomes a contractual acceptance test before purchase rather than a discovery
+after deployment, satisfying Article 5 and \id{C-06}.
 
-The binding constraint may well not be FAR. The suite design rests on achieving roughly
-0.7\,\% FNMR per eye \emph{on the move}, a figure for which we found no published support,
-and on-the-move capture degrades FNMR substantially relative to stop-and-stare. True
-on-the-move units are also the most expensive line in the bill of materials, so if Report 2
-quotes force stop-and-stare hardware then \id{P-EXE-03} becomes the binding constraint
-rather than FAR, and the suite's promise of no deliberate user action weakens to a single
-one-second glance. This is the most likely place for the design to change.
+One adoption rule follows directly from the privacy design and from \id{C-01}. A rejected
+legitimate user is handled by the supervised exception procedure of \id{F-GLB-04} and
+\emph{never} by a PIN fallback, because a fallback weaker than the primary determines the
+system's real FAR, and that is precisely how the second intrusion attempt succeeded.
 
-Three smaller questions remain open. Dual control at the vault, meaning a two-of-four
-signatory rule, would buy a large security margin at zero hardware cost, but it is an
-operational decision for the client rather than for us. Presentation attack detection
-requirements per sensor under ISO/IEC 30107~\cite{iso30107} are specified in Report 2, and
-we note that the second eye buys \emph{nothing} against a presentation attack, so a separate
-control is required. And the scope items inferred from a silent brief, namely building-wide
-access and physical security, are to be confirmed with the client.
+\section{Future Work}
+\label{sec:future}
+
+Every performance figure in this report is a modelled placeholder, as
+Table~\ref{tab:provenance} states. Table~\ref{tab:future} lists the work that replaces
+them with measured evidence in Report 2.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Work planned for Report 2, and the evidence each task is expected to deliver.}
+\label{tab:future}
+\begin{tabular}{L{3.0cm} L{6.2cm} L{5.4cm}}
+\toprule
+\textbf{Topic} & \textbf{Next steps} & \textbf{Expected result} \\ \midrule
+Image comparison & Compare iris and palm-vein images from public databases and count recognition errors & Measured error rates against the estimates of Table~\ref{tab:provenance} \\
+Capture tests & Test lighting, positioning and capture time on physical devices & The capture procedure and the time it needs, settling \id{P-EXE-03} \\
+Equipment and costs & Compare reader prices, software licences and integration costs & A bill of materials and a total within \id{C-02} \\
+Security and privacy & Test fake-sample detection under ISO/IEC 30107~\cite{iso30107} and verify revocation and deletion & PAD results per sensor and the procedures of Section~\ref{sec:gdpr} \\
+Access rules & Define how a rejected authorised user regains access & The supervised procedure required by \id{F-GLB-04} \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Two questions remain open. Dual control at the vault, a rule requiring two of the four
+signatories to authenticate together, would buy a large security margin at zero hardware
+cost, but it is an operational decision for the client. And the suite rests on acquiring
+the iris \emph{on the move}, a regime for which we found no published failure-to-acquire
+figure. Should the quotes force stop-and-stare hardware, \id{P-EXE-03} becomes the binding
+constraint rather than FAR. That is the most likely place for this design to change.
