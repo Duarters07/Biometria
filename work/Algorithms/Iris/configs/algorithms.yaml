@@ -1,0 +1,27 @@
+# Iris algorithms available for evaluation.
+#
+# adapter: python class implementing iris_vault.algorithms.base.IrisAlgorithm ("module:Class")
+# params:  arguments passed to the adapter
+#
+# All three give a distance (lower = more similar). Code and weights of the CVRL methods are
+# fetched with: python scripts/fetch_algorithms.py
+
+algorithms:
+
+  open_iris:
+    adapter: iris_vault.algorithms.open_iris:OpenIris
+    params:
+      pipeline_config: null          # null = default open-iris configuration (as benchmarked)
+      matcher: {rotation_shift: 15}  # open-iris default
+
+  hdbif:
+    adapter: iris_vault.algorithms.hdbif:HDBIF
+    params:
+      method_dir: third_party/OpenSourceIrisRecognition/methods/HDBIF/Python
+      cfg_file: cfg.yaml
+
+  arciris:
+    adapter: iris_vault.algorithms.arciris:ArcIris
+    params:
+      method_dir: third_party/OpenSourceIrisRecognition/methods/ArcIris/Python
+      cfg_file: cfg_baseline.yaml

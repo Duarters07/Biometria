@@ -1,6 +1,6 @@
 # Iris Recognition - Algorithms
 
-This folder contains the iris recognition work for the High-Security Vault. The vault grants access only when the left iris, the right iris and the palm vein all match, and every error rate behind that design (FMR 3e-5 and FNMR 0.78 % per eye) is a placeholder taken from the literature. The goal here is to build our own iris comparator and measure it on public NIR databases, so that Report 2 rests on measured DET curves and we have an independent reference to audit the commercial reader's datasheet (C-05). The commercial reader stays in the architecture; this comparator does not replace it.
+This folder contains the iris recognition work for the High-Security Vault. The vault grants access only when the left iris, the right iris and the palm vein all match, and every error rate behind that design (FMR 3e-5 and FNMR 0.78 % per eye) is a placeholder taken from the literature. The goal here is to run existing open-source iris algorithms on public NIR databases and compare them, so that Report 2 rests on measured DET curves and we have an independent reference to audit the commercial reader's datasheet (C-05). The algorithms are used as published; our code prepares the data, runs them and computes the statistics.
 
 ## Scope after the suite correction
 
@@ -13,35 +13,37 @@ Every requirement in [`docs/00_Requirements.md`](docs/00_Requirements.md) is der
 | 00 | [Requirements](docs/00_Requirements.md)         | What the iris comparator must achieve, derived from the vault budget |
 | 01 | [Dataset Audit](docs/01_Dataset_Audit.md)       | Independent check of the iris datasets in `work/datasets/README.md`  |
 | 02 | [Algorithms](docs/02_Algorithms.md)             | Candidate algorithms with links, results on our datasets, choice     |
-| 03 | [Score Format](docs/03_Score_Format.md)         | Common score file format for iris and palm vein (vault fusion)       |
+| 04 | [Plan](docs/04_Plan.md)                         | Algorithm management, phases with checks, choice, final deliverable  |
 
 ## Layout
 
-The base algorithm is [open-iris](https://github.com/worldcoin/open-iris). Our package is called `iris_vault` because open-iris already uses the import name `iris`.
+The algorithms (open-iris, HDBIF, ArcIris) are external: open-iris is installed with pip, the CVRL code and weights are fetched into `third_party/`. Each one is wrapped by an adapter with the same interface, so the algorithm is chosen in a config file or on the command line. Our package is called `iris_vault` because open-iris already uses the import name `iris`. Full target layout and phases in [`docs/04_Plan.md`](docs/04_Plan.md).
 
 ```bash
 Iris/
 |-- README.md             this file
 |-- pyproject.toml        Python 3.10 environment and dependencies
-|-- docs/                 requirements, dataset audit, algorithms, score format
-|-- configs/
-|   `-- datasets.yaml     where each database lives, its layout and expected counts
-|-- protocols/            versioned CSV splits and comparison lists (small files only)
-|-- src/iris_vault/       python package
-|   |-- datasets/         one loader per database -> common manifest
-|   |-- pipeline/         wrapper around open-iris: image -> template or failure
-|   |-- segmentation/     our segmentation improvements
-|   |-- protection/       keyed cancelable transform
-|   `-- evaluation/       DET, EER, FNMR at FMR, FTA, 1:N, L AND R fusion
-|-- scripts/              build_manifest -> extract -> score -> evaluate
+|-- docs/                 requirements, dataset audit, algorithms, plan
+|-- configs/              datasets.yaml, algorithms.yaml, experiments.yaml, recognizer.yaml
+|-- src/iris_vault/
+|   |-- datasets/         one reader per dataset -> manifest
+|   |-- algorithms/       adapter interface + one adapter per algorithm
+|   |-- protocol/         dev/test split, genuine and impostor pairs
+|   |-- scoring/          parallel comparison -> score files
+|   |-- evaluation/       FTA, score distributions, DET, EER, FNMR at FMR
+|   `-- recognizer.py     IrisRecognizer: the chosen algorithm, ready to use
+|-- scripts/              download_datasets, fetch_algorithms, run_all
 |-- tests/
-|-- data/                 git-ignored: the databases
+|-- protocols/            split files (small, committed)
+|-- third_party/          git-ignored: CVRL code and weights
+|-- data/                 git-ignored: the datasets
+|-- cache/                git-ignored: templates
 `-- results/              git-ignored, except figures/tables used in the reports
 ```
 
 ## Setup
 
-open-iris pins `numpy==1.24.4` and `onnxruntime==1.16.3`, which only exist up to **Python 3.11**. The system Python (3.14) cannot install it, so use a separate 3.10 environment:
+open-iris pins `numpy==1.24.4` and `onnxruntime==1.16.3`, which only exist up to **Python 3.11**. Two of its pins are overridden in `pyproject.toml`: `opencv-python` 4.7.0.68 was yanked from PyPI (replaced by 4.7.0.72), and `onnxruntime` 1.16.3 fails to load on glibc >= 2.41 with "cannot enable executable stack" (replaced by 1.19.2). The `No module named 'pycuda'` message on import is expected: open-iris falls back to the CPU version. The system Python (3.14) cannot install it, so use a separate 3.10 environment:
 
 ```bash
 # once: install uv (user-level Python version manager)
@@ -50,13 +52,27 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 # from work/Algorithms/Iris/
 uv venv --python 3.10 .venv
 source .venv/bin/activate
-uv pip install -e ".[dev]"
+uv pip install -e ".[dev,cvrl]"          # cvrl = PyTorch CPU + gdown, for HDBIF and ArcIris
+
+python scripts/fetch_algorithms.py       # CVRL code (fixed commit) + weights -> third_party/ (~440 MB)
+python scripts/check_algorithms.py       # Phase 0 check: every algorithm on the CVRL sample images
+pytest -q                                # unit tests
 ```
 
-Then download the databases into `data/` following [`configs/datasets.yaml`](configs/datasets.yaml).
+Choosing an algorithm in code:
+
+```python
+from iris_vault.algorithms.registry import available, get_algorithm
+
+available()                                  # ['open_iris', 'hdbif', 'arciris']
+algo = get_algorithm("hdbif")                # one CVRL method per process
+t1 = algo.extract_file("eye1.png", "left")   # template, or raises ExtractionFailure (FTA)
+t2 = algo.extract_file("eye2.png", "left")
+algo.compare(t1, t2)                         # distance: lower = more similar
+```
 
 ## Data policy
 
 - **No image goes into git.** The CASIA licence forbids redistribution, and the files are large. Databases live in a local, git-ignored folder and the path is set in `configs/`.
-- Download from the **official source** wherever there is one (see [`docs/01_Dataset_Audit.md`](docs/01_Dataset_Audit.md)), not from Kaggle re-uploads.
+- The official CASIA site (`biometrics.idealtest.org`) is offline, so the CASIA datasets come from the Kaggle copies listed in `work/datasets/README.md`. They are used for research only and never redistributed.
 - Cite every database in the reports as its licence requires.

@@ -1,7 +1,7 @@
 [project]
 name = "iris-vault"
 version = "0.1.0"
-description = "Iris comparator and evaluation for the FinCorp vault (Biometria, Projeto 5)"
+description = "Evaluation of existing iris recognition algorithms for the FinCorp vault (Biometria, Projeto 5)"
 # open-iris pins numpy 1.24.4 and onnxruntime 1.16.3, which only ship wheels up to Python 3.11.
 requires-python = ">=3.10,<3.12"
 dependencies = [
@@ -14,6 +14,27 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest", "jupyter"]
+# HDBIF and ArcIris (CVRL): PyTorch CPU build + downloader for their weights on Google Drive
+cvrl = ["torch", "torchvision", "pillow", "gdown"]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[tool.uv]
+# Overrides of versions pinned by open-iris 1.11.2:
+# - opencv-python 4.7.0.68 was yanked from PyPI; 4.7.0.72 is the replacement release of OpenCV 4.7.0.
+# - onnxruntime 1.16.3 ships a library that requests an executable stack, which glibc >= 2.41
+#   refuses to load ("cannot enable executable stack"). 1.19.2 is the first release without it.
+override-dependencies = [
+    "opencv-python==4.7.0.72",
+    "onnxruntime==1.19.2",
+]
 
 [build-system]
 requires = ["setuptools>=61"]

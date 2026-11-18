@@ -4,6 +4,7 @@ data/
 # Generated outputs (templates, scores, plots). Figures used in reports are added with git add -f
 results/
 cache/
+third_party/
 
 # Python
 .venv/

@@ -17,9 +17,8 @@ The limits come from the vault targets (FAR <= 1e-9 with x10 vendor margin, FRR 
 | R-IR-02 | Count every image it fails to segment as a rejection (FTA), never drop it                                    | Real users at the door experience it       |
 | R-IR-03 | Score left and right eye separately                                                                          | The design multiplies the two eyes         |
 | R-IR-04 | Tolerate head rotation, eyelids, eyelashes, reflections and glasses                                          | Normal capture conditions                  |
-| R-IR-05 | Produce a fixed-length binary template                                                                       | Cancelable templates, GDPR (C-03, C-04)    |
-| R-IR-06 | Run in under 1 s on a laptop (2 eyes x 4 templates)                                                          | Vault friction (C-01)                      |
-| R-IR-07 | Be open-source, runnable by us, and not trained on the images we test on                                     | We must control and audit it (C-05)        |
+| R-IR-05 | Run in under 1 s on a laptop (2 eyes x 4 templates)                                                          | Vault friction (C-01)                      |
+| R-IR-06 | Be open-source, runnable by us, and not trained on the images we test on                                     | We must control and audit it (C-05)        |
 
 ## How we will measure it
 
