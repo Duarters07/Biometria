@@ -66,9 +66,9 @@ Each phase ends with a check. The next phase only starts when the check passes.
 |---|--------------------|--------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------|
 | 0 | Environment (done) | Add PyTorch CPU and gdown; fetch CVRL code and weights; write the adapter interface and 3 adapters    | Each adapter extracts and compares the sample images shipped in the CVRL repository               |
 | 1 | Download (done)    | `scripts/download_datasets.py`: GMBAMU from Zenodo, the other three from Kaggle (no login needed)     | Files in `data/`, SHA-256 in `configs/datasets.sha256`                                                                 |
-| 2 | Read and prepare   | One reader per dataset -> `results/manifests/<dataset>.csv` (image, subject, eye)                      | Counts match `datasets.yaml`; every image has subject and eye; dropped files counted               |
+| 2 | Read and prepare (done) | One reader per dataset -> `results/manifests/<dataset>.csv` (image, subject, eye)                      | Counts match `datasets.yaml`; every image has subject and eye; dropped files counted               |
 | 3 | Pairs              | Each eye is a class. Genuine: all pairs. Impostor: all pairs, except Thousand (fixed sample of 5e6). Thousand subjects split dev/test | Same pairs for every algorithm; no subject in both halves; counts match the formulas of Module 5 |
-| 4 | Extract and score  | Every algorithm on every dataset -> templates (`cache/`) and score files (`results/scores/`, CSV)     | Failed images kept as `fta` rows; 20-image sanity check: genuine scores clearly better than impostor |
+| 4 | Extract and score  | Every algorithm on every dataset -> templates (`cache/`) and score files (`results/scores/`, CSV)     | Failed images kept as `fta` rows; genuine scores clearly better than impostor; impostor pairs near 0 flagged as possible hidden duplicates |
 | 5 | Validation         | open-iris on Thousand vs the published numbers ([02](02_Algorithms.md), section 2)                     | EER close to 0.57 % with failures ignored. If not, the error is in our code: stop and fix          |
 | 6 | Compare and choose | Statistics of section 5 for every algorithm x dataset; choose with the criteria of section 6          | Comparison table and plots ready for Report 2; choice written in this file                         |
 | 7 | Ready to use       | `IrisRecognizer` with the chosen algorithm; threshold fixed on Thousand dev at FMR 3e-5               | `enroll`, `compare`, `verify` tested; FMR at the threshold confirmed on Thousand test             |
@@ -87,6 +87,19 @@ Each phase ends with a check. The next phase only starts when the check passes.
 | Extraction and comparison time                                | Whether the algorithm is usable at a door                   |
 
 MMU1 is used for development and quick tests: it is too small to measure FMR 3e-5. Score files are plain CSV, so they can also be read by the MATLAB scripts of the practical classes.
+
+## 5.1 Datasets after Phase 2
+
+Byte-identical copies are removed and subject folders sharing a file are merged (one person), otherwise copies would give genuine pairs at distance 0 and "impostor" pairs that are really genuine.
+
+| Dataset        | Found (images / subjects) | Used (images / persons / eyes) | Genuine pairs | Image size                 | Notes                                                   |
+|----------------|---------------------------|--------------------------------|---------------|----------------------------|---------------------------------------------------------|
+| CASIA-Thousand | 20000 / 1000              | 19952 / 1000 / 2000            | 89 568        | 640x480                    | 48 identical copies within the same eye removed         |
+| CASIA-Interval | 2639 / 249                | 2639 / 249 / 395               | 8 932         | 320x280                    | 23 eyes with a single image (impostor use only)         |
+| GMBAMU         | 5501 / 312                | 4326 / 255 / 510               | 17 419        | 640x480, 480x480, 320x240  | 57 subject folders were copies of others; 47 images without eye label; 8 with conflicting labels |
+| MMU1           | 450 / 45                  | 450 / 45 / 90                  | 900           | 320x240                    | Kaggle page says 46 subjects; the archive has 45        |
+
+Copies that are not byte-identical (re-encoded) cannot be found this way. Phase 4 therefore flags impostor pairs with a near-zero score for manual inspection.
 
 ## 6. Choosing the algorithm
 

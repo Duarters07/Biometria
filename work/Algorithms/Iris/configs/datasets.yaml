@@ -4,8 +4,10 @@
 # download:  direct URL of the archive, used by scripts/download_datasets.py
 # folder:    where the images end up, relative to root (git-ignored). Each archive is extracted
 #            into root/<dataset key>/, so folder includes the archive's own top-level folders.
-# layout:    path pattern of one image inside folder. {subject}, {eye}, {index} are parsed by the reader.
-# expected:  counts from the official description, checked by the reader (Phase 2).
+# reader:    which reader in src/iris_vault/datasets/readers.py parses the folder.
+# layout:    path pattern of one image inside folder (documentation of what the reader expects).
+# expected:  counts checked by scripts/build_manifest.py (Phase 2). images = image files, before
+#            dropping the ones without an eye label.
 # role:      what the dataset is used for (see docs/04_Plan.md).
 #
 # The official CASIA site (biometrics.idealtest.org) is offline, so the CASIA datasets come from
@@ -22,6 +24,7 @@ datasets:
     licence: CASIA research/education only, no redistribution, cite CASIA
     sensor: IrisKing IKEMB-100 (dual-eye, NIR), 640x480
     folder: casia_thousand/CASIA-Iris-Thousand/CASIA-Iris-Thousand
+    reader: casia
     layout: "{subject}/{eye}/S5{subject}{eye}{index}.jpg"
     eye_labels: {L: left, R: right}
     expected: {subjects: 1000, eyes: 2000, images: 20000}
@@ -34,6 +37,7 @@ datasets:
     licence: CASIA research/education only, no redistribution, cite CASIA
     sensor: CASIA close-up camera, circular NIR LED array, 320x280
     folder: casia_interval/CASIA-Iris-Interval
+    reader: casia
     layout: "{subject}/{eye}/S1{subject}{eye}{index}.jpg"
     eye_labels: {L: left, R: right}
     expected: {subjects: 249, eyes: 395, images: 2639}
@@ -46,8 +50,12 @@ datasets:
     licence: CC BY 4.0
     sensor: Cross Match I SCAN 2 (NIR), mixed sizes (640x480, 480x480, 320x240)
     folder: gmbamu/GMBAMU-IRIS DATASET
-    # Inconsistent tree: some subjects have an extra "Iris/" level, gender folder case varies,
-    # 86 images have no L/R in the name (excluded by the reader).
+    # Irregular names (R3, r3, R3', R 1, 108.R4, L1O, ...) are parsed by the reader; 47 images
+    # named only with digits have no eye label and are dropped. Some subjects have an extra
+    # "Iris/" level; a third gender folder holds subjects with no gender. Folder names repeat
+    # across age groups, so the subject id is age/gender/folder. Many subject folders are copies
+    # of others (312 folders = 255 persons): merged by build_manifest (deduplication).
+    reader: gmbamu
     layout: "Age {age}/{gender}_[Ii]ris/{sex} ({subject})/[Iris/]{eye}{index}.jpg"
     eye_labels: {L: left, R: right}
     expected: {subjects: 312, images: 5501}
@@ -60,7 +68,8 @@ datasets:
     licence: unknown
     sensor: LG IrisAccess 2200 (to confirm), 320x240
     folder: mmu1/MMU-Iris-Database
+    reader: mmu1
     layout: "{subject}/{eye}/*.bmp"
     eye_labels: {left: left, right: right}
-    expected: {subjects: 46, images: 460}
+    expected: {subjects: 45, eyes: 90, images: 450}   # Kaggle page says 46/460; the archive has 45 subjects
     role: development and quick tests only (too small to measure FMR 3e-5)
