@@ -1,0 +1,23 @@
+[project]
+name = "iris-vault"
+version = "0.1.0"
+description = "Iris comparator and evaluation for the FinCorp vault (Biometria, Projeto 5)"
+# open-iris pins numpy 1.24.4 and onnxruntime 1.16.3, which only ship wheels up to Python 3.11.
+requires-python = ">=3.10,<3.12"
+dependencies = [
+    "open-iris==1.11.2",   # base algorithm; brings its own pinned numpy, opencv, onnxruntime, matplotlib
+    "pyyaml",
+    "scipy<1.14",          # last series compatible with numpy 1.24
+    "pandas<2.3",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "jupyter"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,70 @@
+# Iris databases used in the evaluation.
+#
+# root:     local folder holding all databases (git-ignored). Relative to work/Algorithms/Iris/.
+# folder:   sub-folder of root where the database is extracted.
+# layout:   path pattern of one image inside folder. {subject}, {eye}, {index} are parsed by the loader.
+# expected: counts from the official description, checked by the loader after download.
+# role:     what the database is used for (see docs/01_Dataset_Audit.md).
+#
+# Values marked "to confirm" were not verified on the downloaded files yet.
+
+root: data
+
+datasets:
+
+  casia_thousand:
+    name: CASIA-Iris-Thousand
+    source: https://nlpr-sir.github.io/dataset/casia-irisv4/
+    licence: CASIA research/education only, no redistribution, cite CASIA
+    sensor: IrisKing IKEMB-100 (dual-eye, NIR)
+    folder: CASIA-Iris-Thousand
+    layout: "{subject}/{eye}/S5{subject}{eye}{index}.jpg"
+    eye_labels: {L: left, R: right}
+    expected: {subjects: 1000, eyes: 2000, images: 20000}
+    role: main evaluation (dev/test split by subject)
+
+  casia_lamp:
+    name: CASIA-Iris-Lamp
+    source: https://nlpr-sir.github.io/dataset/casia-irisv4/
+    licence: CASIA research/education only, no redistribution, cite CASIA
+    sensor: OKI IRISPASS-h (hand-held, NIR), lamp on/off
+    folder: CASIA-Iris-Lamp
+    layout: "{subject}/{eye}/S2{subject}{eye}{index}.jpg"   # to confirm
+    eye_labels: {L: left, R: right}
+    expected: {subjects: 411, eyes: 819, images: 16212}     # to confirm
+    role: pupil dilation study (vault at 50 lux) + second headline result
+
+  casia_interval:
+    name: CASIA-Iris-Interval
+    source: https://nlpr-sir.github.io/dataset/casia-irisv4/
+    licence: CASIA research/education only, no redistribution, cite CASIA
+    sensor: CASIA close-up camera, circular NIR LED array
+    folder: CASIA-Iris-Interval
+    layout: "{subject}/{eye}/S1{subject}{eye}{index}.jpg"
+    eye_labels: {L: left, R: right}
+    expected: {subjects: 249, eyes: 395, images: 2639}
+    role: development only; excluded if a segmentation model trained on it is used
+
+  gmbamu:
+    name: GMBAMU-IRIS
+    source: https://zenodo.org/records/7726601
+    licence: CC BY 4.0
+    sensor: Cross Match I SCAN 2 (NIR)
+    folder: GMBAMU-IRIS DATASET
+    # Inconsistent tree: some subjects have an extra "Iris/" level, gender folder case varies,
+    # 86 images have no L/R in the name (excluded by the loader).
+    layout: "Age {age}/{gender}_[Ii]ris/{sex} ({subject})/[Iris/]{eye}{index}.jpg"
+    eye_labels: {L: left, R: right}
+    expected: {subjects: 312, images: 5501}
+    role: demographic differentials (age group, gender)
+
+  mmu1:
+    name: MMU1
+    source: https://www.kaggle.com/datasets/naureenmohammad/mmu-iris-dataset
+    licence: unknown
+    sensor: LG IrisAccess 2200 (to confirm)
+    folder: MMU-Iris-Database
+    layout: "{subject}/{eye}/*.bmp"
+    eye_labels: {left: left, right: right}
+    expected: {subjects: 46, images: 460}
+    role: smoke tests only (too small to measure FMR 3e-5)
