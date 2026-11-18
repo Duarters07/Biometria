@@ -1,0 +1,26 @@
+# Comparison protocol (Phase 3): which image pairs are compared. The same pairs are used for
+# every algorithm, so their results are directly comparable.
+#
+# class      = one eye of one person (manifest column class_id)
+# genuine    = every pair of images of the same class
+# impostor   = images of different persons, same eye side (left vs left, right vs right);
+#              the two eyes of the same person are never compared
+# split      = persons divided between "dev" (choose the threshold) and "test" (report);
+#              null = the whole dataset is one "all" split
+# impostors  = "all" (every impostor pair, as in Module 5) or a number (fixed random sample per split)
+
+seed: 2026
+
+datasets:
+  casia_thousand:
+    split: {dev: 0.5, test: 0.5}
+    impostors: 2500000      # all would be ~1e8 pairs; 2.5e6 per split gives > 1e6 to measure FMR 3e-5
+  casia_interval:
+    split: null
+    impostors: all          # ~1.7e6 pairs
+  gmbamu:
+    split: null
+    impostors: all          # ~4.7e6 pairs
+  mmu1:
+    split: null
+    impostors: all          # ~5e4 pairs

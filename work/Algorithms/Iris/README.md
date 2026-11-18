@@ -24,7 +24,7 @@ Iris/
 |-- README.md             this file
 |-- pyproject.toml        Python 3.10 environment and dependencies
 |-- docs/                 requirements, dataset audit, algorithms, plan
-|-- configs/              datasets.yaml, algorithms.yaml, experiments.yaml, recognizer.yaml
+|-- configs/              datasets.yaml, algorithms.yaml, protocol.yaml, experiments.yaml, recognizer.yaml
 |-- src/iris_vault/
 |   |-- datasets/         one reader per dataset -> manifest
 |   |-- algorithms/       adapter interface + one adapter per algorithm
@@ -34,7 +34,7 @@ Iris/
 |   `-- recognizer.py     IrisRecognizer: the chosen algorithm, ready to use
 |-- scripts/              download_datasets, fetch_algorithms, run_all
 |-- tests/
-|-- protocols/            split files (small, committed)
+|-- protocols/            person -> split files and pair hashes (small, committed)
 |-- third_party/          git-ignored: CVRL code and weights
 |-- data/                 git-ignored: the datasets
 |-- cache/                git-ignored: templates
@@ -58,6 +58,7 @@ python scripts/fetch_algorithms.py       # CVRL code (fixed commit) + weights ->
 python scripts/check_algorithms.py       # Phase 0 check: every algorithm on the CVRL sample images
 python scripts/download_datasets.py      # Phase 1: the 4 datasets -> data/ (~800 MB, no login needed)
 python scripts/build_manifest.py         # Phase 2: read, check and deduplicate -> results/manifests/
+python scripts/make_pairs.py             # Phase 3: dev/test split + genuine/impostor pairs -> results/pairs/
 pytest -q                                # unit tests
 ```
 

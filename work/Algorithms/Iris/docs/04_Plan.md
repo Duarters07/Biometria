@@ -40,6 +40,7 @@ Iris/
 |-- configs/
 |   |-- datasets.yaml        where each dataset is, layout, expected counts, download URL
 |   |-- algorithms.yaml      adapters, weights, parameters
+|   |-- protocol.yaml        pair rules: classes, split, impostor sampling, seed
 |   |-- experiments.yaml     algorithm x dataset runs
 |   `-- recognizer.yaml      chosen algorithm + threshold (written in Phase 7)
 |-- src/iris_vault/
@@ -67,7 +68,7 @@ Each phase ends with a check. The next phase only starts when the check passes.
 | 0 | Environment (done) | Add PyTorch CPU and gdown; fetch CVRL code and weights; write the adapter interface and 3 adapters    | Each adapter extracts and compares the sample images shipped in the CVRL repository               |
 | 1 | Download (done)    | `scripts/download_datasets.py`: GMBAMU from Zenodo, the other three from Kaggle (no login needed)     | Files in `data/`, SHA-256 in `configs/datasets.sha256`                                                                 |
 | 2 | Read and prepare (done) | One reader per dataset -> `results/manifests/<dataset>.csv` (image, subject, eye)                      | Counts match `datasets.yaml`; every image has subject and eye; dropped files counted               |
-| 3 | Pairs              | Each eye is a class. Genuine: all pairs. Impostor: all pairs, except Thousand (fixed sample of 5e6). Thousand subjects split dev/test | Same pairs for every algorithm; no subject in both halves; counts match the formulas of Module 5 |
+| 3 | Pairs (done)       | Each eye is a class. Genuine: all pairs. Impostor: all pairs, except Thousand (fixed sample of 5e6). Thousand subjects split dev/test | Same pairs for every algorithm; no subject in both halves; counts match the formulas of Module 5 |
 | 4 | Extract and score  | Every algorithm on every dataset -> templates (`cache/`) and score files (`results/scores/`, CSV)     | Failed images kept as `fta` rows; genuine scores clearly better than impostor; impostor pairs near 0 flagged as possible hidden duplicates |
 | 5 | Validation         | open-iris on Thousand vs the published numbers ([02](02_Algorithms.md), section 2)                     | EER close to 0.57 % with failures ignored. If not, the error is in our code: stop and fix          |
 | 6 | Compare and choose | Statistics of section 5 for every algorithm x dataset; choose with the criteria of section 6          | Comparison table and plots ready for Report 2; choice written in this file                         |
@@ -101,6 +102,20 @@ Byte-identical copies are removed and subject folders sharing a file are merged 
 
 Copies that are not byte-identical (re-encoded) cannot be found this way. Phase 4 therefore flags impostor pairs with a near-zero score for manual inspection.
 
+## 5.2 Pairs after Phase 3
+
+One class = one eye of one person. Genuine: every pair of the same class. Impostor: different persons, same eye side (the two eyes of one person are never compared). Rules and seed in `configs/protocol.yaml`; the same pairs are used for every algorithm (hashes in `protocols/pairs.sha256`).
+
+| Dataset / split      | Persons | Images | Genuine pairs | Impostor pairs                   |
+|----------------------|---------|--------|---------------|----------------------------------|
+| CASIA-Thousand dev   | 500     | 9 982  | 44 838        | 2 500 000 (sample of 24 860 261) |
+| CASIA-Thousand test  | 500     | 9 970  | 44 730        | 2 500 000 (sample of 24 800 511) |
+| CASIA-Interval       | 249     | 2 639  | 8 932         | 1 730 985 (all)                  |
+| GMBAMU               | 255     | 4 326  | 17 419        | 4 660 836 (all)                  |
+| MMU1                 | 45      | 450    | 900           | 49 500 (all)                     |
+
+About 11.5 million comparisons per algorithm.
+
 ## 6. Choosing the algorithm
 
 On Thousand test, failures counted:
@@ -128,7 +143,7 @@ Whoever builds the vault only calls this class; changing the algorithm later is 
 | Step                       | Measured                   | Plan                                                         |
 |----------------------------|----------------------------|--------------------------------------------------------------|
 | open-iris extraction       | 0.55 s per image           | ~28 500 images: 4.4 h on 1 core, ~35 min on 8 processes      |
-| open-iris comparison       | 3.3 ms per pair            | 5e6 pairs: 4.6 h on 1 core, ~20 min on 14 processes          |
+| open-iris comparison       | 3.3 ms per pair            | 11.5e6 pairs: 10.5 h on 1 core, ~45 min on 14 processes      |
 | HDBIF extraction           | 0.29 s per image           | ~28 500 images: 2.3 h on 1 core, ~20 min on 8 processes      |
 | ArcIris extraction         | 0.10 s per image           | ~28 500 images: 50 min on 1 core; comparison is a cosine     |
 
