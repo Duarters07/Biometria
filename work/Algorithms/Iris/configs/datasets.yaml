@@ -1,12 +1,15 @@
-# Iris databases used in the evaluation.
+# Iris datasets used in the evaluation: the four chosen in work/datasets/README.md.
 #
-# root:     local folder holding all databases (git-ignored). Relative to work/Algorithms/Iris/.
-# folder:   sub-folder of root where the database is extracted.
-# layout:   path pattern of one image inside folder. {subject}, {eye}, {index} are parsed by the loader.
-# expected: counts from the official description, checked by the loader after download.
-# role:     what the database is used for (see docs/01_Dataset_Audit.md).
+# reference: page describing the dataset (for humans and citations; not used by the code)
+# download:  direct URL of the archive, used by scripts/download_datasets.py
+# folder:    where the images end up, relative to root (git-ignored). Each archive is extracted
+#            into root/<dataset key>/, so folder includes the archive's own top-level folders.
+# layout:    path pattern of one image inside folder. {subject}, {eye}, {index} are parsed by the reader.
+# expected:  counts from the official description, checked by the reader (Phase 2).
+# role:      what the dataset is used for (see docs/04_Plan.md).
 #
-# Values marked "to confirm" were not verified on the downloaded files yet.
+# The official CASIA site (biometrics.idealtest.org) is offline, so the CASIA datasets come from
+# the Kaggle copies. CASIA licence: research/education only, no redistribution, cite CASIA.
 
 root: data
 
@@ -14,57 +17,50 @@ datasets:
 
   casia_thousand:
     name: CASIA-Iris-Thousand
-    source: https://nlpr-sir.github.io/dataset/casia-irisv4/
+    reference: https://nlpr-sir.github.io/dataset/casia-irisv4/
+    download: https://www.kaggle.com/api/v1/datasets/download/sondosaabed/casia-iris-thousand
     licence: CASIA research/education only, no redistribution, cite CASIA
-    sensor: IrisKing IKEMB-100 (dual-eye, NIR)
-    folder: CASIA-Iris-Thousand
+    sensor: IrisKing IKEMB-100 (dual-eye, NIR), 640x480
+    folder: casia_thousand/CASIA-Iris-Thousand/CASIA-Iris-Thousand
     layout: "{subject}/{eye}/S5{subject}{eye}{index}.jpg"
     eye_labels: {L: left, R: right}
     expected: {subjects: 1000, eyes: 2000, images: 20000}
-    role: main evaluation (dev/test split by subject)
-
-  casia_lamp:
-    name: CASIA-Iris-Lamp
-    source: https://nlpr-sir.github.io/dataset/casia-irisv4/
-    licence: CASIA research/education only, no redistribution, cite CASIA
-    sensor: OKI IRISPASS-h (hand-held, NIR), lamp on/off
-    folder: CASIA-Iris-Lamp
-    layout: "{subject}/{eye}/S2{subject}{eye}{index}.jpg"   # to confirm
-    eye_labels: {L: left, R: right}
-    expected: {subjects: 411, eyes: 819, images: 16212}     # to confirm
-    role: pupil dilation study (vault at 50 lux) + second headline result
+    role: main evaluation (dev/test split by subject), comparison with the published results
 
   casia_interval:
     name: CASIA-Iris-Interval
-    source: https://nlpr-sir.github.io/dataset/casia-irisv4/
+    reference: https://nlpr-sir.github.io/dataset/casia-irisv4/
+    download: https://www.kaggle.com/api/v1/datasets/download/swoyam2609/casia-iris-interval
     licence: CASIA research/education only, no redistribution, cite CASIA
-    sensor: CASIA close-up camera, circular NIR LED array
-    folder: CASIA-Iris-Interval
+    sensor: CASIA close-up camera, circular NIR LED array, 320x280
+    folder: casia_interval/CASIA-Iris-Interval
     layout: "{subject}/{eye}/S1{subject}{eye}{index}.jpg"
     eye_labels: {L: left, R: right}
     expected: {subjects: 249, eyes: 395, images: 2639}
-    role: development only; excluded if a segmentation model trained on it is used
+    role: second CASIA sensor; HDBIF/ArcIris results biased (their segmentation was trained on it)
 
   gmbamu:
     name: GMBAMU-IRIS
-    source: https://zenodo.org/records/7726601
+    reference: https://zenodo.org/records/7726601
+    download: https://zenodo.org/api/records/7726601/files/GMBAMU-IRIS%20DATASET.zip/content
     licence: CC BY 4.0
-    sensor: Cross Match I SCAN 2 (NIR)
-    folder: GMBAMU-IRIS DATASET
+    sensor: Cross Match I SCAN 2 (NIR), mixed sizes (640x480, 480x480, 320x240)
+    folder: gmbamu/GMBAMU-IRIS DATASET
     # Inconsistent tree: some subjects have an extra "Iris/" level, gender folder case varies,
-    # 86 images have no L/R in the name (excluded by the loader).
+    # 86 images have no L/R in the name (excluded by the reader).
     layout: "Age {age}/{gender}_[Ii]ris/{sex} ({subject})/[Iris/]{eye}{index}.jpg"
     eye_labels: {L: left, R: right}
     expected: {subjects: 312, images: 5501}
-    role: demographic differentials (age group, gender)
+    role: third sensor, different population
 
   mmu1:
     name: MMU1
-    source: https://www.kaggle.com/datasets/naureenmohammad/mmu-iris-dataset
+    reference: https://www.kaggle.com/datasets/naureenmohammad/mmu-iris-dataset
+    download: https://www.kaggle.com/api/v1/datasets/download/naureenmohammad/mmu-iris-dataset
     licence: unknown
-    sensor: LG IrisAccess 2200 (to confirm)
-    folder: MMU-Iris-Database
+    sensor: LG IrisAccess 2200 (to confirm), 320x240
+    folder: mmu1/MMU-Iris-Database
     layout: "{subject}/{eye}/*.bmp"
     eye_labels: {left: left, right: right}
     expected: {subjects: 46, images: 460}
-    role: smoke tests only (too small to measure FMR 3e-5)
+    role: development and quick tests only (too small to measure FMR 3e-5)

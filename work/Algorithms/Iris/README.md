@@ -56,6 +56,7 @@ uv pip install -e ".[dev,cvrl]"          # cvrl = PyTorch CPU + gdown, for HDBIF
 
 python scripts/fetch_algorithms.py       # CVRL code (fixed commit) + weights -> third_party/ (~440 MB)
 python scripts/check_algorithms.py       # Phase 0 check: every algorithm on the CVRL sample images
+python scripts/download_datasets.py      # Phase 1: the 4 datasets -> data/ (~800 MB, no login needed)
 pytest -q                                # unit tests
 ```
 
