@@ -202,6 +202,20 @@ def validation_report(comparison: pd.DataFrame) -> str:
     return "\n".join(lines) + "\n"
 
 
+def ranking(op: pd.DataFrame, comparison: pd.DataFrame) -> pd.DataFrame:
+    """Candidates on CASIA-Thousand test ordered by the criteria of docs/04_Plan.md section 6
+    (first row = chosen). Empty when CASIA-Thousand results are not available."""
+    if op.empty:
+        return op
+    main = op[(op["dataset"] == "casia_thousand") & (op["split"] == "test")]
+    if main.empty:
+        return main
+    main = main.merge(comparison[(comparison["protocol"] == "counted")][["algorithm", "dataset", "split", "fta_images_%", "extract_s_per_img"]],
+                      on=["algorithm", "dataset", "split"], how="left")
+    return main.sort_values(["meets_1.80%", "fnmr_%", "fta_images_%", "extract_s_per_img"],
+                            ascending=[False, True, True, True]).reset_index(drop=True)
+
+
 def selection_report(op: pd.DataFrame, comparison: pd.DataFrame) -> str:
     lines = ["# Choice of the algorithm (Phase 6)", "",
              "Criteria (docs/04_Plan.md, section 6), on CASIA-Thousand test with failures counted and the "
@@ -209,20 +223,18 @@ def selection_report(op: pd.DataFrame, comparison: pd.DataFrame) -> str:
              "1. FNMR <= 1.80 % per eye; among those, the lowest wins.",
              "2. If none passes, the lowest FNMR wins and the gap to 1.80 % is reported.",
              "3. Tie-breakers: lower FTA, consistent results on the other datasets, shorter time.", ""]
-    main = op[(op["dataset"] == "casia_thousand") & (op["split"] == "test")] if not op.empty else op
+    main = ranking(op, comparison)
     if main.empty:
         lines.append("**Not available:** CASIA-Thousand dev/test scores are missing. Run Phase 4 first.")
         return "\n".join(lines) + "\n"
-    main = main.merge(comparison[(comparison["protocol"] == "counted")][["algorithm", "dataset", "split", "fta_images_%", "extract_s_per_img"]],
-                      on=["algorithm", "dataset", "split"], how="left")
-    main = main.sort_values(["meets_1.80%", "fnmr_%", "fta_images_%", "extract_s_per_img"], ascending=[False, True, True, True])
     lines += ["| Algorithm | FNMR % (test) | FMR % (test) | Meets 1.80 % | FTA images % | s/img |", "|---|---|---|---|---|---|"]
     for _, r in main.iterrows():
         lines.append(f"| {r['algorithm']} | {r['fnmr_%']:.3f} | {r['fmr_%']:.4f} | {'yes' if r['meets_1.80%'] else 'no'} "
                      f"| {r['fta_images_%']:.2f} | {r['extract_s_per_img']:.2f} |")
     best = main.iloc[0]
     gap = "" if best["meets_1.80%"] else f" It does not meet the 1.80 % limit (gap {best['fnmr_%'] - 1.8:.2f} pp): Report 2 must revisit the vault operating point."
-    lines += ["", f"**Chosen: {best['algorithm']}** with threshold {best['threshold']:.6g} ({best['score_type']}).{gap}"]
+    lines += ["", f"**Chosen: {best['algorithm']}** with threshold {best['threshold']:.6g} ({best['score_type']}).{gap}",
+              "", "Apply it to the ready-to-use recognizer with: `python scripts/set_recognizer.py`"]
     return "\n".join(lines) + "\n"
 
 

@@ -63,20 +63,27 @@ python scripts/make_pairs.py             # Phase 3: dev/test split + genuine/imp
 python scripts/run_experiments.py        # Phase 4: templates + scores for every algorithm x dataset (hours; resumable)
 python scripts/evaluate.py               # Phases 5-6: tables, DET + score plots, validation, choice -> results/evaluation/
 python scripts/export_scores_csv.py      # optional: scores as CSV (e.g. for MATLAB)
+python scripts/set_recognizer.py         # Phase 7: chosen algorithm + threshold -> configs/recognizer.yaml
 pytest -q                                # unit tests
 ```
 
-Choosing an algorithm in code:
+## Using the chosen algorithm
+
+The final deliverable is `IrisRecognizer`: the algorithm and threshold chosen by the evaluation, loaded from `configs/recognizer.yaml`. Until CASIA-Thousand has been evaluated the config is **provisional** (open-iris, no threshold): `compare` works, `verify`/`identify` refuse to decide unless a threshold is passed.
 
 ```python
-from iris_vault.algorithms.registry import available, get_algorithm
+from iris_vault import IrisRecognizer
 
-available()                                  # ['open_iris', 'hdbif', 'arciris']
-algo = get_algorithm("hdbif")                # one CVRL method per process
-t1 = algo.extract_file("eye1.png", "left")   # template, or raises ExtractionFailure (FTA)
-t2 = algo.extract_file("eye2.png", "left")
-algo.compare(t1, t2)                         # distance: lower = more similar
+rec = IrisRecognizer()                          # configs/recognizer.yaml
+t1 = rec.enroll("eye_a.png", eye="left")        # template; EnrollmentError(.reason) if it fails
+t2 = rec.enroll("eye_b.png", eye="left")
+rec.compare(t1, t2)                             # score (distance: lower = more similar)
+rec.verify(t2, t1)                              # True / False at the chosen threshold (1:1)
+rec.identify(t2, {"ceo": t1, "cfo": t3})        # best match or None (1:N)
+rec.save_template(t1, "ceo_left.npz")           # templates can be stored and reloaded
 ```
+
+Any evaluated algorithm can also be used directly, e.g. `IrisRecognizer(algorithm="hdbif", threshold=0.33)`, or at a lower level through `iris_vault.algorithms.registry.get_algorithm("hdbif")`.
 
 ## Data policy
 

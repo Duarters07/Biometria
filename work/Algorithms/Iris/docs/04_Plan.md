@@ -73,7 +73,7 @@ Each phase ends with a check. The next phase only starts when the check passes.
 | 4 | Extract and score  | Every algorithm on every dataset -> templates (`cache/`) and score files (`results/scores/`, NumPy; CSV export for MATLAB in Phase 6) | Failed images kept as `fta` rows; genuine scores clearly better than impostor; impostor pairs near 0 flagged as possible hidden duplicates |
 | 5 | Validation (code done) | open-iris on Thousand vs the published numbers ([02](02_Algorithms.md), section 2)                     | EER close to 0.57 % with failures ignored. If not, the error is in our code: stop and fix          |
 | 6 | Compare and choose (code done) | Statistics of section 5 for every algorithm x dataset; choose with the criteria of section 6          | Comparison table and plots ready for Report 2; choice written in this file                         |
-| 7 | Ready to use       | `IrisRecognizer` with the chosen algorithm; threshold fixed on Thousand dev at FMR 3e-5               | `enroll`, `compare`, `verify` tested; FMR at the threshold confirmed on Thousand test             |
+| 7 | Ready to use (code done) | `IrisRecognizer` with the chosen algorithm; threshold fixed on Thousand dev at FMR 3e-5               | `enroll`, `compare`, `verify` tested; FMR at the threshold confirmed on Thousand test             |
 
 ## 5. Statistics (same for every algorithm x dataset)
 
@@ -139,7 +139,7 @@ rec.compare(t1, t2)                          # score
 rec.verify(t1, t2)                           # True / False at the chosen threshold
 ```
 
-Whoever builds the vault only calls this class; changing the algorithm later is a change in `recognizer.yaml`.
+Whoever builds the vault only calls this class; changing the algorithm later is a change in `recognizer.yaml`. Also available: `identify(probe, gallery)` (1:N), `save_template` / `load_template`. `scripts/set_recognizer.py` writes `recognizer.yaml` from the evaluation; until then it is provisional and `verify` refuses to decide.
 
 ## 8. Time budget (measured on this laptop, 16 cores)
 
