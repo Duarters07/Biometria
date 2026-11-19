@@ -42,6 +42,7 @@ Iris/
 |   |-- algorithms.yaml      adapters, weights, parameters
 |   |-- protocol.yaml        pair rules: classes, split, impostor sampling, seed
 |   |-- experiments.yaml     algorithm x dataset runs
+|   |-- reference_results.yaml  published results used by the validation (Phase 5)
 |   `-- recognizer.yaml      chosen algorithm + threshold (written in Phase 7)
 |-- src/iris_vault/
 |   |-- datasets/            one reader per dataset -> manifest
@@ -70,8 +71,8 @@ Each phase ends with a check. The next phase only starts when the check passes.
 | 2 | Read and prepare (done) | One reader per dataset -> `results/manifests/<dataset>.csv` (image, subject, eye)                      | Counts match `datasets.yaml`; every image has subject and eye; dropped files counted               |
 | 3 | Pairs (done)       | Each eye is a class. Genuine: all pairs. Impostor: all pairs, except Thousand (fixed sample of 5e6). Thousand subjects split dev/test | Same pairs for every algorithm; no subject in both halves; counts match the formulas of Module 5 |
 | 4 | Extract and score  | Every algorithm on every dataset -> templates (`cache/`) and score files (`results/scores/`, NumPy; CSV export for MATLAB in Phase 6) | Failed images kept as `fta` rows; genuine scores clearly better than impostor; impostor pairs near 0 flagged as possible hidden duplicates |
-| 5 | Validation         | open-iris on Thousand vs the published numbers ([02](02_Algorithms.md), section 2)                     | EER close to 0.57 % with failures ignored. If not, the error is in our code: stop and fix          |
-| 6 | Compare and choose | Statistics of section 5 for every algorithm x dataset; choose with the criteria of section 6          | Comparison table and plots ready for Report 2; choice written in this file                         |
+| 5 | Validation (code done) | open-iris on Thousand vs the published numbers ([02](02_Algorithms.md), section 2)                     | EER close to 0.57 % with failures ignored. If not, the error is in our code: stop and fix          |
+| 6 | Compare and choose (code done) | Statistics of section 5 for every algorithm x dataset; choose with the criteria of section 6          | Comparison table and plots ready for Report 2; choice written in this file                         |
 | 7 | Ready to use       | `IrisRecognizer` with the chosen algorithm; threshold fixed on Thousand dev at FMR 3e-5               | `enroll`, `compare`, `verify` tested; FMR at the threshold confirmed on Thousand test             |
 
 ## 5. Statistics (same for every algorithm x dataset)
@@ -85,6 +86,8 @@ Each phase ends with a check. The next phase only starts when the check passes.
 | FNMR at FMR 1e-3, 1e-4, 3e-5                                  | Performance at the vault operating point                    |
 | All of the above with failures ignored and counted            | Separates matching quality from acquisition quality         |
 | 95 % confidence intervals (bootstrap by subject)              | Whether differences between algorithms are real             |
+| Decidability d' (Daugman)                                     | Separation of the two distributions in one number           |
+| Confidence of each FMR target (rule of 3 / 30)                | Says when an FMR is too small for the number of impostors   |
 | Extraction and comparison time                                | Whether the algorithm is usable at a door                   |
 
 MMU1 is used for development and quick tests: it is too small to measure FMR 3e-5. Score files are stored as NumPy arrays (11.5 million rows per algorithm); Phase 6 exports CSV so they can also be read by the MATLAB scripts of the practical classes.
@@ -148,7 +151,7 @@ Whoever builds the vault only calls this class; changing the algorithm later is 
 | open-iris comparison       | 3.3 ms per pair                 | 14 processes: ~45 min                               |
 | HDBIF / ArcIris comparison | measured on MMU1                | at most ~2 h / ~25 min                              |
 
-Phase 4 in full takes a few hours; it runs in the background and resumes where it stopped if interrupted.
+Phase 4 in full takes a few hours; it runs in the background and resumes where it stopped if interrupted. Status: done for MMU1 (all three algorithms); the rest is pending. The code of Phases 5-6 is done and tested on MMU1; its results on CASIA-Thousand appear once Phase 4 has run.
 
 ## 9. Risks
 

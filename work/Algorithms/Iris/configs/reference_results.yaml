@@ -1,0 +1,27 @@
+# Published results used to validate our evaluation (Phase 5).
+#
+# Source: Khan, Flynn & Czajka (2026), "Lowering the Barrier to IREX Participation: Open-Source
+# Algorithms, Toolkit, and Benchmarking for Iris Recognition", arXiv:2605.20735, Tables VII
+# (failures ignored) and VIII (failures counted as non-matches). Values in %, CASIA-Iris-Thousand.
+# Transcribed from the arXiv HTML version: confirm against the PDF before quoting in a report.
+#
+# Validation passes when our value on CASIA-Thousand (test split) is within the tolerance below.
+# Exact equality is not expected: the paper uses all pairs of the full dataset, we use a split and
+# a sample of impostor pairs, and we removed 48 duplicate images.
+
+source: Khan, Flynn & Czajka (2026), arXiv:2605.20735, Tables VII and VIII
+dataset: casia_thousand
+split: test
+validated_algorithm: open_iris        # the one that must pass; the others are informative
+tolerance: {relative: 0.5, absolute_pp: 0.5}   # pass if |ours - paper| <= max(50 % of paper, 0.5 pp)
+
+results:
+  open_iris:
+    ignored: {eer: 0.57, fnmr_at_1e-3: 0.80, fnmr_at_1e-4: 1.14}
+    counted: {eer: 11.31, fnmr_at_1e-3: 11.79, fnmr_at_1e-4: 12.10}
+  arciris:
+    ignored: {eer: 1.32, fnmr_at_1e-3: 3.40, fnmr_at_1e-4: 5.82}
+    counted: {eer: 1.69, fnmr_at_1e-3: 3.90, fnmr_at_1e-4: 6.29}
+  hdbif:
+    ignored: {eer: 3.26, fnmr_at_1e-3: 10.77, fnmr_at_1e-4: 24.43}
+    counted: {eer: 3.51, fnmr_at_1e-3: 11.09, fnmr_at_1e-4: 24.67}

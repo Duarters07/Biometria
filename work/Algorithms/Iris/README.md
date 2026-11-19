@@ -24,13 +24,14 @@ Iris/
 |-- README.md             this file
 |-- pyproject.toml        Python 3.10 environment and dependencies
 |-- docs/                 requirements, dataset audit, algorithms, plan
-|-- configs/              datasets.yaml, algorithms.yaml, protocol.yaml, experiments.yaml, recognizer.yaml
+|-- configs/              datasets.yaml, algorithms.yaml, protocol.yaml, experiments.yaml,
+|                         reference_results.yaml, recognizer.yaml
 |-- src/iris_vault/
 |   |-- datasets/         one reader per dataset -> manifest
 |   |-- algorithms/       adapter interface + one adapter per algorithm
 |   |-- protocol/         dev/test split, genuine and impostor pairs
 |   |-- scoring/          parallel comparison -> score files
-|   |-- evaluation/       FTA, score distributions, DET, EER, FNMR at FMR
+|   |-- evaluation/       metrics (EER, FNMR at FMR, d', bootstrap CIs), plots, validation, choice
 |   `-- recognizer.py     IrisRecognizer: the chosen algorithm, ready to use
 |-- scripts/              download_datasets, fetch_algorithms, run_all
 |-- tests/
@@ -60,6 +61,8 @@ python scripts/download_datasets.py      # Phase 1: the 4 datasets -> data/ (~80
 python scripts/build_manifest.py         # Phase 2: read, check and deduplicate -> results/manifests/
 python scripts/make_pairs.py             # Phase 3: dev/test split + genuine/impostor pairs -> results/pairs/
 python scripts/run_experiments.py        # Phase 4: templates + scores for every algorithm x dataset (hours; resumable)
+python scripts/evaluate.py               # Phases 5-6: tables, DET + score plots, validation, choice -> results/evaluation/
+python scripts/export_scores_csv.py      # optional: scores as CSV (e.g. for MATLAB)
 pytest -q                                # unit tests
 ```
 
