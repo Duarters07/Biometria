@@ -11,7 +11,6 @@ Every requirement in [`docs/00_Requirements.md`](docs/00_Requirements.md) is der
 | #  | Document                                        | Content                                                              |
 |----|-------------------------------------------------|----------------------------------------------------------------------|
 | 00 | [Requirements](docs/00_Requirements.md)         | What the iris comparator must achieve, derived from the vault budget |
-| 01 | [Dataset Audit](docs/01_Dataset_Audit.md)       | Independent check of the iris datasets in `work/datasets/README.md`  |
 | 02 | [Algorithms](docs/02_Algorithms.md)             | Candidate algorithms with links, results on our datasets, choice     |
 | 04 | [Plan](docs/04_Plan.md)                         | Algorithm management, phases with checks, choice, final deliverable  |
 
@@ -33,9 +32,8 @@ Iris/
 |   |-- scoring/          parallel comparison -> score files
 |   |-- evaluation/       metrics (EER, FNMR at FMR, d', bootstrap CIs), plots, validation, choice
 |   `-- recognizer.py     IrisRecognizer: the chosen algorithm, ready to use
-|-- scripts/              download_datasets, fetch_algorithms, run_all
-|-- tests/
-|-- protocols/            person -> split files and pair hashes (small, committed)
+|-- scripts/              one script per phase (fetch, download, manifest, pairs, run, evaluate, set)
+|-- protocols/            pairs.sha256: hash of every pair list (same pairs for everyone)
 |-- third_party/          git-ignored: CVRL code and weights
 |-- data/                 git-ignored: the datasets
 |-- cache/                git-ignored: templates
@@ -53,18 +51,15 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 # from work/Algorithms/Iris/
 uv venv --python 3.10 .venv
 source .venv/bin/activate
-uv pip install -e ".[dev,cvrl]"          # cvrl = PyTorch CPU + gdown, for HDBIF and ArcIris
+uv pip install -e ".[cvrl]"              # cvrl = PyTorch CPU + gdown, for HDBIF and ArcIris
 
 python scripts/fetch_algorithms.py       # CVRL code (fixed commit) + weights -> third_party/ (~440 MB)
-python scripts/check_algorithms.py       # Phase 0 check: every algorithm on the CVRL sample images
 python scripts/download_datasets.py      # Phase 1: the 4 datasets -> data/ (~800 MB, no login needed)
 python scripts/build_manifest.py         # Phase 2: read, check and deduplicate -> results/manifests/
 python scripts/make_pairs.py             # Phase 3: dev/test split + genuine/impostor pairs -> results/pairs/
 python scripts/run_experiments.py        # Phase 4: templates + scores for every algorithm x dataset (hours; resumable)
 python scripts/evaluate.py               # Phases 5-6: tables, DET + score plots, validation, choice -> results/evaluation/
-python scripts/export_scores_csv.py      # optional: scores as CSV (e.g. for MATLAB)
 python scripts/set_recognizer.py         # Phase 7: chosen algorithm + threshold -> configs/recognizer.yaml
-pytest -q                                # unit tests
 ```
 
 ## Using the chosen algorithm

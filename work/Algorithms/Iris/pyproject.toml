@@ -14,7 +14,6 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "jupyter"]
 # HDBIF and ArcIris (CVRL): PyTorch CPU build + downloader for their weights on Google Drive
 cvrl = ["torch", "torchvision", "pillow", "gdown"]
 
@@ -44,6 +43,3 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 where = ["src"]
 
-[tool.pytest.ini_options]
-# matplotlib 3.7.4 (pinned by open-iris) uses pyparsing functions deprecated in newer pyparsing
-filterwarnings = ["ignore::DeprecationWarning:matplotlib"]

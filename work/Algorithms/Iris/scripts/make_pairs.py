@@ -2,9 +2,9 @@
 
 Inputs:  results/manifests/<dataset>.csv (Phase 2), configs/protocol.yaml
 Outputs:
-    protocols/<dataset>_split.csv      person -> split (committed, small)
-    protocols/pairs.sha256             content hash of every pair file (committed)
-    results/pairs/<dataset>_<split>.npz  pair lists (git-ignored, regenerated from the above)
+    protocols/pairs.sha256               content hash of every pair file (committed)
+    results/pairs/<dataset>_<split>.npz  pair lists (git-ignored, regenerated identically)
+    results/pairs/<dataset>_split.csv    person -> split (git-ignored, for inspection)
 
 Checks (exit code 1 if any fails): no person in two splits; genuine count = closed form;
 exhaustive impostor count = closed form; impostors never the same person or eye side;
@@ -57,7 +57,7 @@ def main() -> None:
         assignment = split_persons(m["subject"], spec["split"], seed)
         m["split"] = m["subject"].map(assignment)
         pd.DataFrame(sorted(assignment.items()), columns=["subject", "split"]).to_csv(
-            PROTOCOLS / f"{key}_split.csv", index=False)
+            RESULTS / "pairs" / f"{key}_split.csv", index=False)
 
         print(f"\n[{key}]")
         for split, part in m.groupby("split"):

@@ -24,7 +24,7 @@ The limits come from the vault targets (FAR <= 1e-9 with x10 vendor margin, FRR 
 
 - Tune on half of the subjects, report on the other half (split by subject, never by image).
 - Report the DET curve, EER, FNMR at FMR 1e-4 and 3e-5, and FTA.
-- The test set must have at least 1e6 impostor comparisons, otherwise FMR 3e-5 cannot be measured (see [01](01_Dataset_Audit.md), section 3).
+- The test set must have at least 1e6 impostor comparisons, otherwise FMR 3e-5 cannot be measured (see [04_Plan](04_Plan.md), section 5.2).
 
 ## Out of scope
 
