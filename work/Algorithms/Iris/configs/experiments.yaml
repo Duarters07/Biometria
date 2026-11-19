@@ -1,0 +1,9 @@
+# Which algorithm runs on which dataset (Phase 4), and how many parallel processes to use.
+# scripts/run_experiments.py runs every algorithm x dataset below, one algorithm per process.
+
+workers:
+  extract: 15     # image -> template, one thread each (each worker loads the models once)
+  score: 14       # template comparisons
+
+algorithms: [open_iris, hdbif, arciris]
+datasets: [mmu1, casia_interval, gmbamu, casia_thousand]   # smallest first

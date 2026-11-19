@@ -69,7 +69,7 @@ Each phase ends with a check. The next phase only starts when the check passes.
 | 1 | Download (done)    | `scripts/download_datasets.py`: GMBAMU from Zenodo, the other three from Kaggle (no login needed)     | Files in `data/`, SHA-256 in `configs/datasets.sha256`                                                                 |
 | 2 | Read and prepare (done) | One reader per dataset -> `results/manifests/<dataset>.csv` (image, subject, eye)                      | Counts match `datasets.yaml`; every image has subject and eye; dropped files counted               |
 | 3 | Pairs (done)       | Each eye is a class. Genuine: all pairs. Impostor: all pairs, except Thousand (fixed sample of 5e6). Thousand subjects split dev/test | Same pairs for every algorithm; no subject in both halves; counts match the formulas of Module 5 |
-| 4 | Extract and score  | Every algorithm on every dataset -> templates (`cache/`) and score files (`results/scores/`, CSV)     | Failed images kept as `fta` rows; genuine scores clearly better than impostor; impostor pairs near 0 flagged as possible hidden duplicates |
+| 4 | Extract and score  | Every algorithm on every dataset -> templates (`cache/`) and score files (`results/scores/`, NumPy; CSV export for MATLAB in Phase 6) | Failed images kept as `fta` rows; genuine scores clearly better than impostor; impostor pairs near 0 flagged as possible hidden duplicates |
 | 5 | Validation         | open-iris on Thousand vs the published numbers ([02](02_Algorithms.md), section 2)                     | EER close to 0.57 % with failures ignored. If not, the error is in our code: stop and fix          |
 | 6 | Compare and choose | Statistics of section 5 for every algorithm x dataset; choose with the criteria of section 6          | Comparison table and plots ready for Report 2; choice written in this file                         |
 | 7 | Ready to use       | `IrisRecognizer` with the chosen algorithm; threshold fixed on Thousand dev at FMR 3e-5               | `enroll`, `compare`, `verify` tested; FMR at the threshold confirmed on Thousand test             |
@@ -87,7 +87,7 @@ Each phase ends with a check. The next phase only starts when the check passes.
 | 95 % confidence intervals (bootstrap by subject)              | Whether differences between algorithms are real             |
 | Extraction and comparison time                                | Whether the algorithm is usable at a door                   |
 
-MMU1 is used for development and quick tests: it is too small to measure FMR 3e-5. Score files are plain CSV, so they can also be read by the MATLAB scripts of the practical classes.
+MMU1 is used for development and quick tests: it is too small to measure FMR 3e-5. Score files are stored as NumPy arrays (11.5 million rows per algorithm); Phase 6 exports CSV so they can also be read by the MATLAB scripts of the practical classes.
 
 ## 5.1 Datasets after Phase 2
 
@@ -140,12 +140,15 @@ Whoever builds the vault only calls this class; changing the algorithm later is 
 
 ## 8. Time budget (measured on this laptop, 16 cores)
 
-| Step                       | Measured                   | Plan                                                         |
-|----------------------------|----------------------------|--------------------------------------------------------------|
-| open-iris extraction       | 0.55 s per image           | ~28 500 images: 4.4 h on 1 core, ~35 min on 8 processes      |
-| open-iris comparison       | 3.3 ms per pair            | 11.5e6 pairs: 10.5 h on 1 core, ~45 min on 14 processes      |
-| HDBIF extraction           | 0.29 s per image           | ~28 500 images: 2.3 h on 1 core, ~20 min on 8 processes      |
-| ArcIris extraction         | 0.10 s per image           | ~28 500 images: 50 min on 1 core; comparison is a cosine     |
+| Step                       | Measured (1 thread per process) | Plan for ~27 400 images / 11.5e6 pairs              |
+|----------------------------|---------------------------------|-----------------------------------------------------|
+| open-iris extraction       | 2.6 s per image                 | 15 processes: ~80 min                               |
+| HDBIF extraction           | 3.6 s per image                 | 15 processes: ~110 min                              |
+| ArcIris extraction         | 2.1 s per image                 | 15 processes: ~60 min                               |
+| open-iris comparison       | 3.3 ms per pair                 | 14 processes: ~45 min                               |
+| HDBIF / ArcIris comparison | measured on MMU1                | at most ~2 h / ~25 min                              |
+
+Phase 4 in full takes a few hours; it runs in the background and resumes where it stopped if interrupted.
 
 ## 9. Risks
 

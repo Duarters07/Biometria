@@ -59,6 +59,7 @@ python scripts/check_algorithms.py       # Phase 0 check: every algorithm on the
 python scripts/download_datasets.py      # Phase 1: the 4 datasets -> data/ (~800 MB, no login needed)
 python scripts/build_manifest.py         # Phase 2: read, check and deduplicate -> results/manifests/
 python scripts/make_pairs.py             # Phase 3: dev/test split + genuine/impostor pairs -> results/pairs/
+python scripts/run_experiments.py        # Phase 4: templates + scores for every algorithm x dataset (hours; resumable)
 pytest -q                                # unit tests
 ```
 
