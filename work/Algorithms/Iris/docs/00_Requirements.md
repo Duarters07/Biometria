@@ -24,7 +24,15 @@ The limits come from the vault targets (FAR <= 1e-9 with x10 vendor margin, FRR 
 
 - Tune on half of the subjects, report on the other half (split by subject, never by image).
 - Report the DET curve, EER, FNMR at FMR 1e-4 and 3e-5, and FTA.
-- The test set must have at least 1e6 impostor comparisons, otherwise FMR 3e-5 cannot be measured (see [04_Plan](04_Plan.md), section 5.2).
+- The test set must have at least 1e6 impostor comparisons, otherwise FMR 3e-5 cannot be measured (CASIA-Thousand test has 2.5e6, see `configs/protocol.yaml`).
+
+## How the algorithm is chosen
+
+On CASIA-Thousand test, failures counted as rejections, threshold fixed on dev at FMR 3e-5:
+
+1. **FNMR <= 1.80 %** per eye; among the algorithms that pass, the lowest FNMR wins.
+2. If none passes, the lowest FNMR wins and the gap to 1.80 % is reported (Report 2 then revisits the vault operating point).
+3. Tie-breakers: lower FTA, consistent results on the other datasets, shorter time per image.
 
 ## Out of scope
 

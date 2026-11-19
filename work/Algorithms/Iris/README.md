@@ -10,13 +10,14 @@ Every requirement in [`docs/00_Requirements.md`](docs/00_Requirements.md) is der
 
 | #  | Document                                        | Content                                                              |
 |----|-------------------------------------------------|----------------------------------------------------------------------|
-| 00 | [Requirements](docs/00_Requirements.md)         | What the iris comparator must achieve, derived from the vault budget |
-| 02 | [Algorithms](docs/02_Algorithms.md)             | Candidate algorithms with links, results on our datasets, choice     |
-| 04 | [Plan](docs/04_Plan.md)                         | Algorithm management, phases with checks, choice, final deliverable  |
+| 00 | [Requirements](docs/00_Requirements.md)         | What the iris algorithm must achieve, and how it is chosen           |
+| 01 | [Algorithms](docs/01_Algorithms.md)             | Candidate algorithms with links, results on our datasets, choice     |
+| 02 | [Overview](docs/02_Overview.md)                 | What all of this does, in plain words (start here)                   |
+| 03 | [How to run](docs/03_How_To_Run.md)             | Setup, every command, how to know it worked, what goes in results/   |
 
 ## Layout
 
-The algorithms (open-iris, HDBIF, ArcIris) are external: open-iris is installed with pip, the CVRL code and weights are fetched into `third_party/`. Each one is wrapped by an adapter with the same interface, so the algorithm is chosen in a config file or on the command line. Our package is called `iris_vault` because open-iris already uses the import name `iris`. Full target layout and phases in [`docs/04_Plan.md`](docs/04_Plan.md).
+The algorithms (open-iris, HDBIF, ArcIris) are external: open-iris is installed with pip, the CVRL code and weights are fetched into `third_party/`. Each one is wrapped by an adapter with the same interface, so the algorithm is chosen in a config file or on the command line. Our package is called `iris_vault` because open-iris already uses the import name `iris`. Every command and phase in [`docs/03_How_To_Run.md`](docs/03_How_To_Run.md).
 
 ```bash
 Iris/

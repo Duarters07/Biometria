@@ -1,4 +1,4 @@
-# 02 - Iris Algorithms
+# 01 - Iris Algorithms
 
 We use **existing** iris recognition algorithms, run them on our datasets and compare them. This document lists the main candidates, their links, and which ones we can actually run.
 
@@ -44,4 +44,4 @@ No published results exist for these algorithms on CASIA-Iris-Interval, GMBAMU-I
 | ArcIris     | Best open-source result when failures are counted; represents the deep learning family                |
 | TripletIris | Optional, only if time allows (same setup as ArcIris)                                                 |
 
-Three families (classical Gabor, binary BSIF, deep embedding) on the same data give a fair comparison. How they are run and compared is in [04_Plan.md](04_Plan.md).
+Three families (classical Gabor, binary BSIF, deep embedding) on the same data give a fair comparison. How they are run and compared is in [03_How_To_Run](03_How_To_Run.md).

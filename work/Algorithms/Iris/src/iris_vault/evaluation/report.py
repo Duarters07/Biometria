@@ -6,7 +6,7 @@ results/evaluation/ (git-ignored):
     comparison.csv / comparison.md   one row per algorithm x dataset x split x protocol
     operating_point.csv              threshold fixed on dev at FMR 3e-5, applied to test
     validation.md                    our CASIA-Thousand results vs the published ones (Phase 5)
-    selection.md                     chosen algorithm, with the criteria of docs/04_Plan.md (Phase 6)
+    selection.md                     chosen algorithm, with the criteria of docs/00_Requirements.md (Phase 6)
     figures/det_<dataset>_<split>.png        DET curves, all algorithms on one plot
     figures/scores_<dataset>_<split>.png     genuine/impostor distributions (histogram + KDE)
 """
@@ -203,7 +203,7 @@ def validation_report(comparison: pd.DataFrame) -> str:
 
 
 def ranking(op: pd.DataFrame, comparison: pd.DataFrame) -> pd.DataFrame:
-    """Candidates on CASIA-Thousand test ordered by the criteria of docs/04_Plan.md section 6
+    """Candidates on CASIA-Thousand test ordered by the criteria of docs/00_Requirements.md
     (first row = chosen). Empty when CASIA-Thousand results are not available."""
     if op.empty:
         return op
@@ -218,7 +218,7 @@ def ranking(op: pd.DataFrame, comparison: pd.DataFrame) -> pd.DataFrame:
 
 def selection_report(op: pd.DataFrame, comparison: pd.DataFrame) -> str:
     lines = ["# Choice of the algorithm (Phase 6)", "",
-             "Criteria (docs/04_Plan.md, section 6), on CASIA-Thousand test with failures counted and the "
+             "Criteria (docs/00_Requirements.md), on CASIA-Thousand test with failures counted and the "
              "threshold fixed on dev at FMR 3e-5:", "",
              "1. FNMR <= 1.80 % per eye; among those, the lowest wins.",
              "2. If none passes, the lowest FNMR wins and the gap to 1.80 % is reported.",

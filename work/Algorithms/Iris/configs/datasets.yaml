@@ -8,7 +8,7 @@
 # layout:    path pattern of one image inside folder (documentation of what the reader expects).
 # expected:  counts checked by scripts/build_manifest.py (Phase 2). images = image files, before
 #            dropping the ones without an eye label.
-# role:      what the dataset is used for (see docs/04_Plan.md).
+# role:      what the dataset is used for (see docs/03_How_To_Run.md).
 #
 # The official CASIA site (biometrics.idealtest.org) is offline, so the CASIA datasets come from
 # the Kaggle copies. CASIA licence: research/education only, no redistribution, cite CASIA.

@@ -148,7 +148,7 @@ def deduplicate(images: pd.DataFrame, key: str):
 
 
 def validate(r: ManifestResult) -> Dict[str, bool]:
-    """Checks of Phase 2 (docs/04_Plan.md). Counts are compared before deduplication."""
+    """Checks of Phase 2. Counts are compared before deduplication."""
     checks = {
         "image files = expected": r.raw["image files"] == r.expected["images"],
         "subjects = expected": r.raw["subjects"] == r.expected["subjects"],
