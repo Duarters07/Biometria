@@ -15,6 +15,7 @@ Manifest columns:
 Deduplication (byte-identical files), applied to every dataset:
     - copies with conflicting eye labels (same file labelled left and right): all dropped;
     - subjects that share at least one identical file are the same person: merged;
+    - subjects listed under same_person in configs/datasets.yaml (re-encoded copies): merged;
     - of each set of identical files, only the first (by path) is kept.
 Without it, a copied image gives a genuine pair with distance 0, and a person copied into two
 subject folders gives "impostor" pairs that are really genuine. Found in CASIA-Thousand (48
@@ -99,7 +100,7 @@ def build_manifest(key: str) -> ManifestResult:
            "subjects": images["subject"].nunique(),
            "eyes": images["class_id"].nunique(),
            "ids unique": images["image_id"].is_unique}
-    images, dup_dropped, merges = deduplicate(images, key)
+    images, dup_dropped, merges = deduplicate(images, key, spec.get("same_person", []))
     dropped = pd.concat([dropped, dup_dropped], ignore_index=True)
     result = ManifestResult(key, images, dropped, spec["expected"])
     result.raw, result.merges = raw, merges
@@ -107,7 +108,7 @@ def build_manifest(key: str) -> ManifestResult:
     return result
 
 
-def deduplicate(images: pd.DataFrame, key: str):
+def deduplicate(images: pd.DataFrame, key: str, same_person=()):
     """Remove byte-identical copies and merge subjects that share files (see module docstring)."""
     dropped = []
 
@@ -126,7 +127,13 @@ def deduplicate(images: pd.DataFrame, key: str):
             s = parent[s]
         return s
 
-    for subjects in images.groupby("md5")["subject"].unique():
+    groups = list(images.groupby("md5")["subject"].unique())
+    for listed in same_person:  # re-encoded copies that the hash cannot see
+        missing = [s for s in listed if s not in parent]
+        if missing:
+            raise ValueError(f"same_person in configs/datasets.yaml: unknown subject(s) {missing}")
+        groups.append(list(listed))
+    for subjects in groups:
         for other in subjects[1:]:
             a, b = find(subjects[0]), find(other)
             if a != b:

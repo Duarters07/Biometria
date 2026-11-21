@@ -32,6 +32,7 @@ The message `No module named 'pycuda'` may appear: it is harmless (open-iris use
 | 4 | `python scripts/run_experiments.py` | Every algorithm: one template per image, then a distance per pair | **a few hours** | The final table has `separated True` and `unexpected errors 0` on every row |
 | 5-6 | `python scripts/evaluate.py` | Tables, figures, check against the paper, choice of the algorithm | a few minutes | `validation.md` says PASS; `selection.md` names the chosen algorithm |
 | 7 | `python scripts/set_recognizer.py` | Saves the chosen algorithm and threshold in `configs/recognizer.yaml` | seconds | Prints the config with `status: calibrated` |
+| - | `python scripts/retry_analysis.py` | Vault FRR with 0, 1 and 2 retries for the chosen algorithm | seconds | Writes `results/evaluation/retry.md` |
 
 ### Quick test (about 10 minutes, small database only)
 
@@ -86,6 +87,7 @@ results/
 | `evaluation/operating_point.csv` | Threshold fixed on dev, error rates measured on test | The numbers behind the choice | Phase 7 |
 | `evaluation/validation.md` | Our numbers vs the published paper | Proof that our measuring is correct | Report 2 |
 | `evaluation/selection.md` | Which algorithm is chosen and why | The decision | Report 2, Phase 7 |
+| `evaluation/retry.md` | Vault FRR with 0, 1, 2 retries, both eyes from the same capture | Sets the retry policy of the vault | Report 2 |
 | `phase4.log` | Progress messages of the long run | To follow / debug the run | You |
 
 Two other local folders, also not in git: `cache/` holds the templates (Phase 4 reuses them instead of reprocessing images) and `data/` holds the databases.
@@ -103,7 +105,7 @@ t2 = rec.enroll("eye_b.png", eye="left")
 rec.verify(t2, t1)                           # True / False
 ```
 
-Before Phase 7 the config is provisional and `verify` refuses to decide (no threshold yet); `compare` already works.
+The config holds ArcIris with its calibrated threshold. If it is ever reset to provisional (no threshold), `verify` refuses to decide; `compare` still works.
 
 ## 6. Common problems
 

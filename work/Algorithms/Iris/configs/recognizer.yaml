@@ -1,14 +1,20 @@
 # The iris algorithm chosen for the vault, ready to use through iris_vault.IrisRecognizer.
-#
-# Written by scripts/set_recognizer.py from the evaluation (Phase 6). Until CASIA-Thousand has
-# been evaluated this is PROVISIONAL: the algorithm is the best one on MMU1 and the threshold is
-# not calibrated, so IrisRecognizer.verify() refuses to decide unless a threshold is passed.
+# Written by scripts/set_recognizer.py from the evaluation (do not edit by hand).
 #
 # threshold is in the algorithm's own score scale: with score_type "distance" a pair is accepted
 # when score < threshold; with "similarity" when score > threshold.
 
-algorithm: open_iris
+algorithm: arciris
 score_type: distance
-threshold: null
-status: provisional
-calibration: null
+threshold: 1.2068077325820925
+status: calibrated
+calibration:
+  dataset: casia_thousand
+  threshold_from: dev
+  target_fmr: 3e-05
+  test_fmr_percent: 0.0037
+  test_fnmr_percent: 7.44
+  vault_fnmr_limit_percent: 1.80
+  meets_vault_limit: false
+  chosen_by: criteria (first in ranking)
+  date: 2026-11-21

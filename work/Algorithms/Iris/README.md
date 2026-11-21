@@ -2,6 +2,8 @@
 
 This folder contains the iris recognition work for the High-Security Vault. The vault grants access only when the left iris, the right iris and the palm vein all match, and every error rate behind that design (FMR 3e-5 and FNMR 0.78 % per eye) is a placeholder taken from the literature. The goal here is to run existing open-source iris algorithms on public NIR databases and compare them, so that Report 2 rests on measured DET curves and we have an independent reference to audit the commercial reader's datasheet (C-05). The algorithms are used as published; our code prepares the data, runs them and computes the statistics.
 
+**Result:** ArcIris is chosen (FNMR 7.44 % per eye at FMR 3e-5 on CASIA-Thousand, 0 % FTA, 0.1 s per image). It misses the 1.80 % limit; with 2 retries the vault FRR is 4.3 %. Numbers and reasons in [`docs/01_Algorithms.md`](docs/01_Algorithms.md#4-results-on-our-datasets).
+
 ## Scope after the suite correction
 
 Every requirement in [`docs/00_Requirements.md`](docs/00_Requirements.md) is derived from the vault. Report 1, `work/Markdowns/02_*` and `03_*` still describe the old iris-at-the-suite design and have not yet been updated.
@@ -61,11 +63,12 @@ python scripts/make_pairs.py             # Phase 3: dev/test split + genuine/imp
 python scripts/run_experiments.py        # Phase 4: templates + scores for every algorithm x dataset (hours; resumable)
 python scripts/evaluate.py               # Phases 5-6: tables, DET + score plots, validation, choice -> results/evaluation/
 python scripts/set_recognizer.py         # Phase 7: chosen algorithm + threshold -> configs/recognizer.yaml
+python scripts/retry_analysis.py         # vault FRR with 0, 1, 2 retries -> results/evaluation/retry.md
 ```
 
 ## Using the chosen algorithm
 
-The final deliverable is `IrisRecognizer`: the algorithm and threshold chosen by the evaluation, loaded from `configs/recognizer.yaml`. Until CASIA-Thousand has been evaluated the config is **provisional** (open-iris, no threshold): `compare` works, `verify`/`identify` refuse to decide unless a threshold is passed.
+The final deliverable is `IrisRecognizer`: the algorithm and threshold chosen by the evaluation, loaded from `configs/recognizer.yaml` (ArcIris, distance threshold 1.2068, `status: calibrated`).
 
 ```python
 from iris_vault import IrisRecognizer
@@ -73,7 +76,7 @@ from iris_vault import IrisRecognizer
 rec = IrisRecognizer()                          # configs/recognizer.yaml
 t1 = rec.enroll("eye_a.png", eye="left")        # template; EnrollmentError(.reason) if it fails
 t2 = rec.enroll("eye_b.png", eye="left")
-rec.compare(t1, t2)                             # score (distance: lower = more similar)
+rec.compare(t1, t2)                             # score (distance: lower = more similar, accepted below 1.2068)
 rec.verify(t2, t1)                              # True / False at the chosen threshold (1:1)
 rec.identify(t2, {"ceo": t1, "cfo": t3})        # best match or None (1:N)
 rec.save_template(t1, "ceo_left.npz")           # templates can be stored and reloaded

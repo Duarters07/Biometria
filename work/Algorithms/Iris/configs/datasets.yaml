@@ -56,6 +56,11 @@ datasets:
     # across age groups, so the subject id is age/gender/folder. Many subject folders are copies
     # of others (312 folders = 255 persons): merged by build_manifest (deduplication).
     reader: gmbamu
+    # Folders that hold the same person but are not byte-identical copies (re-encoded), found
+    # because all three algorithms score their pairs like genuine ones. Merged like the others.
+    same_person:
+      - ["Age 21-30/Male_Iris/M (39)", "Age 21-30/Male_Iris/M (55)"]
+      - ["Age 21-30/Male_Iris/M (32)", "Age 21-30/Male_Iris/M (54)"]
     layout: "Age {age}/{gender}_[Ii]ris/{sex} ({subject})/[Iris/]{eye}{index}.jpg"
     eye_labels: {L: left, R: right}
     expected: {subjects: 312, images: 5501}
