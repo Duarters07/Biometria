@@ -1,0 +1,10 @@
+# The palm vein algorithm chosen for the suite and the vault, ready to use through
+# palm_vault.PalmRecognizer. Written by scripts/set_recognizer.py from the evaluation.
+#
+# PROVISIONAL until the evaluation has run: compare() works, verify()/identify() refuse to
+# decide because there is no threshold yet.
+
+algorithm: mc_miura
+score_type: similarity
+thresholds: {suite: null, vault: null}
+status: provisional

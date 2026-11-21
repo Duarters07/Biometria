@@ -1,0 +1,40 @@
+# 00 - Requirements for the Palm Vein Algorithm
+
+Palm vein is used in both zones, with different roles:
+
+| Zone  | Role                                  | N  | Per-comparison FMR       | FNMR limit                  |
+|-------|---------------------------------------|----|--------------------------|-----------------------------|
+| Suite | Only modality (1:N over 12 members)   | 12 | 1e-4 / 12 = **8.3e-6**   | **2 %** (suite FRR)         |
+| Vault | Third factor, AND with both irises    | 4  | **1e-4** (design)        | 0.5 % assumed in the design |
+
+The suite is the harder case: palm vein alone must reach FMR 8.3e-6, with no other modality to help. The vault value only has to be measured and fed into the vault FRR (the iris retry analysis uses PALM_FNMR = 0.5 % until this is measured).
+
+## What the algorithm must do
+
+| ID      | Requirement                                                                     | Why                                   |
+|---------|---------------------------------------------------------------------------------|---------------------------------------|
+| R-PV-01 | FNMR <= 2 % at FMR 8.3e-6, on a public NIR palm vein database                   | Suite FRR <= 2 % with palm vein alone |
+| R-PV-02 | Report FNMR at FMR 1e-4 for the vault                                           | Input of the vault FRR                |
+| R-PV-03 | Count every image it cannot process as a rejection (FTA)                        | Real users at the door                |
+| R-PV-04 | Tolerate the shifts of a contactless capture (search over displacements)        | Normal capture conditions             |
+| R-PV-05 | Run in well under 2 s per attempt on a laptop                                   | Suite friction (< 2 s)                |
+| R-PV-06 | Be existing, open-source code, runnable by us, not trained on the test images   | Professor's guidance, audit (C-05)    |
+
+## How we measure it
+
+- MMU DB_Vein palm ROIs, persons split 50/50 into dev (thresholds) and test (results).
+- Genuine = same hand of the same person. Impostor = different persons, any hand (left vs right included): with 98 persons, same-side impostors alone would be too few to measure FMR 8.3e-6.
+- About 4.7e5 impostor pairs per split: FMR 8.3e-6 corresponds to about 4 false matches, so the result is marked "low confidence" by the rule of 3 / 30. Bootstrap 95 % intervals over persons are reported.
+- DET curve, EER, FNMR at FMR 8.3e-6 and 1e-4, FTA, d'.
+
+## How the algorithm is chosen
+
+On the test split, failures counted, thresholds fixed on dev:
+
+1. **Suite: FNMR <= 2 % at FMR 8.3e-6**; among those, the lowest FNMR wins.
+2. If none passes, the lowest suite FNMR wins and the gap is reported (the suite then needs retries or a better capture).
+3. Tie-breakers: lower vault FNMR at FMR 1e-4, lower FTA, shorter time.
+
+## Out of scope
+
+PAD (printed vein images reached SFAR 65 % in Tome & Marcel 2015: a separate block), template protection, fusion.

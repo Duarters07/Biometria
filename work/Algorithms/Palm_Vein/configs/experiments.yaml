@@ -1,0 +1,9 @@
+# Which algorithm runs on which dataset (Phase 4), and how many parallel processes to use.
+# scripts/run_experiments.py runs every algorithm x dataset below, one algorithm per process.
+
+workers:
+  extract: 15     # image -> template, one thread each
+  score: 14       # template comparisons
+
+algorithms: [mc_miura, wld_miura, lbp]
+datasets: [mmu_palm]

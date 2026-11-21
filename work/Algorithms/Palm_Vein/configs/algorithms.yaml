@@ -1,0 +1,16 @@
+# Palm vein algorithms evaluated (Phase 4). adapter = module:class in src/palm_vault/algorithms/,
+# params = constructor arguments. All work on the dataset's palm ROI resized to size x size.
+
+algorithms:
+  mc_miura:
+    adapter: palm_vault.algorithms.bob_vein:MaximumCurvatureMiura
+    source: bob.bio.vein 5.0.1 (Idiap, GPLv3), Miura et al. 2005
+    params: {size: 128, ch: 20, cw: 20, sigma: 5}     # sigma = bob default
+  wld_miura:
+    adapter: palm_vault.algorithms.bob_vein:WideLineMiura
+    source: bob.bio.vein 5.0.1 (Idiap, GPLv3), Huang et al. 2010
+    params: {size: 128, ch: 20, cw: 20, radius: 5, threshold: 1, g: 41, rescale: false}  # bob defaults, no finger downscaling
+  lbp:
+    adapter: palm_vault.algorithms.lbp:LBPHistogram
+    source: scikit-image LBP; texture baseline family of Tome & Marcel 2015
+    params: {size: 128, points: 8, radius: 2, grid: 8}

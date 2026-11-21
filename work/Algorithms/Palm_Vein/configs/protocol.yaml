@@ -1,0 +1,21 @@
+# Comparison protocol (Phase 3): which image pairs are compared. The same pairs are used for
+# every algorithm, so their results are directly comparable.
+#
+# class      = one hand of one person (manifest column class_id)
+# genuine    = every pair of images of the same class
+# impostor   = images of different persons. impostor_sides: "same" = left vs left and right vs
+#              right only; "any" = also left vs right of different persons. The two hands of the
+#              same person are never compared.
+# split      = persons divided between "dev" (choose the threshold) and "test" (report);
+#              null = the whole dataset is one "all" split
+# impostors  = "all" (every impostor pair, as in Module 5) or a number (fixed random sample per split)
+
+seed: 2026
+
+datasets:
+  mmu_palm:
+    split: {dev: 0.5, test: 0.5}
+    impostors: all
+    # 98 persons only: with same-side impostors a test half has ~2.3e5 pairs, too few to measure
+    # the suite target FMR 8.3e-6 (rule of 3 needs ~3.6e5). Any side gives ~4.7e5 per half.
+    impostor_sides: any

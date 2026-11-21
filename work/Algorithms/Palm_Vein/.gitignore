@@ -1,0 +1,17 @@
+# Biometric databases: never committed (MMU licence is non-commercial; files are large)
+data/
+
+# Generated outputs (templates, scores, plots). Figures used in reports are added with git add -f
+results/
+cache/
+third_party/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# Junk shipped inside some databases
+Thumbs.db

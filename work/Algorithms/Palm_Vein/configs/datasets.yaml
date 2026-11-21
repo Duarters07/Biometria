@@ -1,0 +1,30 @@
+# Palm vein dataset used in the evaluation: the only one of work/datasets/README.md that is a
+# real NIR palm vein database and needs no access request.
+#
+# reference: page describing the dataset (for humans and citations; not used by the code)
+# download:  direct URL of the archive, used by scripts/download_datasets.py
+# folder:    where the images end up, relative to root (git-ignored). The archive is extracted
+#            into root/<dataset key>/, so folder includes the archive's own top-level folders.
+# reader:    which reader in src/palm_vault/datasets/readers.py parses the folder.
+# layout:    path pattern of one image inside folder (documentation of what the reader expects).
+# expected:  counts checked by scripts/build_manifest.py (Phase 2), palm ROI images only.
+
+root: data
+
+datasets:
+
+  mmu_palm:
+    name: MMU Contactless Knuckle-Palm Print and Vein (DB_Vein, palm ROIs)
+    reference: https://www.kaggle.com/datasets/michaelgoh/contactless-knuckle-palm-print-and-vein-dataset
+    download: https://www.kaggle.com/api/v1/datasets/download/michaelgoh/contactless-knuckle-palm-print-and-vein-dataset
+    licence: CC BY-NC 4.0 (cite the dataset)
+    sensor: contactless NIR camera; palm ROIs already cropped by the dataset (about 100x100 to 170x170)
+    folder: mmu_palm/multimodal pp and pv/DB_Vein
+    # Each person folder holds 7 kinds of images x 2 hands x 10: P = palm ROI (used here),
+    # O = original full-hand image, I/M/R/L/T = finger crops (not palm vein, not used).
+    # Two name styles exist: 001P_VL01.bmp and 005_P_VL01.bmp. Dropped (listed with the reason):
+    # 20 files 001/001_VL01.b.bmp (unknown kind) and 004/archive/ (copies of subject 0005).
+    reader: mmu_palm
+    layout: "{subject}/{subject}[_]P_V{L|R}{index}.bmp"
+    expected: {subjects: 98, hands: 196, images: 1960}
+    role: main and only evaluation (dev/test split by person)
