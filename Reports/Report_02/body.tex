@@ -1,0 +1,85 @@
+%================================================================
+% Report 2 - System Architecture
+% Structure: the professor's template (Reports/Report_02/Template Relatorio2.docx),
+% sections 1-5. Page budget: total <= 20 pages (statement and template):
+%   1 Introduction and modality justification     ~3 pages
+%   2 Architecture and critical design aspects    ~4 pages
+%   3 Validation of the real acquisition hardware ~3-4 pages
+%   4 Public datasets, algorithms and statistics  ~5-6 pages
+%   5 Conclusions, limitations and next steps     ~1-2 pages
+% Template notes: topics not yet covered in class may be left out or covered partially;
+% the final report can be a more complete version of this one.
+%================================================================
+
+%----------------------------------------------------------------
+\section{Introduction and Justification of the Modalities}\pages{$\approx$3 pages}
+%----------------------------------------------------------------
+
+\subsection{Context and Summary of the Requirements}
+\guide{Template: short summary of the assigned topic and of the mapping between the client's requirements and the technical requirements defined in Report 1.\\
+Content: FinCorp, two zones (suite floor 15, N=12; vault floor $-2$, N=4, 50 lux); no cards/PINs $\Rightarrow$ 1:N identification; table client words $\to$ numbers (suite FAR $\le$ 1e-4, FRR $\le$ 2\,\%, $<$2\,s; vault FAR $\le$ 1e-9, FRR $\le$ 5\,\%); per-comparison targets 8.3e-6 and 2.5e-10; constraints C-01..C-07. Reuse Report 1, shortened.}
+
+\subsection{Justification of the Chosen Modalities, Multimodality and Fusion}
+\guide{Template: justify why each modality (or combination) meets the requirements against the discarded alternatives, using Jain's criteria (universality, uniqueness, permanence, collectability, performance, acceptability, circumvention) and the operating mode (1:1 or 1:N).\\
+Content: seven-factor matrix (Report 1); \textbf{change after the Presentation 1 feedback: the suite moves from iris to palm vein}, because capturing both irises risks the 2\,s limit and palm vein is one gesture; the suite is now single-modality, so palm vein alone must reach FMR 8.3e-6 at FRR $\le$ 2\,\%. Vault unchanged: iris L AND iris R AND palm vein (multi-instance nested in multimodal, decision-level AND), FAR $= 4 \cdot \mathrm{FMR}_L \cdot \mathrm{FMR}_R \cdot \mathrm{FMR}_{palm}$. Rejected modalities in one table.}
+
+%----------------------------------------------------------------
+\section{Architecture and Critical Design Aspects}\pages{$\approx$4 pages}
+%----------------------------------------------------------------
+\guide{Open with the architecture figure (\texttt{Presentations/figures/architecture.svg/.png}): one pipeline per trait (quality, liveness, features, protection, 1:N match), fusion only in the vault, access decision, audit log, enrolment station and protected template DB, retry loop (max 2) in the vault.}
+
+\subsection{Operational Flow and User Ergonomics}
+\guide{Template: interaction with the user, capture time, posture/distance and accessibility.\\
+Content: step-by-step flow per zone (approach, capture, decision, door); capture time budget against the 2\,s suite limit; contactless palm (height, distance, guide); binocular iris at the vault (one glance, stop-and-stare, own NIR light for 50 lux); retries and the supervised exception; accessibility (wheelchair height, glasses, hand injuries).}
+
+\subsection{Security: Presentation Attack Detection and Template Protection}
+\guide{Template: physical/digital spoofing risks for each modality, liveness strategies, template protection (secure storage, cancelable templates, homomorphic encryption).\\
+\textbf{Professor's note:} this topic is covered later in the course, but we may include our opinion, justified as far as possible.\\
+Content: iris (printed photo, screen, textured lens $\to$ pupil reaction, NIR reflectance, texture check); palm vein (printed vein images reached SFAR 65\,\% in Tome \& Marcel 2015 $\to$ blood flow, multi-frame); cancelable templates with one key per zone (unlinkable suite/vault), revocation = new key; ISO/IEC 30107-3 and 24745 terms.}
+
+\subsection{Privacy, Legal Compliance and Scalability}
+\guide{Template: data minimisation, consent and retention (GDPR), end-to-end latency, capture quality (quality score) and re-enrolment management.\\
+Content: legal basis (Report 1: Art.~6(1)(f), Art.~9(2)(b) + Law 58/2019); only protected templates stored, no images; deletion on departure; measured latency (ArcIris 0.10\,s per image, about 0.2\,s per vault attempt; palm vein per algorithm); quality gate and retry; re-enrolment policy; scalability is small (N=12 and N=4) but the 1:N error grows with N.}
+
+%----------------------------------------------------------------
+\section{Validation of the Real Acquisition Hardware}\pages{$\approx$3-4 pages}
+%----------------------------------------------------------------
+\guide{\textbf{Professor's note:} at this point we may not have done all acquisitions and tests. Describe only what was done and what is left for the final report.}
+
+\subsection{Sensors and Experimental Setup}
+\guide{Template: identify the real equipment provided (model, interface, spectrum/optics, lighting conditions and distance/contact). In some cases the phone or PC camera will be used, but its technical information must be found and included.\\
+Content: device model and datasheet, NIR wavelength, resolution, interface; photo of the setup; lighting measured (target 50 lux at the vault); distance and support.}
+
+\subsection{Test Protocol and Acquisition Quality}
+\guide{Template: experimental procedure for the capture tests, problems observed (occlusions, specular reflections, focus, blur, saturation, noise) and acceptance/rejection criteria for samples.\\
+Content: volunteers $\times$ attempts, conditions (normal, glasses, dim light, wet hand); capture time (mean, worst 5\,\%) against 2\,s; failure-to-acquire rate (feeds the FRR); example images of good and rejected captures; acceptance criteria (quality score).}
+
+%----------------------------------------------------------------
+\section{Public Datasets, Algorithms and Statistical Methodology}\pages{$\approx$5-6 pages}
+%----------------------------------------------------------------
+
+\subsection{Selection and Characterisation of the Public Datasets}
+\guide{Template: origin, licence/free-use conditions, number of subjects and samples per subject, capture conditions.\\
+Content: one table, iris (CASIA-Iris-Thousand, CASIA-Iris-Interval, GMBAMU-IRIS, MMU1) and palm vein (MMU DB\_Vein palm ROIs): sensor, persons, images, licence, role. Cleaning: byte-identical copies removed (CASIA-Thousand 48; GMBAMU 312 folders = 253 persons, two re-encoded duplicates found by the algorithms); palm: 1\,959 images, 98 persons, 196 hands. Sources: \texttt{Iris/docs/01\_Algorithms.md}, \texttt{Palm\_Vein/docs/01\_Algorithms.md}.}
+
+\subsection{Pre-processing, Feature Extraction and Score Computation}
+\guide{Template: brief description of the selected algorithms (and their parameters or base configurations), explaining the representation produced and the comparison metric (similarity or distance score).\\
+\textbf{Professor's note:} this task is complex; include in Report 2 only what has been done and leave for the final report what is planned.\\
+Content: existing algorithms only (professor's guidance). Iris: open-iris (Gabor IrisCode, Hamming distance), HDBIF (learned filters, Hamming), ArcIris (ResNet100 + ArcFace embedding, angular distance). Palm vein: Maximum Curvature and Wide Line Detector (bob.bio.vein) with Miura match (correlation), LBP histograms with intersection. Parameters actually changed, and why (ROI size 128, Miura displacement 20\,px).}
+
+\subsection{Statistical Evaluation Plan}
+\guide{Template: definition of genuine and impostor pairs, metrics to report (FAR, FRR, EER, ROC/DET curves) and handling of invalid cases or capture failures.\\
+Content: class = one eye / one hand; genuine = all pairs of a class; impostor = different persons (iris same side; palm any side, to have enough pairs); dev/test split by person, threshold fixed on dev; failures counted as rejections; rule of 3/30 and person bootstrap 95\,\% CIs; d'. Results: DET of CASIA-Thousand test (\texttt{Presentations/figures/det\_iris\_casia\_thousand\_test}), selection table (ArcIris 7.44\,\%, open-iris 14.23\,\%, HDBIF 54.89\,\%), validation against the paper (PASS), consistency on Interval and GMBAMU, vault FRR with retries (13.3\,\% $\to$ 6.5\,\% $\to$ 4.3\,\%). Palm vein results when measured.}
+
+%----------------------------------------------------------------
+\section{Conclusions, Limitations and Next Steps}\pages{$\approx$1-2 pages}
+%----------------------------------------------------------------
+\guide{\textbf{Professor's note:} the conclusions will necessarily be partial.}
+
+\subsection{Summary of the Design Decisions}
+\guide{Template: critical review of the choices made so far.\\
+Content: suite to palm vein; existing algorithms with a reproducible protocol; ArcIris chosen but 5.6\,pp above its per-eye target; vault FAR met with three orders of magnitude to spare, vault FRR met only with 2 retries; the bottleneck is acquisition/segmentation, not matching.}
+
+\subsection{Identified Limitations and Work Plan}
+\guide{Template: main technical risks for the next phase (e.g. threshold tuning, robustness to occlusions/illumination, computational performance) and schedule until the final report.\\
+Content: palm vein measured on 98 persons only (low confidence at FMR 8.3e-6); retries measured offline, not yet in the prototype; PAD and template protection not implemented; HDBIF does not reproduce the paper (our setup); physical tests still to do. Short schedule (table) up to Report 3.}

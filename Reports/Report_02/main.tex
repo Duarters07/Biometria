@@ -1,0 +1,174 @@
+\documentclass[a4paper,11pt]{article}
+
+%================================================================
+% Geometry and typography
+%================================================================
+\usepackage[margin=2.3cm,top=2.4cm,bottom=2.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{titlesec}
+\usepackage{longtable}
+\usepackage[hidelinks]{hyperref}
+
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\usepgfplotslibrary{polar}
+\pgfplotsset{compat=1.18}
+\rowcolors{2}{white}{gray!20} % Define as cores alternadas
+
+%================================================================
+% Density. The previous version set parskip to a full baseline,
+% which is what produced the white space.
+%================================================================
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.42\baselineskip}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{5pt}
+\captionsetup{font=small,labelfont=bf}
+\captionsetup[table]{position=top,skip=5pt}
+\captionsetup[figure]{position=bottom,skip=5pt}
+\setlist[itemize]{nosep,topsep=2pt,leftmargin=1.4em,label=\textbf{\textendash}}
+\hbadness=10000 \vbadness=10000 \hfuzz=4pt
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.75}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 3pt}
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+
+\definecolor{navy}{HTML}{1E2761}
+\definecolor{tealdk}{HTML}{046A5C}
+\definecolor{golddk}{HTML}{8A6D13}
+\definecolor{reddk}{HTML}{B3261E}
+\definecolor{slate}{HTML}{7A8CA8}
+\definecolor{icegrey}{HTML}{EEF1F6}
+
+\titleformat{\section}{\normalfont\Large\bfseries\color{navy}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{navy!80!black}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.9ex plus .4ex minus .2ex}{0.9ex}
+\titlespacing*{\subsection}{0pt}{1.4ex plus .3ex minus .2ex}{0.5ex}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+\newcommand{\EUR}{\texteuro}
+\newcommand{\id}[1]{\textcolor{navy}{\texttt{\textbf{#1}}}}
+\newcommand{\num}[1]{\texttt{#1}}
+\newcommand{\Hg}{\textcolor{tealdk}{\textbf{H}}}
+\newcommand{\Mg}{\textcolor{slate}{\textbf{M}}}
+\newcommand{\Lg}{\textcolor{reddk}{\textbf{L}}}
+\newcommand{\yes}{\textcolor{tealdk}{\textbf{selected}}}
+\newcommand{\no}{\textcolor{slate}{rejected}}
+\newcommand{\upg}{\textcolor{golddk}{\textbf{upgrade path}}}
+
+%================================================================
+% Writing guides: the professor's instructions, annotations and page
+% budget for each section, shown as grey boxes while writing.
+% Set \showguidesfalse to hide them all before submitting.
+%================================================================
+\newif\ifshowguides
+\showguidestrue
+\newcommand{\guide}[1]{\ifshowguides\par\noindent\fcolorbox{slate}{icegrey}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\footnotesize\textbf{Guide.} #1}}\par\fi}
+\newcommand{\pages}[1]{\ifshowguides\hfill{\normalsize\textcolor{golddk}{\textbf{[#1]}}}\fi}
+
+\pgfplotsset{
+  bioaxis/.style={
+    width=\linewidth, height=5.4cm,
+    tick align=outside, tick pos=left,
+    grid=major, grid style={icegrey, line width=0.4pt},
+    label style={font=\small}, tick label style={font=\footnotesize},
+    legend style={font=\footnotesize, draw=none, fill=none},
+    axis line style={slate}, every axis plot/.append style={line width=1pt},
+  }
+}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+{\large Departamento de Eletr\'onica, Telecomunica\c{c}\~oes e Inform\'atica\\
+Universidade de Aveiro\par}
+\vspace{14mm}
+\includegraphics[height=74pt]{./imgs/uaveiro}\par
+\vspace{26mm}
+{\huge\bfseries Access Control System for Executive\\[2mm] Management and High-Security Vault\par}
+\vspace{7mm}
+{\Large Report 2 - System Architecture\par}
+\vspace{10mm}
+{\large Biometrics (41788) - Project 5 - Group 1\par}
+\vspace{4mm}
+{\large Duarte Santos (113304), Tiago Garcia (114184),\\ Miguel Reis (108545), Diogo Silva (108212)\par}
+\vfill
+{\large\today\par}
+\end{titlepage}
+
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+% One paragraph: what changed since Report 1 (suite moved to palm vein), the architecture,
+% what was measured on public data and the main result, and what is left for the final report.
+\guide{One paragraph, written last: the change since Report 1 (suite iris $\to$ palm vein), the architecture in one sentence, the main measured results (iris: ArcIris, FNMR 7.44\,\% per eye at FMR \num{3e-5}; vault FRR 4.3\,\% with 2 retries), and what is left for the final report.}
+
+\vspace{2mm}
+{\small\tableofcontents}
+
+\clearpage
+\include{body}
+
+% Template: "include bibliographic references, location of the Matlab or Python code used in
+% the processing, location of the datasets used." Code and datasets are in Appendix A.
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}
+\bibitem{jain2004} A.~K. Jain, A.~Ross and S.~Prabhakar. \textit{An Introduction to Biometric Recognition}. IEEE Transactions on Circuits and Systems for Video Technology, vol.~14, no.~1, pp.~4-20, 2004.
+\bibitem{ross2006} A.~A. Ross, K.~Nandakumar and A.~K. Jain. \textit{Handbook of Multibiometrics}. Springer, 2006.
+\bibitem{daugman2004} J.~Daugman. \textit{How Iris Recognition Works}. IEEE Transactions on Circuits and Systems for Video Technology, vol.~14, no.~1, pp.~21-30, 2004.
+\bibitem{khan2026} Khan, Flynn and Czajka. \textit{[full title and initials to confirm]}. arXiv:2605.20735, 2026. (Tables VII-VIII: open-iris, ArcIris, HDBIF on CASIA-Iris-Thousand.)
+\bibitem{openiris} Worldcoin. \textit{open-iris}, v1.11.2. \url{https://github.com/worldcoin/open-iris}.
+\bibitem{cvrl} CVRL, University of Notre Dame. \textit{OpenSourceIrisRecognition} (ArcIris, HDBIF). \url{https://github.com/CVRL/OpenSourceIrisRecognition}.
+\bibitem{miura2007} N.~Miura, A.~Nagasaka and T.~Miyatake. \textit{Extraction of finger-vein patterns using maximum curvature points in image profiles}. IEICE Transactions on Information and Systems, vol.~E90-D, no.~8, 2007.
+\bibitem{huang2010} B.~Huang, Y.~Dai, R.~Li, D.~Tang and W.~Li. \textit{Finger-vein authentication based on wide line detector and pattern normalization}. ICPR, 2010.
+\bibitem{bobvein} Idiap Research Institute. \textit{bob.bio.vein}, v5.0.1. \url{https://pypi.org/project/bob.bio.vein/}.
+\bibitem{tome2015} P.~Tome and S.~Marcel. \textit{Palm Vein Database and Experimental Framework for Reproducible Research}. BIOSIG, 2015.
+\bibitem{tome2015pad} P.~Tome and S.~Marcel. \textit{On the Vulnerability of Palm Vein Recognition to Spoofing Attacks}. ICB, 2015.
+\bibitem{casia} Chinese Academy of Sciences, Institute of Automation. \textit{CASIA-IrisV4} (Thousand, Interval).
+\bibitem{gmbamu} \textit{GMBAMU-IRIS dataset}. Zenodo, record 7726601. CC BY 4.0.
+\bibitem{mmupalm} M.~Goh. \textit{Contactless Knuckle-Palm Print and Vein Dataset} (MMU). Kaggle. CC BY-NC 4.0.
+\bibitem{iso19795} ISO/IEC 19795-1. \textit{Biometric performance testing and reporting, Part 1: Principles and framework}.
+\bibitem{iso30107} ISO/IEC 30107-3. \textit{Biometric presentation attack detection, Part 3: Testing and reporting}.
+\bibitem{iso24745} ISO/IEC 24745. \textit{Biometric information protection}.
+\bibitem{gdpr} European Union. \textit{Regulation (EU) 2016/679 (General Data Protection Regulation)}, Articles 5, 9, 17 and 25.
+\end{thebibliography}
+
+\appendix
+\section{Code and Data Availability}
+\guide{Required by the template: where the Python code and the datasets are. Keep it to a table; it does not count in the main page budget if it stays short.}
+
+\begin{center}
+\begin{tabular}{L{3.3cm}L{11.5cm}}
+\toprule
+\textbf{Item} & \textbf{Location} \\
+\midrule
+Iris code & \texttt{work/Algorithms/Iris/} (package \texttt{iris\_vault}, scripts per phase, \texttt{README.md}) \\
+Palm vein code & \texttt{work/Algorithms/Palm\_Vein/} (package \texttt{palm\_vault}) \\
+Iris datasets & CASIA-Iris-Thousand and CASIA-Iris-Interval (Kaggle copies), GMBAMU-IRIS (Zenodo 7726601), MMU1 (Kaggle); URLs and checksums in \texttt{configs/datasets.yaml} \\
+Palm vein dataset & MMU Contactless Knuckle-Palm Print and Vein, \texttt{DB\_Vein} palm ROIs (Kaggle) \\
+Reproduction & \texttt{docs/03\_How\_To\_Run.md} in each folder; pair lists fixed by \texttt{protocols/pairs.sha256} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}
