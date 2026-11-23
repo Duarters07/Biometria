@@ -7,7 +7,7 @@
 MAIN    := main
 BUILD   := build
 LATEXMK := latexmk
-SOURCES := $(wildcard *.tex) $(wildcard *.bib) $(wildcard sections/*.tex)
+SOURCES := $(wildcard *.tex) $(wildcard *.bib) $(wildcard figures/*.tex) $(wildcard imgs/*)
 
 # -pdf             pdflatex
 # -halt-on-error   stop at the first error instead of burying it in the log

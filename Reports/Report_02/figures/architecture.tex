@@ -1,0 +1,79 @@
+% System architecture (Section 2). One pipeline per trait; traits meet only at the vault fusion.
+\begin{tikzpicture}[
+    font=\footnotesize,
+    >={Stealth[length=4pt]},
+    box/.style={draw=navy!70, rounded corners=2pt, fill=white, minimum height=7mm, align=center, inner sep=2pt},
+    sensor/.style={box, fill=icegrey, text width=24mm},
+    step/.style={box, text width=#1},
+    match/.style={box, fill=navy!8, text width=19mm},
+    zone/.style={draw=slate!70, rounded corners=4pt, inner sep=6pt},
+    zonelabel/.style={font=\footnotesize\bfseries, text=navy, anchor=south west},
+    head/.style={font=\scriptsize\scshape, text=slate},
+    flow/.style={->, draw=navy!80, line width=0.6pt},
+    aux/.style={->, draw=slate, dashed, line width=0.5pt},
+]
+% column headers
+\node[head] at (1.4, 1.45) {sensor};
+\node[head] at (4.1, 1.45) {quality, liveness};
+\node[head] at (6.8, 1.45) {features};
+\node[head] at (9.4, 1.45) {matching};
+\node[head] at (11.7, 1.45) {fusion};
+\node[head] at (14.3, 1.45) {decision};
+
+% ---------------- suite
+\node[sensor] (sS) at (1.4, 0) {Palm vein reader};
+\node[step=19mm] (sQ) at (4.1, 0) {Quality, liveness};
+\node[step=22mm] (sF) at (6.8, 0) {Vein pattern,\\cancelable template};
+\node[match] (sM) at (9.4, 0) {1:N over 12};
+\draw[flow] (sS) -- (sQ); \draw[flow] (sQ) -- (sF); \draw[flow] (sF) -- (sM);
+
+% ---------------- vault
+\node[sensor, minimum height=17mm] (vI) at (1.4, -2.5) {Binocular iris\\camera\\[1pt]{\scriptsize one glance}};
+\node[step=19mm] (lQ) at (4.1, -2.0) {Quality, liveness};
+\node[step=22mm] (lF) at (6.8, -2.0) {ArcIris (left),\\cancelable};
+\node[match] (lM) at (9.4, -2.0) {1:N over 4};
+\node[step=19mm] (rQ) at (4.1, -3.0) {Quality, liveness};
+\node[step=22mm] (rF) at (6.8, -3.0) {ArcIris (right),\\cancelable};
+\node[match] (rM) at (9.4, -3.0) {1:N over 4};
+\node[sensor] (vP) at (1.4, -4.3) {Palm vein reader};
+\node[step=19mm] (pQ) at (4.1, -4.3) {Quality, liveness};
+\node[step=22mm] (pF) at (6.8, -4.3) {Vein pattern,\\cancelable template};
+\node[match] (pM) at (9.4, -4.3) {1:N over 4};
+\draw[flow] (vI.east |- lQ) -- node[above, font=\scriptsize, text=slate] {L} (lQ);
+\draw[flow] (vI.east |- rQ) -- node[above, font=\scriptsize, text=slate] {R} (rQ);
+\foreach \a/\b in {lQ/lF, lF/lM, rQ/rF, rF/rM, vP/pQ, pQ/pF, pF/pM} \draw[flow] (\a) -- (\b);
+
+\node[draw=golddk, fill=golddk!8, diamond, aspect=1.5, inner sep=1pt, align=center] (fu) at (11.7, -3.0) {AND};
+\draw[flow] (lM.east) -| (fu.north);
+\draw[flow] (rM.east) -- (fu.west);
+\draw[flow] (pM.east) -| (fu.south);
+
+% ---------------- decision
+\node[box, draw=navy, line width=0.8pt, text width=21mm] (dec) at (14.3, -1.6) {\textbf{Access decision}};
+\draw[flow] (sM.east) -- node[above, font=\scriptsize, text=slate, pos=0.35] {no fusion} (14.3, 0) -- (dec.north);
+\draw[flow] (fu.east) -- (12.55, -3.0) |- (dec.west);
+\node[box, fill=tealdk!8, draw=tealdk, text width=11mm] (ok) at (13.55, -3.3) {Unlock};
+\node[box, fill=reddk!6, draw=reddk, text width=14mm] (ex) at (15.2, -3.3) {Supervised\\exception};
+\draw[flow] (dec.south -| ok) -- node[right, font=\scriptsize, text=slate] {grant} (ok);
+\draw[flow] (dec.south -| ex) -- node[right, font=\scriptsize, text=slate] {deny} (ex);
+\node[box, draw=slate, text width=22mm, font=\scriptsize] (log) at (14.4, -4.5) {Audit log (every attempt)};
+\draw[aux] (ok.south) -- (ok.south |- log.north); \draw[aux] (ex.south) -- (ex.south |- log.north);
+
+% ---------------- zones (drawn behind)
+\begin{scope}[on background layer]
+\node[zone, fill=navy!3, fit=(sS)(sM)] (zS) {};
+\node[zone, fill=golddk!4, fit=(vI)(lM)(pM)(fu)] (zV) {};
+\end{scope}
+\node[zonelabel] at (zS.north west) {Executive Suite, floor 15};
+\node[zonelabel] at (zV.north west) {Vault, floor $-2$};
+
+% ---------------- retry loop (vault)
+\draw[aux] (ex.east) -- ++(0.35,0) |- ([yshift=-4mm,xshift=-3mm]zV.south west) |- (vI.west);
+\node[font=\scriptsize, text=slate, fill=white, inner sep=1pt] at ([yshift=-4mm]zV.south west -| vP.east) {vault rejected: capture again (at most 2 retries)};
+
+% ---------------- storage
+\node[cylinder, shape border rotate=90, aspect=0.25, draw=navy!70, fill=icegrey, minimum width=34mm, minimum height=10mm, align=center] (db) at (8.1, -6.6) {Protected template DB\\{\scriptsize one key per zone}};
+\node[box, text width=30mm] (enr) at (3.4, -6.6) {Enrolment station\\{\scriptsize enrol, re-enrol, delete}};
+\draw[aux] (enr) -- (db);
+\draw[aux] (db.north -| pM) -- node[right, font=\scriptsize, text=slate, pos=0.2] {templates} (pM.south);
+\end{tikzpicture}

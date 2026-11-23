@@ -23,7 +23,7 @@
 \usepackage{longtable}
 \usepackage[hidelinks]{hyperref}
 
-\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc,shapes.geometric}
 \usepgfplotslibrary{polar}
 \pgfplotsset{compat=1.18}
 \rowcolors{2}{white}{gray!20} % Define as cores alternadas
@@ -83,6 +83,7 @@
 \newif\ifshowguides
 \showguidestrue
 \newcommand{\guide}[1]{\ifshowguides\par\noindent\fcolorbox{slate}{icegrey}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\footnotesize\textbf{Guide.} #1}}\par\fi}
+\newcommand{\pending}[1]{\textcolor{golddk}{\textbf{[#1]}}}% value not measured yet
 \newcommand{\pages}[1]{\ifshowguides\hfill{\normalsize\textcolor{golddk}{\textbf{[#1]}}}\fi}
 
 \pgfplotsset{
@@ -121,7 +122,7 @@ Universidade de Aveiro\par}
 
 % One paragraph: what changed since Report 1 (suite moved to palm vein), the architecture,
 % what was measured on public data and the main result, and what is left for the final report.
-\guide{One paragraph, written last: the change since Report 1 (suite iris $\to$ palm vein), the architecture in one sentence, the main measured results (iris: ArcIris, FNMR 7.44\,\% per eye at FMR \num{3e-5}; vault FRR 4.3\,\% with 2 retries), and what is left for the final report.}
+Report 1 defined a card-free, PIN-free access system for FinCorp: an Executive Suite used all day by 12 board members and a Vault opened once or twice a week by 4 signatories. This report turns that design into an architecture and tests it on public data. After the feedback on Presentation 1, the suite now uses \textbf{palm vein} (one gesture, inside the 2\,s limit) instead of two irises; the vault keeps \textbf{left iris AND right iris AND palm vein}. We ran existing open-source algorithms on public NIR datasets with a reproducible protocol: for iris, \textbf{ArcIris} is the best of three (FNMR 7.44\,\% per eye at FMR \num{3e-5}), so the vault false accept rate is met by three orders of magnitude, and the vault false reject rate reaches the 5\,\% target only with \textbf{two retries} (4.3\,\%). Palm vein measurements \pending{to add} and the tests on real sensors are the main work left for the final report.
 
 \vspace{2mm}
 {\small\tableofcontents}
@@ -154,7 +155,7 @@ Universidade de Aveiro\par}
 \end{thebibliography}
 
 \appendix
-\section{Code and Data Availability}
+\section{Code and Data Availability}\label{app:code}
 \guide{Required by the template: where the Python code and the datasets are. Keep it to a table; it does not count in the main page budget if it stays short.}
 
 \begin{center}
