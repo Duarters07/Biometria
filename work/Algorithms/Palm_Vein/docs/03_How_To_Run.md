@@ -18,12 +18,16 @@ python scripts/download_datasets.py      # MMU palm vein -> data/  (1.3 GB)
 |-------|---------|--------------|------|--------------|
 | 2 | `python scripts/build_manifest.py` | Reads the palm ROIs, checks counts, removes copies | seconds | `[OK] mmu_palm`, 1 959 images, 196 hands |
 | 3 | `python scripts/make_pairs.py` | dev/test split by person, genuine / impostor pairs | seconds | 2 lines `[OK]`, same hashes as `protocols/pairs.sha256` |
-| 4 | `python scripts/run_experiments.py` | Templates and scores for the 3 algorithms | ~15-30 min | final table: `separated True`, `unexpected errors 0` |
+| 4 | `python scripts/run_experiments.py` | Templates and scores for the 4 algorithms | ~15-30 min | final table: `separated True`, `unexpected errors 0` |
 | 5-6 | `python scripts/evaluate.py` | Tables, DET and score figures, choice | minutes | `selection.md` names the chosen algorithm |
 | 7 | `python scripts/set_recognizer.py` | Chosen algorithm + suite and vault thresholds -> `configs/recognizer.yaml` | seconds | `status: calibrated` |
 | - | `python scripts/retry_analysis.py` | Suite and vault FRR with 0, 1, 2 retries | seconds | writes `results/evaluation/retry.md` |
 
 Measured on one image: Maximum Curvature ~0.37 s, Wide Line Detector ~0.09 s, LBP ~0.01 s to extract; a Miura comparison ~1.3 ms, an LBP comparison ~0.04 ms.
+
+CompCode (measured on synthetic 150 px images, one thread): ~2 ms to extract, ~0.9 ms per comparison (81 translations).
+
+Check CompCode without any dataset: `python scripts/smoke_compcode.py` (synthetic vein-like images; tests that the code runs and separates; says nothing about real accuracy).
 
 Quick test with the fastest algorithm only: `python scripts/run_experiments.py --algorithm lbp`, then `python scripts/evaluate.py --bootstrap 0`.
 

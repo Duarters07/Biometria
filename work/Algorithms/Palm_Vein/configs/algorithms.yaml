@@ -14,3 +14,10 @@ algorithms:
     adapter: palm_vault.algorithms.lbp:LBPHistogram
     source: scikit-image LBP; texture baseline family of Tome & Marcel 2015
     params: {size: 128, points: 8, radius: 2, grid: 8}
+  compcode:
+    adapter: palm_vault.algorithms.compcode:CompetitiveCode
+    source: our reimplementation of Kong & Zhang, ICPR 2004 (Competitive Code); published EER 0.11 % on Tongji palmprint
+    # As in the paper: Lee's Gabor, 6 orientations, competitive (min) rule, 3-bit code, 128 -> 32x32,
+    # angular distance. Ours: CLAHE, kernel 35 / delta 1.5 / omega 0.4 (wavelength ~16 px, for vein width
+    # on a 128 px ROI; tune on dev only), translation search of +-4 code px (= +-16 image px).
+    params: {size: 128, kernel: 35, omega: 0.4, delta: 1.5, step: 4, shift: 4, clahe_clip: 2.0, mask_quantile: 0.0}

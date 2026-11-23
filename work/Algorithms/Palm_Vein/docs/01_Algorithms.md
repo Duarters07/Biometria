@@ -8,24 +8,26 @@
 | **Wide Line Detector + Miura match**      | [bob.bio.vein](https://pypi.org/project/bob.bio.vein/)                                             | Binary map from a circular neighbourhood test             | **Yes.** Same package                                             |
 | Repeated Line Tracking + Miura match      | [bob.bio.vein](https://pypi.org/project/bob.bio.vein/)                                             | Random line tracking                                      | Yes, but random and the weakest published (HTER 23.6 % on VERA finger) |
 | **LBP histograms** (texture)              | [scikit-image](https://scikit-image.org/docs/stable/api/skimage.feature.html#skimage.feature.local_binary_pattern) | Uniform LBP block histograms, histogram intersection      | **Yes.** Family of the VERA PalmVein baseline (Tome & Marcel 2015); our settings |
-| Orientation codes (CompCode)              | none found for palm vein                                                                          | Gabor orientation bits, Hamming distance                  | No existing implementation (would be our own)                    |
+| **Orientation codes (CompCode)**          | [Kong & Zhang, ICPR 2004](https://personal.ntu.edu.sg/AdamsKong/publication/ICPR_2004.pdf); our reimplementation (`compcode.py`) | Gabor orientation bits, angular (Hamming) distance        | **Yes.** No public palm vein code, so reimplemented from the paper (R-PV-06); published EER 0.11 % on Tongji palmprint for validation |
 | bob.palmvein                              | [github.com/nermakov777/bob.palmvein](https://github.com/nermakov777/bob.palmvein)                  | LBP on VERA                                               | No: old bob 2 / buildout                                          |
 | Deep learning (CNN, Mamba)                | [vein-biometrics](https://github.com/ridvansalihkuzu/vein-biometrics), papers                      | Learned embeddings                                        | No: no public palm vein weights or licence found                  |
 | Palm-veins-identifier                     | [github.com/mfindra/Palm-veins-identifier](https://github.com/mfindra/Palm-veins-identifier)        | Gabor + SSIM                                              | No licence; author's own accuracy 55-64 %                         |
 
-## 2. Selected
+## 2. Selected (4)
 
 | Key         | Algorithm                                | Family          | Why                                                           |
 |-------------|------------------------------------------|-----------------|---------------------------------------------------------------|
 | `mc_miura`  | Maximum Curvature + Miura match          | vein structure  | Best classic vein extractor in bob's published baselines (HTER 4.5 % on VERA finger) |
 | `wld_miura` | Wide Line Detector + Miura match         | vein structure  | Second classic extractor, faster, different principle         |
 | `lbp`       | LBP block histograms + intersection      | texture         | A different family, the one of the VERA PalmVein baseline     |
+| `compcode`  | Competitive Code (Gabor orientation codes) + angular distance | orientation codes | Main candidate of the literature research (`Comparison_Algorithms.md`): binary template allows a binomial tail fit and a cancelable template |
 
 How they are used:
 
 - The bob files are taken from the pinned PyPI wheel (`scripts/fetch_algorithms.py`, SHA-256 checked) and run unmodified; only their bob base class is replaced by an empty stand-in, so the bob framework is not needed.
 - Input: the dataset's palm ROI resized to 128 x 128. The Miura search displacement is 20 px (bob's 80/90 px defaults are for 300+ px finger images); WLD runs without bob's finger downscaling. These are the only changes of parameters, documented in `configs/algorithms.yaml`.
-- There is no published result of these algorithms on MMU, so unlike the iris there is no validation against a paper.
+- `compcode` is the only algorithm written by us. It follows the paper (Lee's Gabor, 6 orientations, competitive min rule, 3-bit code with Hamming = angular distance, 128 -> 32 x 32, translation search); the filter scale and CLAHE are our adaptation to veins (`configs/algorithms.yaml`). It is checked on synthetic images by `scripts/smoke_compcode.py`; the real check is to reproduce the published CompCode EER (0.11 %) on Tongji palmprint ROIs ([Zhang et al. 2017](https://cslinzhang.github.io/ContactlessPalm/); value as tabulated in [arXiv 2504.11306](https://arxiv.org/pdf/2504.11306)).
+- There is no published result of these algorithms on MMU, so the evaluation on MMU itself cannot be validated against a paper (unlike the iris).
 
 ## 3. Dataset
 

@@ -1,15 +1,23 @@
 # Palm Vein — Research on Comparison Algorithms
 
-Nov 18, 2026 · @Diogo
+Nov 18, 2026 · @Diogo · updated Nov 23, 2026
 
 ## The problem the algorithm has to solve
 
-The vault's palm vein comparator must reach **FMR = 1e-4 with FNMR ≤ 2.5 %** on a public contactless database; our design assumes 0.5 %, and that is the value to confirm or correct.
+> **Update 2026-11-23.** After the correction of Presentation 1, palm vein is the **only modality of the Executive Suite** and still the third factor of the Vault. The suite is now the binding case. Requirements: [`docs/00_Requirements.md`](docs/00_Requirements.md). Pipeline status and open points: [`docs/04_Status.md`](docs/04_Status.md).
 
-- **Mode:** *open-set* identification, N = 4 signatories. There is no claimed identity (no card, no PIN); the impostor is not enrolled and must be rejected.
-- **Decision rule:** compare the sample against the 4 templates, keep the best score, accept only if it passes the threshold τ **and** the candidate is the same one the iris identified.
-- **Role in the fusion:** AND with both irises (9e-10). FAR\_system = 4 × 9e-10 × FMR\_palm = 3.6e-13 with FMR\_palm = 1e-4.
-- **FNMR budget:** with FTA = 1 % and FNMR\_iris(2 eyes) = 1.554 %, the vault FRR stays ≤ 5 % (A-03) only if FNMR\_palm ≤ 2.53 %.
+Palm vein has two roles, with different targets:
+
+| Zone | Role | N | Per-comparison FMR | FNMR limit |
+| --- | --- | :-: | :-: | --- |
+| **Suite** | Only modality, 1:N over the 12 board members | 12 | **8.3e-6** | **2 %** (suite FRR, FTA included) |
+| Vault | Third factor, AND with both irises | 4 | 1e-4 | 2.53 % (vault FRR ≤ 5 %); 0.5 % assumed in Report 1 |
+
+- **Mode:** *open-set* identification. There is no claimed identity (no card, no PIN); the impostor is not enrolled and must be rejected.
+- **Decision rule:** compare the sample against the enrolled templates, keep the best score, accept only if it passes the zone's threshold τ. At the vault the candidate must also be the one the iris identified.
+- **Suite:** no second modality to lean on. FAR\_system = 12 × FMR\_palm ≤ 1e-4 gives FMR\_palm ≤ 8.3e-6, and FRR = FTA + (1 − FTA) × FNMR ≤ 2 %.
+- **Vault, role in the fusion:** AND with both irises (9e-10). FAR\_system = 4 × 9e-10 × FMR\_palm = 3.6e-13 with FMR\_palm = 1e-4.
+- **Vault, FNMR budget:** with FTA = 1 % and FNMR\_iris(2 eyes) = 1.554 %, the vault FRR stays ≤ 5 % (A-03) only if FNMR\_palm ≤ 2.53 %. These iris figures are Report 1 placeholders; the iris evaluation (`work/Algorithms/Iris`) has since measured worse values, so this budget must be recomputed once palm vein is measured.
 - **Sensor:** NIR, contactless. The hand rotates, shifts and changes distance between captures; the algorithm has to tolerate this.
 
 Why develop a comparator if the final system uses a commercial reader: there is no independent palm vein evaluation equivalent to NIST IREX. A comparator of our own, measured on a public database, is the reference that lets us audit the vendor's figures (C-05).
@@ -67,9 +75,13 @@ Main algorithm pipeline:
 4. **Comparison:** normalised Hamming distance over the valid bits of both masks, minimum over small displacements (like rotation in IrisCode).
 5. **Decision:** best score over the 4 signatories, accepted if ≤ τ\_vault.
 
+Status in the team pipeline (2026-11-23): `work/Algorithms/Palm_Vein` evaluates Maximum Curvature + Miura, Wide Line Detector + Miura and LBP, all existing open-source code (requirement R-PV-06). Orientation codes have no public palm vein implementation, so they were added on 2026-11-23 as our reimplementation of Kong & Zhang 2004 (`src/palm_vault/algorithms/compcode.py`), the fourth candidate, as allowed by the professor's guidance (base the work on published, tested algorithms).
+
 Caution with the fusion experiment: two algorithms on the same image are correlated, so their FMRs **do not** multiply as they do for iris × palm vein. The gain has to be read from the DET curve.
 
 ## Evaluation plan
+
+> The pipeline currently uses **MMU DB\_Vein** (98 persons, 1 959 NIR palm ROIs, no access request needed, dev/test split by person). VERA remains the target for comparison with published results, pending the access request.
 
 We evaluate on VERA PalmVein with enrolment from session 1 and probes from session 2, measure down to \~1e-5 and extrapolate the tail with the binomial model.
 
@@ -91,6 +103,7 @@ m = \frac{p\,(1-p)}{\sigma^2}, \qquad \mathrm{FMR}(\tau) = \sum_{k=0}^{\lfloor \
 
 The biggest risk is that the provisional FNMR of 0.5 % is optimistic; the second is that palm vein is easier to spoof than our diagram assumes.
 
+- **Suite target:** FNMR ≤ 2 % at FMR 8.3e-6 with palm vein alone is more demanding than any published VERA result (best EER 0.61 %). It may need retries or a better capture; `scripts/retry_analysis.py` measures both zones with 0, 1 and 2 retries.
 - **Optimistic FNMR:** the best published result on VERA is an EER of 0.61 %, so the FNMR at FMR = 1e-4 will be higher. There is margin up to 2.53 %, but it has to be measured. Mitigating factor: the commercial reader produces better images than VERA.
 - **PAD:** printed vein images re-presented to the sensor reached an [SFAR of 65 %](https://infoscience.epfl.ch/record/206815/files/Tome_ICB2015-SpoofingPalmvein.pdf?version=1). The phrase "liveness largely intrinsic" in the architecture diagram must be corrected.
 - **Contactless pose:** if ROI alignment fails, FNMR rises; the displacement search only covers small errors.

@@ -18,7 +18,7 @@ The suite is the harder case: palm vein alone must reach FMR 8.3e-6, with no oth
 | R-PV-03 | Count every image it cannot process as a rejection (FTA)                        | Real users at the door                |
 | R-PV-04 | Tolerate the shifts of a contactless capture (search over displacements)        | Normal capture conditions             |
 | R-PV-05 | Run in well under 2 s per attempt on a laptop                                   | Suite friction (< 2 s)                |
-| R-PV-06 | Be existing, open-source code, runnable by us, not trained on the test images   | Professor's guidance, audit (C-05)    |
+| R-PV-06 | Be a published, tested algorithm: existing code used as published where it exists, otherwise reimplemented from the paper and checked against a published result; never trained on the test images | Professor's guidance (base the work on existing algorithms, "real" and tested), audit (C-05) |
 
 ## How we measure it
 

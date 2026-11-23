@@ -7,8 +7,9 @@ This folder contains the palm vein work for both zones. Palm vein is the only mo
 | #  | Document                                         | Content                                                   |
 |----|--------------------------------------------------|-----------------------------------------------------------|
 | 00 | [Requirements](docs/00_Requirements.md)          | What the algorithm must achieve in each zone, how it is chosen |
-| 01 | [Algorithms](docs/01_Algorithms.md)              | Candidates with links, the 3 selected, the dataset         |
+| 01 | [Algorithms](docs/01_Algorithms.md)              | Candidates with links, the 4 selected, the dataset         |
 | 03 | [How to run](docs/03_How_To_Run.md)              | Setup, every command, what goes in results/                |
+| 04 | [Status](docs/04_Status.md)                      | What is done, what is missing, open decisions (2026-11-23) |
 | -  | [Comparison_Algorithms](Comparison_Algorithms.md) | Diogo's research on the palm vein algorithm families       |
 
 ## Layout
@@ -21,7 +22,7 @@ Palm_Vein/
 |-- configs/              datasets.yaml, algorithms.yaml, protocol.yaml, experiments.yaml, recognizer.yaml
 |-- src/palm_vault/
 |   |-- datasets/         reader of the MMU palm ROIs -> manifest (with deduplication)
-|   |-- algorithms/       adapter interface + bob_vein.py (MC, WLD + Miura) and lbp.py
+|   |-- algorithms/       adapter interface + bob_vein.py (MC, WLD + Miura), lbp.py and compcode.py (ours, from Kong & Zhang 2004)
 |   |-- protocol/         dev/test split, genuine and impostor pairs
 |   |-- scoring/          parallel extraction and comparison -> score files
 |   |-- evaluation/       metrics (EER, FNMR at FMR, d', bootstrap CIs), plots, choice
@@ -46,7 +47,7 @@ python scripts/fetch_algorithms.py       # bob.bio.vein algorithm files (pinned 
 python scripts/download_datasets.py      # Phase 1: MMU palm vein -> data/ (1.3 GB, no login)
 python scripts/build_manifest.py         # Phase 2: palm ROIs, checks, deduplication
 python scripts/make_pairs.py             # Phase 3: dev/test split by person + pairs
-python scripts/run_experiments.py        # Phase 4: templates + scores for the 3 algorithms
+python scripts/run_experiments.py        # Phase 4: templates + scores for the 4 algorithms
 python scripts/evaluate.py               # Phases 5-6: tables, DET, choice -> results/evaluation/
 python scripts/set_recognizer.py         # Phase 7: chosen algorithm + 2 thresholds -> configs/recognizer.yaml
 python scripts/retry_analysis.py         # suite and vault FRR with 0, 1, 2 retries

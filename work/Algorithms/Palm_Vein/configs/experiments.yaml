@@ -5,5 +5,5 @@ workers:
   extract: 15     # image -> template, one thread each
   score: 14       # template comparisons
 
-algorithms: [mc_miura, wld_miura, lbp]
+algorithms: [mc_miura, wld_miura, lbp, compcode]
 datasets: [mmu_palm]
