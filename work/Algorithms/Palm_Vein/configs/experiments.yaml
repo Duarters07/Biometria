@@ -6,4 +6,4 @@ workers:
   score: 14       # template comparisons
 
 algorithms: [mc_miura, wld_miura, lbp, compcode]
-datasets: [mmu_palm]
+datasets: [casia_ms940, mmu_palm, polyu_nir]   # smallest first

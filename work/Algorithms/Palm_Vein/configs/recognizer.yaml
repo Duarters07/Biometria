@@ -1,10 +1,17 @@
 # The palm vein algorithm chosen for the suite and the vault, ready to use through
-# palm_vault.PalmRecognizer. Written by scripts/set_recognizer.py from the evaluation.
+# palm_vault.PalmRecognizer. Written by scripts/set_recognizer.py from the evaluation (do not edit by hand).
 #
-# PROVISIONAL until the evaluation has run: compare() works, verify()/identify() refuse to
-# decide because there is no threshold yet.
+# thresholds are in the algorithm's own score scale: with score_type "distance" a pair is accepted
+# when score < threshold; with "similarity" when score > threshold.
 
-algorithm: mc_miura
-score_type: similarity
-thresholds: {suite: null, vault: null}
-status: provisional
+algorithm: compcode
+score_type: distance
+thresholds: {suite: 0.3726478517055511, vault: 0.3911290466785431}
+status: calibrated
+calibration:
+  dataset: polyu_nir
+  threshold_from: dev
+  suite: {target_fmr: 8.33e-06, test_fmr_percent: 0.0003, test_fnmr_percent: 0.622, fnmr_limit_percent: 2.0, meets_limit: true}
+  vault: {target_fmr: 0.0001, test_fmr_percent: 0.0107, test_fnmr_percent: 0.244, fnmr_assumed_percent: 0.5, meets_assumption: true}
+  chosen_by: criteria (first in ranking)
+  date: 2026-11-23

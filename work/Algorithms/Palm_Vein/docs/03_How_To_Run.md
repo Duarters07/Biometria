@@ -9,15 +9,15 @@ uv venv --python 3.11 .venv
 source .venv/bin/activate
 uv pip install -e .
 python scripts/fetch_algorithms.py       # bob.bio.vein files -> third_party/  ("4 files recorded")
-python scripts/download_datasets.py      # MMU palm vein -> data/  (1.3 GB)
+python scripts/download_datasets.py      # MMU palm vein (1.3 GB), PolyU NIR + CASIA 940 (15 MB) -> data/
 ```
 
 ## 2. The steps
 
 | Phase | Command | What it does | Time | It worked if |
 |-------|---------|--------------|------|--------------|
-| 2 | `python scripts/build_manifest.py` | Reads the palm ROIs, checks counts, removes copies | seconds | `[OK] mmu_palm`, 1 959 images, 196 hands |
-| 3 | `python scripts/make_pairs.py` | dev/test split by person, genuine / impostor pairs | seconds | 2 lines `[OK]`, same hashes as `protocols/pairs.sha256` |
+| 2 | `python scripts/build_manifest.py` | Reads the palm ROIs, checks counts, removes copies | seconds | 3 lines `[OK]` (mmu_palm 1 959, polyu_nir 6 000, casia_ms940 561 images) |
+| 3 | `python scripts/make_pairs.py` | dev/test split by person, genuine / impostor pairs | seconds | 5 lines `[OK]`, same hashes as `protocols/pairs.sha256` |
 | 4 | `python scripts/run_experiments.py` | Templates and scores for the 4 algorithms | ~15-30 min | final table: `separated True`, `unexpected errors 0` |
 | 5-6 | `python scripts/evaluate.py` | Tables, DET and score figures, choice | minutes | `selection.md` names the chosen algorithm |
 | 7 | `python scripts/set_recognizer.py` | Chosen algorithm + suite and vault thresholds -> `configs/recognizer.yaml` | seconds | `status: calibrated` |

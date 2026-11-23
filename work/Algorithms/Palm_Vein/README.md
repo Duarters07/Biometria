@@ -21,7 +21,7 @@ Palm_Vein/
 |-- docs/                 requirements, algorithms, how to run
 |-- configs/              datasets.yaml, algorithms.yaml, protocol.yaml, experiments.yaml, recognizer.yaml
 |-- src/palm_vault/
-|   |-- datasets/         reader of the MMU palm ROIs -> manifest (with deduplication)
+|   |-- datasets/         readers of the 3 datasets (MMU, PolyU NIR, CASIA 940) -> manifests
 |   |-- algorithms/       adapter interface + bob_vein.py (MC, WLD + Miura), lbp.py and compcode.py (ours, from Kong & Zhang 2004)
 |   |-- protocol/         dev/test split, genuine and impostor pairs
 |   |-- scoring/          parallel extraction and comparison -> score files
@@ -44,7 +44,7 @@ source .venv/bin/activate
 uv pip install -e .
 
 python scripts/fetch_algorithms.py       # bob.bio.vein algorithm files (pinned wheel) -> third_party/
-python scripts/download_datasets.py      # Phase 1: MMU palm vein -> data/ (1.3 GB, no login)
+python scripts/download_datasets.py      # Phase 1: MMU, PolyU NIR, CASIA 940 -> data/ (1.3 GB, no login)
 python scripts/build_manifest.py         # Phase 2: palm ROIs, checks, deduplication
 python scripts/make_pairs.py             # Phase 3: dev/test split by person + pairs
 python scripts/run_experiments.py        # Phase 4: templates + scores for the 4 algorithms
@@ -68,4 +68,4 @@ Until Phase 7 the config is provisional: `compare` works, `verify`/`identify` re
 
 ## Data policy
 
-No image goes into git. The MMU dataset is CC BY-NC 4.0: research use, cite it in the reports.
+No image goes into git. MMU is CC BY-NC 4.0; the PolyU and CASIA copies are for research only (original databases need an academic agreement). Cite all three in the reports.

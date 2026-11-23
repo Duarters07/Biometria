@@ -22,14 +22,14 @@ The suite is the harder case: palm vein alone must reach FMR 8.3e-6, with no oth
 
 ## How we measure it
 
-- MMU DB_Vein palm ROIs, persons split 50/50 into dev (thresholds) and test (results).
-- Genuine = same hand of the same person. Impostor = different persons, any hand (left vs right included): with 98 persons, same-side impostors alone would be too few to measure FMR 8.3e-6.
-- About 4.7e5 impostor pairs per split: FMR 8.3e-6 corresponds to about 4 false matches, so the result is marked "low confidence" by the rule of 3 / 30. Bootstrap 95 % intervals over persons are reported.
+- Three datasets (see [01_Algorithms](01_Algorithms.md#3-datasets)). The choice is made on **PolyU NIR**, the largest: 500 palms, two sessions, persons split 50/50 into dev (thresholds) and test (results).
+- Genuine = same hand of the same person; on PolyU and CASIA 940 **only pairs from different sessions** (the same hand on another day, the realistic case). Impostor = different persons, any hand.
+- PolyU test has 4.5e6 impostor pairs: FMR 8.3e-6 corresponds to about 37 false matches, measurable ("ok" by the rule of 3 / 30). MMU (4.7e5, about 4) and CASIA 940 (1.6e5) are consistency checks. Bootstrap 95 % intervals over persons are reported.
 - DET curve, EER, FNMR at FMR 8.3e-6 and 1e-4, FTA, d'.
 
 ## How the algorithm is chosen
 
-On the test split, failures counted, thresholds fixed on dev:
+On PolyU NIR test, failures counted, thresholds fixed on dev:
 
 1. **Suite: FNMR <= 2 % at FMR 8.3e-6**; among those, the lowest FNMR wins.
 2. If none passes, the lowest suite FNMR wins and the gap is reported (the suite then needs retries or a better capture).

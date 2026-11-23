@@ -1,7 +1,7 @@
 """Phases 5-6: statistics, plots and choice of the algorithm.
 
 Uses every score file produced so far by Phase 4, so it can be run on partial results (e.g. only
-one algorithm). The choice needs the mmu_palm dev/test splits; until then it says "not available".
+one algorithm). The choice needs the polyu_nir dev/test splits; until then it says "not available".
 
 Outputs in results/evaluation/ (git-ignored): comparison.csv/.md, operating_point.csv,
 selection.md, figures/det_*.png, figures/scores_*.png

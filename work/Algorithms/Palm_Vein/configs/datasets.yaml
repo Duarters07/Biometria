@@ -28,3 +28,30 @@ datasets:
     layout: "{subject}/{subject}[_]P_V{L|R}{index}.bmp"
     expected: {subjects: 98, hands: 196, images: 1960}
     role: main and only evaluation (dev/test split by person)
+
+  # Second test with more margin: two capture sessions and many more impostor pairs. Both come
+  # from one Kaggle archive (copies of the PolyU and CASIA multispectral databases; the originals
+  # require an academic agreement: research use only, no redistribution, cite the sources).
+  polyu_nir:
+    name: PolyU Multispectral Palmprint, NIR band (ROI)
+    reference: https://www.kaggle.com/datasets/htnphong/palm-vein-data
+    download: https://www.kaggle.com/api/v1/datasets/download/htnphong/palm-vein-data
+    licence: not stated on Kaggle; original PolyU database is for academic research only
+    sensor: PolyU multispectral contact device (pegs), NIR band; ROI 128x128; shows veins and palm lines
+    folder: polyu_nir/PolyU_I_by_ID
+    reader: polyu_nir
+    layout: "{palm}/I_{palm}_{nn}.jpg  (nn 01-06 session 1, 07-12 session 2)"
+    expected: {subjects: 500, hands: 500, images: 6000}
+    role: main palm vein test (cross-session genuine pairs, ~4.5e6 impostors per split)
+
+  casia_ms940:
+    name: CASIA Multi-Spectral Palmprint, 940 nm (ROI)
+    reference: https://www.kaggle.com/datasets/htnphong/palm-vein-data
+    download: https://www.kaggle.com/api/v1/datasets/download/htnphong/palm-vein-data
+    licence: not stated on Kaggle; original CASIA database is for research only, cite CASIA
+    sensor: CASIA multispectral contactless device, 940 nm (veins only); ROI 180x180; left hands only
+    folder: casia_ms940/CASIA_l_by_ID
+    reader: casia_ms940
+    layout: "{subject}/{subject}_l_940_{nn}.jpg  (nn 01-03 session 1, 04-06 session 2)"
+    expected: {subjects: 100, hands: 100, images: 600}
+    role: contactless pure-vein check (too small to measure FMR 8.3e-6)

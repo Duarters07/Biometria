@@ -29,7 +29,19 @@ How they are used:
 - `compcode` is the only algorithm written by us. It follows the paper (Lee's Gabor, 6 orientations, competitive min rule, 3-bit code with Hamming = angular distance, 128 -> 32 x 32, translation search); the filter scale and CLAHE are our adaptation to veins (`configs/algorithms.yaml`). It is checked on synthetic images by `scripts/smoke_compcode.py`; the real check is to reproduce the published CompCode EER (0.11 %) on Tongji palmprint ROIs ([Zhang et al. 2017](https://cslinzhang.github.io/ContactlessPalm/); value as tabulated in [arXiv 2504.11306](https://arxiv.org/pdf/2504.11306)).
 - There is no published result of these algorithms on MMU, so the evaluation on MMU itself cannot be validated against a paper (unlike the iris).
 
-## 3. Dataset
+## 3. Datasets
+
+Three public datasets, all downloaded without an access request:
+
+| Key           | Dataset                                         | Palms | Images used | Sessions | Capture                  | Role                                   |
+|---------------|-------------------------------------------------|-------|-------------|----------|--------------------------|----------------------------------------|
+| `polyu_nir`   | PolyU Multispectral Palmprint, NIR band (ROI)   | 500   | 6 000       | 2        | contact (pegs), 128 px   | **main**: choice, 4.5e6 impostors/split |
+| `mmu_palm`    | MMU Contactless Palm Vein (`DB_Vein`, ROI)      | 196   | 1 959       | 1 (?)    | contactless              | consistency, contactless               |
+| `casia_ms940` | CASIA Multi-Spectral Palmprint, 940 nm (ROI)    | 100   | 561         | 2        | contactless, veins only  | consistency, pure vein (small)         |
+
+PolyU and CASIA 940 come from one Kaggle archive ([htnphong/palm-vein-data](https://www.kaggle.com/datasets/htnphong/palm-vein-data)), copies of databases whose originals require an academic agreement: research use only, no redistribution, cite PolyU and CASIA. PolyU's NIR band shows veins and palm lines, and its device uses pegs, so it is easier on pose than a contactless reader; MMU and CASIA 940 cover the contactless case. CASIA 940: 39 byte-identical copies removed (some across sessions). On PolyU and CASIA 940 only cross-session pairs are genuine.
+
+### MMU details
 
 [MMU Contactless Knuckle-Palm Print and Vein](https://www.kaggle.com/datasets/michaelgoh/contactless-knuckle-palm-print-and-vein-dataset) (CC BY-NC 4.0), folder `DB_Vein`, palm ROI images (`P_V*`), already cropped by the dataset:
 
@@ -41,7 +53,7 @@ How they are used:
 | Dropped              | 20 unknown files (`001_VL01.b.bmp`), 20 copies in `004/archive/`      |
 | Pairs per split      | ~4 400 genuine, ~4.7e5 impostor (dev and test, 49 persons each)       |
 
-The other datasets of `work/datasets/README.md` are not used: Tongji is palmprint (visible light, not veins), SASH-VPV is a 359-image sample, VERA needs an access request.
+Not used: Tongji (palmprint in visible light, not veins), SASH-VPV (359-image sample), VERA PalmVein and HUTECH-CNPV1549 (access request), IEEE DataPort contactless palm vein (subscription).
 
 ## 4. Results
 

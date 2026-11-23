@@ -132,18 +132,31 @@ def plot_det(runs: List[Run], path: Path) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(12, 5), sharey=True)
     for ax, protocol in zip(axes, PROTOCOLS):
         for r in runs:
-            fmr, fnmr = r.sets[protocol].det_curve()
-            keep = (fmr > 0) & (fnmr > 0)
-            ax.plot(fmr[keep], fnmr[keep], label=f"{r.algorithm} (EER {100 * r.sets[protocol].eer():.2f} %)")
+            s = r.sets[protocol]
+            fmr, fnmr = s.det_curve()
+            # FNMR = 0 cannot be drawn on a log axis: show it at half of one genuine pair, dashed,
+            # so a curve that reaches zero rejections does not look like it stops.
+            floor = 0.5 / max(s.n_genuine, 1)
+            keep = fmr > 0
+            fmr, fnmr = fmr[keep], fnmr[keep]
+            line, = ax.plot(fmr[fnmr > 0], fnmr[fnmr > 0], label=f"{r.algorithm} (EER {100 * s.eer():.2f} %)")
+            zero = fnmr == 0
+            if zero.any():
+                start = np.flatnonzero(zero)[0]
+                xs = fmr[max(start - 1, 0):][fnmr[max(start - 1, 0):] >= 0]
+                ys = np.where(fnmr[max(start - 1, 0):] > 0, fnmr[max(start - 1, 0):], floor)
+                ax.plot(xs, ys, ls="--", color=line.get_color(), lw=1)
         for zone, op in OPERATING.items():
             ax.axvline(op["fmr"], color="grey", ls=":", lw=1)
-            ax.text(op["fmr"], 1.02, f" {zone}", transform=ax.get_xaxis_transform(), fontsize=8, color="grey")
+            ax.text(op["fmr"], 0.98, f" {zone}", transform=ax.get_xaxis_transform(), fontsize=8, color="grey", va="top")
         ax.set_xscale("log"), ax.set_yscale("log")
         ax.set_xlabel("FMR (false match rate)")
         ax.set_title(f"failures {protocol}")
         ax.grid(True, which="both", alpha=0.3)
         ax.legend(fontsize=8)
     axes[0].set_ylabel("FNMR (false non-match rate)")
+    fig.text(0.5, 0.005, "dashed tail: no genuine pair rejected (FNMR = 0, drawn at 0.5 / number of genuine pairs)",
+             ha="center", fontsize=8, color="grey")
     r0 = runs[0]
     fig.suptitle(f"DET - {r0.dataset} ({r0.split})")
     fig.tight_layout()
@@ -181,7 +194,7 @@ def plot_scores(runs: List[Run], path: Path, max_points: int = 20000) -> None:
 
 # ---------------------------------------------------------------------------- choice
 
-MAIN = ("mmu_palm", "test")
+MAIN = ("polyu_nir", "test")  # most impostor pairs and cross-session genuine pairs (configs/protocol.yaml)
 
 
 def ranking(op: pd.DataFrame, comparison: pd.DataFrame) -> pd.DataFrame:

@@ -78,7 +78,7 @@ def split_persons(persons, fractions: Optional[Dict[str, float]], seed: int) -> 
 
 
 def build_pairs(manifest: pd.DataFrame, dataset: str, split: str, impostors, seed: int,
-                impostor_sides: str = "same") -> Pairs:
+                impostor_sides: str = "same", genuine_sessions: str = "any") -> Pairs:
     """Genuine pairs: all. Impostor pairs: different person, same hand side (impostor_sides="same")
     or any side ("any"); all or a sample."""
     m = manifest.sort_values("image_id").reset_index(drop=True)
@@ -86,12 +86,14 @@ def build_pairs(manifest: pd.DataFrame, dataset: str, split: str, impostors, see
     cls = m["class_id"].to_numpy()
     person = m["subject"].to_numpy()
 
+    session = m["session"].to_numpy() if "session" in m else np.full(len(m), "")
     gi, gj = [], []
     for idx in m.groupby("class_id").indices.values():
         if len(idx) > 1:
             a, b = np.triu_indices(len(idx), k=1)
-            gi.append(idx[a])
-            gj.append(idx[b])
+            keep = session[idx[a]] != session[idx[b]] if genuine_sessions == "cross" else np.ones(len(a), bool)
+            gi.append(idx[a][keep])
+            gj.append(idx[b][keep])
 
     ii, ij = [], []
     rng = np.random.default_rng(seed)
@@ -129,15 +131,19 @@ def build_pairs(manifest: pd.DataFrame, dataset: str, split: str, impostors, see
     j = np.concatenate([gj, ij])
     genuine = np.concatenate([np.ones(len(gi), bool), np.zeros(len(ii), bool)])
     assert np.all(i < j)
-    assert np.all((cls[i] == cls[j]) == genuine)
+    assert np.all((cls[i] == cls[j]) == genuine)  # same-class pairs of one session are simply not compared
     return Pairs(dataset, split, ids, i, j, genuine)
 
 
-def expected_counts(manifest: pd.DataFrame, impostor_sides: str = "same") -> Dict[str, int]:
+def expected_counts(manifest: pd.DataFrame, impostor_sides: str = "same", genuine_sessions: str = "any") -> Dict[str, int]:
     """Closed-form counts (Module 5): genuine = sum C(n_class, 2); exhaustive impostors per group
     (each side, or all images when impostor_sides="any") = C(n, 2) - pairs of the same person."""
     c2 = lambda n: n * (n - 1) // 2  # noqa: E731
-    genuine = int(manifest.groupby("class_id").size().map(c2).sum())
+    if genuine_sessions == "cross":  # pairs of the same class taken in different sessions
+        per = manifest.groupby(["class_id", "session"]).size()
+        genuine = int(sum(c2(g.sum()) - int(g.map(c2).sum()) for _, g in per.groupby(level=0)))
+    else:
+        genuine = int(manifest.groupby("class_id").size().map(c2).sum())
     impostor = 0
     groups = [manifest] if impostor_sides == "any" else [g for _, g in manifest.groupby("hand")]
     for side in groups:

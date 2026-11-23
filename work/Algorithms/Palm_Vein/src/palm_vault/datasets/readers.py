@@ -55,4 +55,45 @@ def read_mmu_palm(folder: Path) -> Iterator[Item]:
                          "index": m.group(3)}
 
 
-READERS = {"mmu_palm": read_mmu_palm}
+# PolyU Multispectral Palmprint, NIR band, Kaggle copy: PolyU_I_by_ID/<palm>/I_<palm>_<nn>.jpg,
+# nn 01-06 = session 1, 07-12 = session 2. One folder = one palm; which hand is not given.
+POLYU = re.compile(r"^I_(\d+)_(\d+)$")
+
+
+def read_polyu_nir(folder: Path) -> Iterator[Item]:
+    for p in _files(folder):
+        rel = p.relative_to(folder)
+        reason = _not_image(p)
+        if reason:
+            yield str(rel), reason
+            continue
+        m = POLYU.match(p.stem)
+        if not m or len(rel.parts) != 2 or int(m.group(1)) != int(rel.parts[0]):
+            yield str(rel), "unknown file kind (name does not match the PolyU pattern)"
+            continue
+        n = int(m.group(2))
+        yield str(rel), {"subject": rel.parts[0], "hand": "unknown", "index": m.group(2), "session": "1" if n <= 6 else "2"}
+
+
+# CASIA Multi-Spectral Palmprint, 940 nm, Kaggle copy: CASIA_l_by_ID/<subject>/<subject>_l_940_<nn>.jpg,
+# left hands only, nn 01-03 = session 1, 04-06 = session 2.
+CASIA_MS = re.compile(r"^(\d+)_([lr])_940_(\d+)$", re.IGNORECASE)
+
+
+def read_casia_ms940(folder: Path) -> Iterator[Item]:
+    for p in _files(folder):
+        rel = p.relative_to(folder)
+        reason = _not_image(p)
+        if reason:
+            yield str(rel), reason
+            continue
+        m = CASIA_MS.match(p.stem)
+        if not m or len(rel.parts) != 2 or int(m.group(1)) != int(rel.parts[0]):
+            yield str(rel), "unknown file kind (name does not match the CASIA 940 nm pattern)"
+            continue
+        n = int(m.group(3))
+        yield str(rel), {"subject": rel.parts[0], "hand": "left" if m.group(2).lower() == "l" else "right",
+                         "index": m.group(3), "session": "1" if n <= 3 else "2"}
+
+
+READERS = {"mmu_palm": read_mmu_palm, "polyu_nir": read_polyu_nir, "casia_ms940": read_casia_ms940}

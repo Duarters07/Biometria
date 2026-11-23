@@ -61,11 +61,12 @@ def main() -> None:
 
         print(f"\n[{key}]")
         for split, part in m.groupby("split"):
-            pairs = build_pairs(part, key, split, spec["impostors"], seed, spec.get("impostor_sides", "same"))
+            pairs = build_pairs(part, key, split, spec["impostors"], seed, spec.get("impostor_sides", "same"),
+                                spec.get("genuine_sessions", "any"))
             name = f"{key}_{split}.npz"
             pairs.save(RESULTS / "pairs" / name)
 
-            exp = expected_counts(part, spec.get("impostor_sides", "same"))
+            exp = expected_counts(part, spec.get("impostor_sides", "same"), spec.get("genuine_sessions", "any"))
             ids = pairs.image_ids
             idx = part.set_index("image_id").loc[ids]
             imp = ~pairs.genuine

@@ -29,7 +29,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from iris_vault.paths import CONFIGS, ROOT  # noqa: E402
 
-PALM_FNMR = 0.005  # assumed in Report 1 (docs/00_Requirements.md)
+PALM_FNMR = 0.0024  # measured: CompCode, PolyU NIR test, FMR 1e-4 (Palm_Vein/results/evaluation/retry.md)
 VAULT_FRR_LIMIT = 0.05
 
 
@@ -75,7 +75,7 @@ def main() -> None:
     out = ["# Vault FRR with retries (CASIA-Thousand test)", "",
            f"Algorithm {algo}. Threshold fixed on dev for each per-eye FMR target, failures counted.",
            "Both eyes from the same capture (binocular camera), so their correlation is included.",
-           f"Palm vein: assumed FNMR {100 * PALM_FNMR:.1f} % (not measured here). Vault FRR limit {100 * VAULT_FRR_LIMIT:.0f} %.", "",
+           f"Palm vein: measured FNMR {100 * PALM_FNMR:.2f} % (CompCode, PolyU NIR test), kept constant over retries. Vault FRR limit {100 * VAULT_FRR_LIMIT:.0f} %.", "",
            "| Per-eye FMR | Vault FAR (N=4, palm 1e-4) | FNMR per eye | Both eyes, 1 attempt | Vault FRR, no retry | 1 retry | 2 retries |",
            "|---|---|---|---|---|---|---|"]
     for t, thr in thresholds(algo, targets).items():

@@ -9,6 +9,8 @@
 # split      = persons divided between "dev" (choose the threshold) and "test" (report);
 #              null = the whole dataset is one "all" split
 # impostors  = "all" (every impostor pair, as in Module 5) or a number (fixed random sample per split)
+# genuine_sessions = "any" (all pairs of a class) or "cross" (only pairs taken in different sessions:
+#              the same hand on different days, the realistic and harder case)
 
 seed: 2026
 
@@ -19,3 +21,14 @@ datasets:
     # 98 persons only: with same-side impostors a test half has ~2.3e5 pairs, too few to measure
     # the suite target FMR 8.3e-6 (rule of 3 needs ~3.6e5). Any side gives ~4.7e5 per half.
     impostor_sides: any
+
+  polyu_nir:
+    split: {dev: 0.5, test: 0.5}
+    impostors: all          # ~3.9e6 per split: FMR 8.3e-6 measurable (~32 expected false matches)
+    impostor_sides: any     # which hand each palm is, is not given
+    genuine_sessions: cross
+  casia_ms940:
+    split: null
+    impostors: all          # ~1.8e5: too few for FMR 8.3e-6 (marked "not measurable"), fine for EER and 1e-4
+    impostor_sides: any
+    genuine_sessions: cross

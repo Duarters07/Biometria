@@ -40,7 +40,8 @@ def attempts(z, thr: float, sign: float):
     for pairs in table.values():
         idx = sorted({a for a, _ in pairs})
         for e in idx:
-            att = [pairs.get((e, k), False) for k in idx if k != e]
+            # only the attempts that form a genuine pair in the protocol (cross-session on PolyU)
+            att = [pairs[(e, k)] for k in idx if k != e and (e, k) in pairs]
             res[0] += att
             res[1] += [x or y for x, y in itertools.permutations(att, 2)]
             res[2] += [x or y or w for x, y, w in itertools.permutations(att, 3)]

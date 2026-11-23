@@ -10,6 +10,7 @@ Manifest columns:
     class_id        "<dataset>/<subject>/<hand>": one class = one hand of one person
     width, height
     md5             content hash, used to find byte-identical copies
+    session             capture session, where the dataset provides it (for cross-session genuine pairs)
     age_group, gender   only where the dataset provides them, else empty
 
 Deduplication (byte-identical files), applied to every dataset:
@@ -35,7 +36,7 @@ from ..paths import CONFIGS, ROOT
 from .readers import READERS
 
 COLUMNS = ["image_id", "dataset", "path", "subject", "source_subject", "hand", "class_id",
-           "width", "height", "md5", "age_group", "gender"]
+           "width", "height", "md5", "session", "age_group", "gender"]
 
 
 def load_config() -> dict:
@@ -89,6 +90,7 @@ def build_manifest(key: str) -> ManifestResult:
             "width": width,
             "height": height,
             "md5": hashlib.md5((folder / rel).read_bytes()).hexdigest(),
+            "session": item.get("session", ""),
             "age_group": item.get("age_group", ""),
             "gender": item.get("gender", ""),
         })
@@ -159,7 +161,7 @@ def validate(r: ManifestResult) -> Dict[str, bool]:
     checks = {
         "image files = expected": r.raw["image files"] == r.expected["images"],
         "subjects = expected": r.raw["subjects"] == r.expected["subjects"],
-        "every image has subject and hand": bool(r.images[["subject", "hand"]].notna().all().all()) and set(r.images["hand"]) <= {"left", "right"},
+        "every image has subject and hand": bool(r.images[["subject", "hand"]].notna().all().all()) and set(r.images["hand"]) <= {"left", "right", "unknown"},
         "image ids unique": r.raw["ids unique"] and r.images["image_id"].is_unique,
         "no identical files left": r.images["md5"].is_unique,
     }

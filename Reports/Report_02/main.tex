@@ -122,7 +122,7 @@ Universidade de Aveiro\par}
 
 % One paragraph: what changed since Report 1 (suite moved to palm vein), the architecture,
 % what was measured on public data and the main result, and what is left for the final report.
-Report 1 defined a card-free, PIN-free access system for FinCorp: an Executive Suite used all day by 12 board members and a Vault opened once or twice a week by 4 signatories. This report turns that design into an architecture and tests it on public data. After the feedback on Presentation 1, the suite now uses \textbf{palm vein} (one gesture, inside the 2\,s limit) instead of two irises; the vault keeps \textbf{left iris AND right iris AND palm vein}. We ran existing open-source algorithms on public NIR datasets with a reproducible protocol: for iris, \textbf{ArcIris} is the best of three (FNMR 7.44\,\% per eye at FMR \num{3e-5}), so the vault false accept rate is met by three orders of magnitude, and the vault false reject rate reaches the 5\,\% target only with \textbf{two retries} (4.3\,\%). Palm vein measurements \pending{to add} and the tests on real sensors are the main work left for the final report.
+Report 1 defined a card-free, PIN-free access system for FinCorp: an Executive Suite used all day by 12 board members and a Vault opened once or twice a week by 4 signatories. This report turns that design into an architecture and tests it on public data. After the feedback on Presentation 1, the suite now uses \textbf{palm vein} (one gesture, inside the 2\,s limit) instead of two irises; the vault keeps \textbf{left iris AND right iris AND palm vein}. We ran published algorithms on public NIR datasets with a reproducible protocol: for iris, \textbf{ArcIris} is the best of three (FNMR 7.44\,\% per eye at FMR \num{3e-5}), so the vault false accept rate is met by three orders of magnitude, and the vault false reject rate reaches the 5\,\% target only with \textbf{two retries} (4.1\,\%). For palm vein, \textbf{CompCode} meets the suite target on PolyU NIR (FNMR 0.62\,\% at FMR \num{8.3e-6}, 0.03\,s), but contactless capture degrades it, so the reader needs a hand guide. Tests on real sensors are the main work left for the final report.
 
 \vspace{2mm}
 {\small\tableofcontents}
@@ -137,7 +137,7 @@ Report 1 defined a card-free, PIN-free access system for FinCorp: an Executive S
 \bibitem{jain2004} A.~K. Jain, A.~Ross and S.~Prabhakar. \textit{An Introduction to Biometric Recognition}. IEEE Transactions on Circuits and Systems for Video Technology, vol.~14, no.~1, pp.~4-20, 2004.
 \bibitem{ross2006} A.~A. Ross, K.~Nandakumar and A.~K. Jain. \textit{Handbook of Multibiometrics}. Springer, 2006.
 \bibitem{daugman2004} J.~Daugman. \textit{How Iris Recognition Works}. IEEE Transactions on Circuits and Systems for Video Technology, vol.~14, no.~1, pp.~21-30, 2004.
-\bibitem{khan2026} Khan, Flynn and Czajka. \textit{[full title and initials to confirm]}. arXiv:2605.20735, 2026. (Tables VII-VIII: open-iris, ArcIris, HDBIF on CASIA-Iris-Thousand.)
+\bibitem{khan2026} S.~K. Khan, P.~J. Flynn and A.~Czajka. \textit{Lowering the Barrier to IREX Participation: Open-Source Algorithms, Toolkit, and Benchmarking for Iris Recognition}. arXiv:2605.20735, 2026. (Tables VII-VIII: open-iris, ArcIris, HDBIF on CASIA-Iris-Thousand.)
 \bibitem{openiris} Worldcoin. \textit{open-iris}, v1.11.2. \url{https://github.com/worldcoin/open-iris}.
 \bibitem{cvrl} CVRL, University of Notre Dame. \textit{OpenSourceIrisRecognition} (ArcIris, HDBIF). \url{https://github.com/CVRL/OpenSourceIrisRecognition}.
 \bibitem{miura2007} N.~Miura, A.~Nagasaka and T.~Miyatake. \textit{Extraction of finger-vein patterns using maximum curvature points in image profiles}. IEICE Transactions on Information and Systems, vol.~E90-D, no.~8, 2007.
@@ -147,6 +147,9 @@ Report 1 defined a card-free, PIN-free access system for FinCorp: an Executive S
 \bibitem{tome2015pad} P.~Tome and S.~Marcel. \textit{On the Vulnerability of Palm Vein Recognition to Spoofing Attacks}. ICB, 2015.
 \bibitem{casia} Chinese Academy of Sciences, Institute of Automation. \textit{CASIA-IrisV4} (Thousand, Interval).
 \bibitem{gmbamu} \textit{GMBAMU-IRIS dataset}. Zenodo, record 7726601. CC BY 4.0.
+\bibitem{kong2004} A.~W.-K. Kong and D.~Zhang. \textit{Competitive Coding Scheme for Palmprint Verification}. ICPR, 2004.
+\bibitem{polyums} D.~Zhang, Z.~Guo, G.~Lu, L.~Zhang and W.~Zuo. \textit{An Online System of Multispectral Palmprint Verification}. IEEE Transactions on Instrumentation and Measurement, vol.~59, no.~2, 2010 (PolyU Multispectral Palmprint Database).
+\bibitem{casiams} Chinese Academy of Sciences, Institute of Automation. \textit{CASIA Multi-Spectral Palmprint Database}.
 \bibitem{mmupalm} M.~Goh. \textit{Contactless Knuckle-Palm Print and Vein Dataset} (MMU). Kaggle. CC BY-NC 4.0.
 \bibitem{iso19795} ISO/IEC 19795-1. \textit{Biometric performance testing and reporting, Part 1: Principles and framework}.
 \bibitem{iso30107} ISO/IEC 30107-3. \textit{Biometric presentation attack detection, Part 3: Testing and reporting}.
@@ -166,7 +169,7 @@ Report 1 defined a card-free, PIN-free access system for FinCorp: an Executive S
 Iris code & \texttt{work/Algorithms/Iris/} (package \texttt{iris\_vault}, scripts per phase, \texttt{README.md}) \\
 Palm vein code & \texttt{work/Algorithms/Palm\_Vein/} (package \texttt{palm\_vault}) \\
 Iris datasets & CASIA-Iris-Thousand and CASIA-Iris-Interval (Kaggle copies), GMBAMU-IRIS (Zenodo 7726601), MMU1 (Kaggle); URLs and checksums in \texttt{configs/datasets.yaml} \\
-Palm vein dataset & MMU Contactless Knuckle-Palm Print and Vein, \texttt{DB\_Vein} palm ROIs (Kaggle) \\
+Palm vein datasets & PolyU Multispectral (NIR) and CASIA Multi-Spectral (940\,nm), Kaggle copy \texttt{htnphong/palm-vein-data}; MMU Contactless Knuckle-Palm Print and Vein, \texttt{DB\_Vein} palm ROIs (Kaggle) \\
 Reproduction & \texttt{docs/03\_How\_To\_Run.md} in each folder; pair lists fixed by \texttt{protocols/pairs.sha256} \\
 \bottomrule
 \end{tabular}
