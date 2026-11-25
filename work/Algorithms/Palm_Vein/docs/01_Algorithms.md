@@ -57,4 +57,23 @@ Not used: Tongji (palmprint in visible light, not veins), SASH-VPV (359-image sa
 
 ## 4. Results
 
-To be filled after Phase 4-6 (`results/evaluation/selection.md`).
+Run on 2026-11-23 (commit `4839085`). **CompCode is chosen** (`configs/recognizer.yaml`, `status: calibrated`, thresholds fixed on PolyU NIR dev). Values below are PolyU NIR **test**, cross-session genuine pairs, failures counted (no algorithm had an acquisition failure); source: Report 2, table `tab:palm` (`results/evaluation/` is git-ignored).
+
+| Algorithm   | EER    | FNMR suite (FMR 8.3e-6) | FNMR vault (FMR 1e-4) | EER MMU / CASIA 940 | Time / image |
+|-------------|--------|-------------------------|-----------------------|---------------------|--------------|
+| **compcode**| 0.09 % | **0.62 %**              | **0.24 %**            | 0.02 / 5.03 %       | 0.03 s       |
+| mc_miura    | 0.95 % | 12.21 %                 | 5.86 %                | 0.06 / 5.53 %       | 0.59 s       |
+| wld_miura   | 2.16 % | 9.20 %                  | 6.71 %                | 8.25 / 14.59 %      | 0.19 s       |
+| lbp         | 8.13 % | 90.32 %                 | 80.33 %               | 0.77 / 9.60 %       | 0.01 s       |
+| Target      |        | <= 2 %                  | <= 0.5 % (assumed)    |                     | < 2 s        |
+
+- CompCode, PolyU test: d' 6.16; test FMR 3e-6 at the suite threshold and 1.1e-4 at the vault threshold; 95 % bootstrap interval of the suite FNMR 0.07-1.15 %; suite FRR 0.29 % with one retry, 0.23 % with two.
+- The measured vault palm FNMR (0.24 %) is now `PALM_FNMR` in `work/Algorithms/Iris/scripts/retry_analysis.py`: vault FRR 13.10 % / 6.28 % / 4.07 % with 0 / 1 / 2 retries.
+
+### How far these results go (review of 2026-11-25)
+
+- **PolyU NIR is a palmprint database.** Its NIR band shows palm lines as well as veins, the device is contact with pegs, and CompCode was designed for palmprint. The suite result therefore shows that CompCode works on *this kind of image*, not that palm veins alone reach the target.
+- **On the only pure-vein, contactless, two-session set (CASIA 940) every method degrades**: CompCode EER 5.03 %, which implies a suite FNMR far above 2 %. The drop mixes two causes, contactless capture and veins without palm lines, which this data cannot separate.
+- **MMU is optimistic**: its genuine pairs are from one session, so its low EERs (CompCode 0.02 %) do not show that contactless capture is safe.
+- The palm evaluation is **not validated against a published result** yet (unlike the iris with open-iris): reproducing the published CompCode EER (0.11 %) on Tongji palmprint is still to do.
+
