@@ -142,21 +142,4 @@ Report 1 defined a card-free, PIN-free access system for FinCorp: an Executive S
 \bibitem{gdpr} European Union. \textit{Regulation (EU) 2016/679 (General Data Protection Regulation)}, Articles 5, 9, 17 and 25.
 \end{thebibliography}
 
-\appendix
-\section{Code and Data Availability}\label{app:code}
-\begin{center}
-\begin{tabular}{L{3.3cm}L{11.5cm}}
-\toprule
-\textbf{Item} & \textbf{Location} \\
-\midrule
-Iris code & \texttt{work/Algorithms/Iris/} (package \texttt{iris\_vault}, scripts per phase, \texttt{README.md}) \\
-Palm vein code & \texttt{work/Algorithms/Palm\_Vein/} (package \texttt{palm\_vault}) \\
-Iris datasets & CASIA-Iris-Thousand and CASIA-Iris-Interval (Kaggle copies), GMBAMU-IRIS (Zenodo 7726601), MMU1 (Kaggle); URLs and checksums in \texttt{configs/datasets.yaml} \\
-Palm vein datasets & PolyU Multispectral (NIR) and CASIA Multi-Spectral (940\,nm), Kaggle copy \texttt{htnphong/palm-vein-data}; MMU Contactless Knuckle-Palm Print and Vein, \texttt{DB\_Vein} palm ROIs (Kaggle) \\
-Acquisition & \texttt{work/Acquisition/}: RD920 capture on Linux (\texttt{rd920\_capture.py}) and protocol (\texttt{Acquisition\_Guide.md}); timing logs in \texttt{work/Measurements/}; images are not published \\
-Reproduction & \texttt{docs/03\_How\_To\_Run.md} in each folder; pair lists fixed by \texttt{protocols/pairs.sha256} \\
-\bottomrule
-\end{tabular}
-\end{center}
-
 \end{document}
