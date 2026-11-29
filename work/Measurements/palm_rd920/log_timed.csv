@@ -1,0 +1,21 @@
+timestamp,operator,participant,session,sensor,condition,side,lux,attempt,time_s,usable,fail_reason,device_decision,image_file,notes
+2026-11-25T17:15:49,DS,P02,S3,palm,dim,L,12,1,1.741,1,,none,palm_P02_dim_L_1.bmp,dist 139 mm  mean  41.2  sat  0.0 %  sharp    33.9
+2026-11-25T17:15:58,DS,P02,S3,palm,dim,L,12,2,1.000,1,,none,palm_P02_dim_L_2.bmp,dist 145 mm  mean  40.8  sat  0.0 %  sharp    30.0
+2026-11-25T17:16:07,DS,P02,S3,palm,dim,L,12,3,3.193,1,,none,palm_P02_dim_L_3.bmp,dist 143 mm  mean  79.1  sat  0.1 %  sharp    86.0
+2026-11-25T17:16:13,DS,P02,S3,palm,dim,L,12,4,1.738,1,,none,palm_P02_dim_L_4.bmp,dist 127 mm  mean  44.5  sat  0.0 %  sharp    43.0
+2026-11-25T17:16:17,DS,P02,S3,palm,dim,L,12,5,1.549,1,,none,palm_P02_dim_L_5.bmp,dist 114 mm  mean  64.3  sat  0.0 %  sharp    53.2
+2026-11-25T17:16:38,DS,P02,S3,palm,dim,R,12,1,2.740,1,,none,palm_P02_dim_R_1.bmp,dist 143 mm  mean  72.5  sat  0.0 %  sharp    69.2
+2026-11-25T17:16:41,DS,P02,S3,palm,dim,R,12,2,1.648,1,,none,palm_P02_dim_R_2.bmp,dist 146 mm  mean  63.6  sat  0.0 %  sharp    75.7
+2026-11-25T17:16:46,DS,P02,S3,palm,dim,R,12,3,2.644,1,,none,palm_P02_dim_R_3.bmp,dist 132 mm  mean  42.2  sat  0.0 %  sharp    47.5
+2026-11-25T17:16:50,DS,P02,S3,palm,dim,R,12,4,2.017,1,,none,palm_P02_dim_R_4.bmp,dist 150 mm  mean  66.3  sat  0.0 %  sharp    68.0
+2026-11-25T17:16:55,DS,P02,S3,palm,dim,R,12,5,2.547,1,,none,palm_P02_dim_R_5.bmp,dist 135 mm  mean  59.5  sat  0.0 %  sharp    51.9
+2026-11-25T17:21:22,DS,P02,S4,palm,free,L,40,1,3.247,1,,none,palm_P02_free_L_1.bmp,dist 139 mm  mean  81.7  sat  0.0 %  sharp    78.3
+2026-11-25T17:21:25,DS,P02,S4,palm,free,L,40,2,1.205,1,,none,palm_P02_free_L_2.bmp,dist 127 mm  mean  49.1  sat  0.0 %  sharp    42.2
+2026-11-25T17:21:28,DS,P02,S4,palm,free,L,40,3,1.068,1,,none,palm_P02_free_L_3.bmp,dist 116 mm  mean 123.6  sat  0.1 %  sharp    94.9
+2026-11-25T17:21:31,DS,P02,S4,palm,free,L,40,4,1.370,1,,none,palm_P02_free_L_4.bmp,dist 102 mm  mean 125.2  sat  3.3 %  sharp   104.4
+2026-11-25T17:21:36,DS,P02,S4,palm,free,L,40,5,2.156,1,,none,palm_P02_free_L_5.bmp,dist 150 mm  mean  55.6  sat  0.0 %  sharp    49.5
+2026-11-25T17:21:47,DS,P02,S4,palm,free,R,40,1,1.831,1,,none,palm_P02_free_R_1.bmp,dist 150 mm  mean  59.3  sat  0.0 %  sharp    60.9
+2026-11-25T17:21:53,DS,P02,S4,palm,free,R,40,2,1.445,1,,none,palm_P02_free_R_2.bmp,dist 133 mm  mean  47.7  sat  0.0 %  sharp    43.5
+2026-11-25T17:21:55,DS,P02,S4,palm,free,R,40,3,1.307,1,,none,palm_P02_free_R_3.bmp,dist 135 mm  mean  45.5  sat  0.0 %  sharp    45.3
+2026-11-25T17:21:59,DS,P02,S4,palm,free,R,40,4,1.734,1,,none,palm_P02_free_R_4.bmp,dist 138 mm  mean  44.4  sat  0.0 %  sharp    40.6
+2026-11-25T17:22:02,DS,P02,S4,palm,free,R,40,5,1.280,1,,none,palm_P02_free_R_5.bmp,dist 148 mm  mean  41.8  sat  0.0 %  sharp    28.7

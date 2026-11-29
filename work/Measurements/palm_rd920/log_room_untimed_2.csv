@@ -1,0 +1,11 @@
+timestamp,operator,participant,session,sensor,condition,side,lux,attempt,time_s,usable,fail_reason,device_decision,image_file,notes
+2026-11-25T17:04:06,DS,P01,S2,palm,guided,L,40,1,0.037,1,,none,palm_P01_guided_L_1.bmp,dist 137 mm  mean  76.3  sat  0.0 %  sharp    65.0
+2026-11-25T17:04:18,DS,P01,S2,palm,guided,L,40,2,0.032,1,,none,palm_P01_guided_L_2.bmp,dist 133 mm  mean  82.1  sat  0.0 %  sharp    84.0
+2026-11-25T17:04:22,DS,P01,S2,palm,guided,L,40,3,0.022,1,,none,palm_P01_guided_L_3.bmp,dist 130 mm  mean  83.7  sat  0.0 %  sharp    87.1
+2026-11-25T17:04:27,DS,P01,S2,palm,guided,L,40,4,0.034,1,,none,palm_P01_guided_L_4.bmp,dist 113 mm  mean  92.7  sat  0.0 %  sharp    96.5
+2026-11-25T17:04:30,DS,P01,S2,palm,guided,L,40,5,0.034,1,,none,palm_P01_guided_L_5.bmp,dist 136 mm  mean  47.8  sat  0.0 %  sharp    37.6
+2026-11-25T17:05:01,DS,P01,S2,palm,guided,R,40,1,0.023,1,,none,palm_P01_guided_R_1.bmp,dist 146 mm  mean  84.7  sat  0.0 %  sharp    87.3
+2026-11-25T17:05:07,DS,P01,S2,palm,guided,R,40,2,3.928,1,,none,palm_P01_guided_R_2.bmp,dist 147 mm  mean  95.9  sat  0.0 %  sharp   100.9
+2026-11-25T17:05:09,DS,P01,S2,palm,guided,R,40,3,0.031,1,,none,palm_P01_guided_R_3.bmp,dist 137 mm  mean  93.1  sat  0.0 %  sharp    88.0
+2026-11-25T17:05:11,DS,P01,S2,palm,guided,R,40,4,0.035,1,,none,palm_P01_guided_R_4.bmp,dist 117 mm  mean 111.7  sat  0.0 %  sharp    99.5
+2026-11-25T17:05:13,DS,P01,S2,palm,guided,R,40,5,0.028,1,,none,palm_P01_guided_R_5.bmp,dist 139 mm  mean  89.7  sat  0.0 %  sharp    89.5
