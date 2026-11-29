@@ -75,17 +75,6 @@
 \newcommand{\no}{\textcolor{slate}{rejected}}
 \newcommand{\upg}{\textcolor{golddk}{\textbf{upgrade path}}}
 
-%================================================================
-% Writing guides: the professor's instructions, annotations and page
-% budget for each section, shown as grey boxes while writing.
-% Set \showguidesfalse to hide them all before submitting.
-%================================================================
-\newif\ifshowguides
-\showguidestrue
-\newcommand{\guide}[1]{\ifshowguides\par\noindent\fcolorbox{slate}{icegrey}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\footnotesize\textbf{Guide.} #1}}\par\fi}
-\newcommand{\pending}[1]{\textcolor{golddk}{\textbf{[#1]}}}% value not measured yet
-\newcommand{\pages}[1]{\ifshowguides\hfill{\normalsize\textcolor{golddk}{\textbf{[#1]}}}\fi}
-
 \pgfplotsset{
   bioaxis/.style={
     width=\linewidth, height=5.4cm,
@@ -120,9 +109,7 @@ Universidade de Aveiro\par}
 \section*{Abstract}
 \addcontentsline{toc}{section}{Abstract}
 
-% One paragraph: what changed since Report 1 (suite moved to palm vein), the architecture,
-% what was measured on public data and the main result, and what is left for the final report.
-Report 1 defined a card-free, PIN-free access system for FinCorp: an Executive Suite used all day by 12 board members and a Vault opened once or twice a week by 4 signatories. This report turns that design into an architecture and tests it on public data. After the feedback on Presentation 1, the suite now uses \textbf{palm vein} (one gesture, inside the 2\,s limit) instead of two irises; the vault keeps \textbf{left iris AND right iris AND palm vein}. We ran published algorithms on public NIR datasets with a reproducible protocol: for iris, \textbf{ArcIris} is the best of three (FNMR 7.44\,\% per eye at FMR \num{3e-5}), so the vault false accept rate is met by three orders of magnitude, and the vault false reject rate reaches the 5\,\% target only with \textbf{two retries} (4.1\,\%). For palm vein, \textbf{CompCode} meets the suite target on PolyU NIR (FNMR 0.62\,\% at FMR \num{8.3e-6}, 0.03\,s), but contactless capture degrades it. A pilot on our contactless RD920 reader (one volunteer) gave a mean capture time of 1.66\,s from 1\,m away, worked in the dark (12\,lux), and showed hands arriving at varying height and rotation, so the reader must guide the hand. The full acquisition test and the iris sensor are left for the final report.
+Report 1 defined a card-free, PIN-free access system for FinCorp: an Executive Suite used all day by 12 board members and a Vault opened once or twice a week by 4 signatories. This report turns it into an architecture and tests it. After Presentation 1 the suite moved to \textbf{palm vein}, a single gesture within the 2\,s limit, while the vault keeps \textbf{left iris AND right iris AND palm vein}. On public NIR datasets, \textbf{CompCode} meets the suite target (FNMR 0.62\,\% at FMR \num{8.3e-6}). \textbf{ArcIris} is the best iris algorithm but misses its per-eye value (7.44\,\%); the vault still meets its FAR by three orders of magnitude and its 5\,\% FRR with two retries (4.07\,\%). A pilot on our contactless RD920 reader captured a palm in 1.66\,s on average, worked in the dark, and showed that the reader must guide the hand. The full acquisition test and the iris sensor are left for the final report.
 
 \vspace{2mm}
 {\small\tableofcontents}
@@ -130,8 +117,6 @@ Report 1 defined a card-free, PIN-free access system for FinCorp: an Executive S
 \clearpage
 \include{body}
 
-% Template: "include bibliographic references, location of the Matlab or Python code used in
-% the processing, location of the datasets used." Code and datasets are in Appendix A.
 \begin{thebibliography}{99}
 \setlength{\itemsep}{1pt}
 \bibitem{jain2004} A.~K. Jain, A.~Ross and S.~Prabhakar. \textit{An Introduction to Biometric Recognition}. IEEE Transactions on Circuits and Systems for Video Technology, vol.~14, no.~1, pp.~4-20, 2004.
@@ -159,8 +144,6 @@ Report 1 defined a card-free, PIN-free access system for FinCorp: an Executive S
 
 \appendix
 \section{Code and Data Availability}\label{app:code}
-\guide{Required by the template: where the Python code and the datasets are. Keep it to a table; it does not count in the main page budget if it stays short.}
-
 \begin{center}
 \begin{tabular}{L{3.3cm}L{11.5cm}}
 \toprule

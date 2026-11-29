@@ -1,24 +1,14 @@
 %================================================================
-% Report 2 - System Architecture
-% Structure: the professor's template (Reports/Report_02/Template Relatorio2.docx),
-% sections 1-5. Page budget: total <= 20 pages (statement and template):
-%   1 Introduction and modality justification     ~3 pages
-%   2 Architecture and critical design aspects    ~4 pages
-%   3 Validation of the real acquisition hardware ~3-4 pages
-%   4 Public datasets, algorithms and statistics  ~5-6 pages
-%   5 Conclusions, limitations and next steps     ~1-2 pages
-% Style: short and objective. Each section opens with its conclusion; tables and figures
-% carry the detail. \pending{} marks values not measured yet; \guide{} boxes are hidden
-% with \showguidesfalse in main.tex.
+% Report 2 - System Architecture (sections 1-5 of the course template)
 %================================================================
 
 %----------------------------------------------------------------
-\section{Introduction and Justification of the Modalities}\pages{$\approx$3 pages}
+\section{Introduction and Justification of the Modalities}
 %----------------------------------------------------------------
 
 \subsection{Context and Summary of the Requirements}
 
-FinCorp removed cards and PINs after two intrusions (a cloned RFID card and a social-engineered PIN). Without a claimed identity, every attempt becomes an \textbf{identification (1:N)}: the sample is compared with all $N$ enrolled people, so each comparison must be $N$ times stricter than the system target. Table~\ref{tab:req} is the mapping from the client's words to the numbers we design and test against (Report 1, Section 3).
+FinCorp removed cards and PINs after two intrusions: a cloned RFID card and a PIN obtained by social engineering. Without a claimed identity, every access is an \textbf{identification (1:N)}. The sample is compared with all $N$ enrolled people and a match with any of them opens the door, so the system FAR is about $N$ times the FMR of one comparison. Table~\ref{tab:req} turns the client's words into the targets we test (Report 1).
 
 \begin{table}[htbp]
 \centering\small
@@ -35,19 +25,19 @@ Conditions & office light, continuous flow & 50 lux, 1-2 accesses per week \\ \b
 \end{tabular}
 \end{table}
 
-The constraints of Report 1 still apply: budget \EUR20\,000 (\id{C-02}), GDPR Art.~9 and non-linkable templates (\id{C-03}), deletion on departure (\id{C-04}), \textbf{no lab promises} (\id{C-05}: every figure we rely on must be measured or independently verified), demographic fairness (\id{C-06}) and 50 lux at the vault (\id{C-07}).
+The constraints of Report 1 still hold: a budget of \EUR20\,000 (\id{C-02}), unlinkable templates under GDPR Art.~9 (\id{C-03}), deletion on departure (\id{C-04}), \textbf{no lab promises}, so every figure must be measured or independently verified (\id{C-05}), fair error rates across groups (\id{C-06}) and a vault that works at 50 lux (\id{C-07}).
 
 \subsection{Justification of the Chosen Modalities, Multimodality and Fusion}
 
-\textbf{Decision: palm vein in the suite; left iris AND right iris AND palm vein in the vault.} Table~\ref{tab:matrix2} recalls the seven-factor screening of Report 1~\cite{jain2004}. With employees under a Board mandate, universality and acceptability weigh less; performance (the 1:N penalty), circumvention resistance (the biometric is now the whole perimeter) and collectability at 50 lux weigh more.
+We use \textbf{palm vein in the suite} and \textbf{left iris AND right iris AND palm vein in the vault}, following the screening of Report 1 (Table~\ref{tab:matrix2},~\cite{jain2004}). With employees under a Board mandate, acceptability weighs less, while performance, resistance to circumvention and collectability at 50 lux weigh more.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Seven-factor screening (Report 1). H high, M medium, L low; circumvention scored as \emph{resistance}, so H is always better.}
+\caption{Seven-factor screening (Report 1): universality, uniqueness, permanence, collectability, performance, acceptability and circumvention resistance. H high, M medium, L low; circumvention is scored as \emph{resistance}, so H is always better.}
 \label{tab:matrix2}
-\begin{tabular}{L{2.3cm} C{0.95cm} C{0.95cm} C{0.95cm} C{1.15cm} C{0.95cm} C{1.15cm} C{1.15cm} L{2.9cm}}
+\begin{tabular}{L{2.2cm} C{1.05cm} C{1.05cm} C{1.05cm} C{1.15cm} C{1.05cm} C{1.15cm} C{1.15cm} L{3.0cm}}
 \toprule
-\textbf{Modality} & \textbf{Univ.} & \textbf{Uniq.} & \textbf{Perm.} & \textbf{Collect.} & \textbf{Perf.} & \textbf{Accept.} & \textbf{Circ.\ res.} & \textbf{Verdict} \\ \midrule
+\textbf{Modality} & \textbf{Univ.} & \textbf{Uniq.} & \textbf{Perm.} & \textbf{Coll.} & \textbf{Perf.} & \textbf{Acc.} & \textbf{Circ.\ res.} & \textbf{Verdict} \\ \midrule
 \textbf{Iris} & \Hg & \Hg & \Hg & \Mg & \Hg & \Lg & \Hg & \yes{} (vault) \\
 \textbf{Palm vein} & \Mg & \Mg & \Mg & \Mg & \Mg & \Mg & \Hg & \yes{} (both) \\
 Fingerprint & \Mg & \Hg & \Hg & \Mg & \Hg & \Mg & \Mg & \no: latent prints, wet hands \\
@@ -58,21 +48,21 @@ Voice, gait & \Mg & \Lg & \Lg & \Mg & \Lg & \Hg & \Lg & \no: variable, easy to r
 \end{tabular}
 \end{table}
 
-\textbf{What changed since Report 1.} Report 1 used two irises in the suite. The feedback on Presentation 1 pointed at the suite's hardest requirement, \textbf{time}: capturing both irises means stopping, aligning both eyes, focusing and sometimes retrying, which risks the 2\,s limit at a door used dozens of times a day. Palm vein is one gesture. The cost of the change is that the suite is now \textbf{single-modality}: palm vein alone must reach FMR \num{8.3e-6} at FRR $\le$ 2\,\%, which we verify in Section~\ref{sec:stats}.
+The suite changed since Report 1. Two irises meant stopping, aligning both eyes and sometimes retrying, which puts the 2\,s limit at risk at a door used dozens of times a day; palm vein needs one gesture. The price is a single modality: palm vein alone must reach FMR \num{8.3e-6} at FRR $\le$ 2\,\% (verified in Section~\ref{sec:palmres}).
 
-\textbf{Vault fusion.} Three instances are fused at decision level with an AND rule~\cite{ross2006}: the two irises come from one binocular camera in one glance (multi-instance), and palm vein adds a second trait (multimodal). For an impostor, the left iris, the right iris and the palm are independent~\cite{daugman2004}, so the match rates multiply; for a genuine user they are not (one poor capture can affect both eyes), so the vault FRR below is only the independent estimate and the real value is measured on binocular captures (Section~\ref{sec:stats}):
+The vault fuses three samples with an AND rule~\cite{ross2006}: both irises from one binocular camera and the palm, and the door opens only if all three match. For an impostor the samples are independent~\cite{daugman2004}, so the match rates multiply. For a legitimate user they are not, since one poor capture can spoil both eyes; the FRR formula is only an estimate, and Section~\ref{sec:irisres} measures the real value.
 \begin{gather*}
 \mathrm{FAR}_{vault} = 4 \cdot \mathrm{FMR}_L \cdot \mathrm{FMR}_R \cdot \mathrm{FMR}_{palm}, \\
 \mathrm{FRR}_{vault} = 1 - (1-\mathrm{FNMR}_{L})(1-\mathrm{FNMR}_{R})(1-\mathrm{FNMR}_{palm}).
 \end{gather*}
-With the design values of Report 1 (\num{3e-5} per eye, \num{1e-4} for palm vein) the vault FAR is \num{3.6e-13}, more than three orders of magnitude below \num{1e-9}. This margin is what later pays for retries (Section~\ref{sec:stats}).
+With the design values of Report 1 (FMR \num{3e-5} per eye, \num{1e-4} for palm vein) the vault FAR is \num{3.6e-13}, three orders of magnitude below \num{1e-9}; this margin later pays for retries. Splitting the 5\,\% FRR budget, with 0.5\,\% for palm vein, leaves each eye at most \textbf{1.80\,\%} FNMR.
 
 \clearpage
 %----------------------------------------------------------------
-\section{Architecture and Critical Design Aspects}\pages{$\approx$4 pages}
+\section{Architecture and Critical Design Aspects}
 %----------------------------------------------------------------
 
-Figure~\ref{fig:arch} is the whole system. \textbf{Each trait keeps its own pipeline and its own 1:N matcher; traits only meet at the fusion, and only in the vault.} Both zones share one server, one protected template database and one audit log; only the sensors and the decision rule differ.
+In the architecture (Figure~\ref{fig:arch}), each trait has its own pipeline and 1:N matcher, and traits only meet at the vault fusion. Both zones share one server, one protected template database and one audit log.
 
 \begin{figure}[htbp]
 \centering
@@ -90,18 +80,16 @@ Figure~\ref{fig:arch} is the whole system. \textbf{Each trait keeps its own pipe
 \begin{tabular}{L{1.3cm} L{6.9cm} L{6.8cm}}
 \toprule
 \textbf{Zone} & \textbf{User flow} & \textbf{Time and ergonomics} \\ \midrule
-Suite & Hold the palm over the contactless reader (about 12\,cm), following its distance hints $\to$ door opens & One gesture. Software: 0.03\,s with CompCode on a laptop (extraction + 12 comparisons). Measured on our RD920 reader from 1\,m away: 1.66\,s on average (Section~3). Reader at a height usable from a wheelchair. \\
-Vault & Look at the binocular camera (one glance) and hold the palm over the reader $\to$ if rejected, capture again (max.~2 retries) $\to$ supervised exception & Two gestures. Iris software: 0.10\,s per image with ArcIris on a laptop (about 0.2\,s for both eyes and 8 comparisons). Both sensors carry their own NIR light; the palm reader worked at 12\,lux (Section~3). \\ \bottomrule
+Suite & Hold the palm over the contactless reader (about 12\,cm), following its distance hints $\to$ door opens & One gesture. Software: 0.03\,s with CompCode on a laptop (extraction + 12 comparisons). Measured on our RD920 reader from 1\,m away: 1.66\,s on average (Section~\ref{sec:acq}). Reader at a height usable from a wheelchair. \\
+Vault & Look at the binocular camera (one glance) and hold the palm over the reader $\to$ if rejected, capture again (max.~2 retries) $\to$ supervised exception & Two gestures. Iris software: 0.10\,s per image with ArcIris on a laptop (about 0.2\,s for both eyes and 8 comparisons). Both sensors carry their own NIR light; the palm reader worked at 12\,lux (Section~\ref{sec:acq}). \\ \bottomrule
 \end{tabular}
 \end{table}
 
-A rejected legitimate user is never offered a PIN: a weaker fallback would set the real FAR (that is how the second intrusion succeeded). Instead, the supervised exception of \id{F-GLB-04} applies. Glasses and contact lenses are allowed at capture; injured or bandaged hands at the suite fall back to the supervised exception.
+Table~\ref{tab:flow} shows what the user does at each door. A rejected user is never offered a PIN, since a weaker fallback would set the real FAR (that is how the second intrusion succeeded); the supervised exception of \id{F-GLB-04} applies instead, also for an injured hand. Glasses and contact lenses are allowed.
 
 \subsection{Security: Presentation Attack Detection and Template Protection}
 
-\guide{Professor's note: this topic is covered later in the course, but we may include our opinion, justified as far as possible. Below is our proposal; nothing is implemented or measured yet.}
-
-\textbf{Our position:} PAD is a sensor feature we must \emph{test}, not trust (\id{C-05}); template protection is ours to build. Table~\ref{tab:pad} lists the attacks we consider and the countermeasure we expect from each sensor.
+Presentation attack detection (PAD) is a sensor feature we must test rather than trust (\id{C-05}); template protection is ours to build. Both are still a proposal. Table~\ref{tab:pad} lists the attacks we consider.
 
 \begin{table}[htbp]
 \centering\small
@@ -117,32 +105,27 @@ Both & Coercion & Two signatories at the vault, duress alert, audit log & Proced
 \end{tabular}
 \end{table}
 
-The palm vein result of~\cite{tome2015pad} corrects an assumption of Report 1: vein patterns are hidden, but not impossible to fake once an image exists, so liveness is required, not ``intrinsic''.
+The result of~\cite{tome2015pad} corrects Report 1: veins are hidden, but a printed vein image can fool a sensor, so liveness detection is required. Our RD920 reader has a time-of-flight depth sensor that should reject a flat print; we will test it.
 
-\textbf{Template protection.} Following ISO/IEC 24745~\cite{iso24745}, each template passes through a \textbf{cancelable}, key-dependent transform before storage (for example a keyed permutation of the iris and vein features). One key per zone makes suite and vault templates unlinkable (\id{C-03}); revoking a template means a new key and re-enrolment (\id{C-04}). Raw images are never stored. The accuracy cost of the transform will be measured in the final report.
+Templates are protected following ISO/IEC 24745~\cite{iso24745}: a \textbf{cancelable}, key-dependent transform (such as a keyed permutation) is applied before storage. One key per zone makes suite and vault templates unlinkable (\id{C-03}), and revoking a template only takes a new key and a new enrolment (\id{C-04}). Raw images are never stored; the accuracy cost of the transform will be measured in the final report.
 
 \subsection{Privacy, Legal Compliance and Scalability}
 
-\begin{itemize}
-\item \textbf{Legal basis} (Report 1): Art.~6(1)(f) legitimate interest; Art.~9(2)(b) with Portuguese Law 58/2019 for employee access control. Consent is not used: in an employment relation it is hardly free. A DPIA is done before deployment.
-\item \textbf{Minimisation and retention:} only protected templates, on premises, no cloud matching; deletion of templates and keys on departure (Art.~17); audit log keeps the decision, not the image.
-\item \textbf{Capture quality:} each sample passes a quality gate before matching; a poor sample triggers a new capture rather than a rejection. This matters: Section~\ref{sec:stats} shows that the main source of errors is acquisition, not matching.
-\item \textbf{Re-enrolment:} on request, after an injury, or when a user's genuine scores drift (monitored from the audit log).
-\item \textbf{Latency and scale:} with $N = 12$ and $N = 4$, matching takes milliseconds; the cost of growing $N$ is accuracy, not speed, since the 1:N FAR grows linearly with $N$.
-\end{itemize}
+The legal basis is that of Report 1: Art.~6(1)(f) and Art.~9(2)(b) with Portuguese Law 58/2019 for employee access control. Consent is not used, since at work it is hardly free, and a DPIA precedes deployment. Only protected templates are kept, on premises; they are deleted with their keys when a person leaves (Art.~17), and the audit log records decisions, never images.
+
+Every sample passes a quality gate, and a poor sample triggers a new capture rather than a rejection, because most errors come from acquisition (Section~\ref{sec:irisres}). Users are re-enrolled on request, after an injury, or when their scores drift. Scale is not a concern: matching 12 or 4 templates takes milliseconds, and a larger $N$ costs accuracy, not speed.
 
 \clearpage
 %----------------------------------------------------------------
-\section{Validation of the Real Acquisition Hardware}\pages{$\approx$3-4 pages}
+\section{Validation of the Real Acquisition Hardware}
+\label{sec:acq}
 %----------------------------------------------------------------
 
-\guide{Professor's note: at this point we may not have done all acquisitions and tests. Describe only what was done and what is left for the final report. \textbf{Missing input from the group:} which device(s) we used or will use, photos, and any test already done.}
-
-\textbf{Role of this test.} Following the statement, real sensors validate the \emph{acquisition} and the human factors; error rates come from public datasets (Section~\ref{sec:stats}). Two numbers from this test feed the design: the \textbf{capture time} (suite limit 2\,s) and the \textbf{failure-to-acquire rate}, which adds directly to the FRR.
+Real sensors validate the acquisition and the human factors; error rates come from public datasets (Section~\ref{sec:stats}). The design needs two numbers from this test: the \textbf{capture time}, since the suite must open in under 2\,s, and the \textbf{failure-to-acquire rate}, since every failed capture is a rejected user.
 
 \subsection{Sensors and Experimental Setup}
 
-\guide{Template: identify the real equipment provided (model, interface, spectrum/optics, lighting conditions and distance/contact). If the phone or PC camera is used, include its technical information.}
+We tested the Rakinda RD920 palm vein module (Table~\ref{tab:sensors}). Its SDK has no Linux PC build, so we read its USB commands from the SDK library and wrote our own Python capture driver. The IriShield iris sensor is not tested yet: its software needs a vendor login we are waiting for. A laptop infrared camera was rejected as a substitute, since the iris covered only about 25 pixels against about 190 on the IriShield.
 
 \begin{table}[htbp]
 \centering\small
@@ -153,18 +136,18 @@ The palm vein result of~\cite{tome2015pad} corrects an assumption of Report 1: v
 \textbf{Item} & \textbf{Value} \\ \midrule
 Palm vein sensor & \textbf{Rakinda RD920} palm vein module (datasheet: FAR $\le$ 0.0001\,\%, recognition $<$ 500\,ms, ToF anti-spoofing) \\
 Spectrum and illumination & NIR 850\,nm, own LEDs (2\,W peak); ToF distance sensor \\
-Resolution / interface & 480$\times$640, 8-bit grey, USB. The vendor SDK has no Linux PC build, so we capture on Ubuntu with \textbf{our own driver}: the USB commands (distance, grab image) were read from the SDK library \\
+Resolution / interface & 480$\times$640, 8-bit grey, USB; captured on Ubuntu with our own driver \\
 Distance / contact & \textbf{Contactless}, 5-15\,cm, $\pm$20$^\circ$ rotation and tilt; no hand guide \\
 Room lighting & Room light (40\,lux measured at the sensor) and dark (lights off, 12\,lux) \\
-Iris sensor & IriTech IriShield MK 2120U (monocular, 640$\times$480, ISO/IEC 19794-6). \textbf{Not tested yet}: its capture software needs a vendor login we are still waiting for \\ \bottomrule
+Iris sensor & IriTech IriShield MK 2120U (monocular, 640$\times$480, ISO/IEC 19794-6); not tested yet \\ \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Test Protocol and Acquisition Quality}
 
-\textbf{Protocol (pilot).} One volunteer from the group, both hands, 5 timed attempts per hand in each light condition. The volunteer starts 1\,m from the reader with the hands down; the timer starts at the ``go'' and stops at the first frame that passes the quality gate, so it includes the approach. No capture within 10\,s counts as a failure to acquire. 20 earlier attempts in room light, where the timer started with the hand already in place, are used for the failure rate only.
+This first test is a pilot: one volunteer, both hands, five timed attempts per hand in room light and in the dark (12\,lux). The volunteer starts 1\,m away; the timer runs from the ``go'' to the first frame that passes the quality gate, so it includes walking and placing the hand. No good frame within 10\,s is a failure to acquire. Twenty earlier untimed attempts count for the failure rate only.
 
-\textbf{Acceptance criteria (quality gate).} Palm at 100-150\,mm and still (less than 10\,mm change between frames), mean grey of the palm area $\ge$ 40, at most 5\,\% saturated pixels, and enough focus (variance of the Laplacian $\ge$ 20); the operator then checks that the whole palm is visible.
+A frame passes the gate when the palm is 100-150\,mm away and still, bright but not saturated (mean grey $\ge$ 40, at most 5\,\% saturated pixels) and in focus (Laplacian variance $\ge$ 20). Table~\ref{tab:acq} and Figures~\ref{fig:acqtime} and~\ref{fig:rd920} show the results.
 
 \begin{table}[htbp]
 \centering\small
@@ -183,28 +166,48 @@ Image quality (mean grey) & 67-90 & 57 & usable & Darker in the dark, still usab
 
 \begin{figure}[htbp]
 \centering
+\begin{tikzpicture}
+\begin{axis}[bioaxis, width=0.92\linewidth, height=3.9cm,
+  xmin=0.8, xmax=3.5, ymin=0.45, ymax=2.55,
+  ytick={1,2}, yticklabels={Dark (12\,lux), Room light},
+  xlabel={Time from ``go'' (1\,m away) to a good capture (s)},
+  ymajorgrids=false]
+\addplot[only marks, mark=*, mark size=2.3pt, color=navy, fill opacity=0.8] coordinates {
+  (3.247,2.10) (1.205,1.90) (1.068,2.10) (1.370,1.90) (2.156,2.10)
+  (1.831,1.90) (1.445,2.10) (1.307,2.10) (1.734,2.10) (1.280,1.90)};
+\addplot[only marks, mark=*, mark size=2.3pt, color=golddk, fill opacity=0.8] coordinates {
+  (1.741,1.10) (1.000,0.90) (3.193,1.10) (1.738,0.90) (1.549,1.10)
+  (2.740,0.90) (1.648,0.90) (2.644,1.10) (2.017,0.90) (2.547,1.10)};
+\addplot[only marks, mark=|, mark size=9pt, line width=1.6pt, color=black] coordinates {(1.664,2) (2.082,1)};
+\draw[reddk, dashed, thick] (axis cs:2,0.45) -- (axis cs:2,2.55);
+\node[font=\footnotesize, text=reddk, anchor=west] at (axis cs:2.02,1.5) {suite limit 2\,s};
+\end{axis}
+\end{tikzpicture}
+\caption{Capture time of every timed attempt (dots) and the mean (black bar). In room light 8 of 10 attempts finish under 2\,s; the slow ones are the hand searching for the right height.}
+\label{fig:acqtime}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
 \includegraphics[width=\linewidth]{imgs/rd920_pilot.png}
 \caption{RD920 captures. (a, b) The palm is lit by the sensor's own NIR LEDs, so capture works in the dark. (c) Without a guide, hands often arrive rotated beyond the sensor's $\pm$20$^\circ$. (d) With the illumination removed, the vein network is visible, together with some palm lines.}
 \label{fig:rd920}
 \end{figure}
 
-What the pilot shows (Table~\ref{tab:acq}, Figure~\ref{fig:rd920}):
-\begin{itemize}
-\item \textbf{The suite time is met on average, not in every attempt}: mean 1.66\,s in room light, counted from 1\,m away; 2 of 10 attempts took longer than 2\,s, while the hand searched for the right height. Software adds only 0.03\,s.
-\item \textbf{50 lux is not a problem}: no failures even at 12\,lux, because the sensor brings its own light.
-\item \textbf{Hand pose varies a lot without a guide} (distance 102-157\,mm, rotation up to $\sim$60$^\circ$), the risk seen on the contactless CASIA 940 set. The reader therefore needs to \textbf{guide the hand}: a screen or LED telling the user to come closer, move away or hold still (the SDK already returns these hints), or a physical guide.
-\end{itemize}
+In room light the mean capture time is \textbf{1.66\,s}, including the walk, so the suite limit is met on average; two of ten attempts took longer while the hand searched for the right height, and the software adds only 0.03\,s. In the dark the sensor's own light kept every capture usable, even at 12\,lux, though slower (2.08\,s).
 
-\textbf{Left for the final report:} 5-10 volunteers, two sessions, wet hand; CompCode on the RD920 images (genuine scores against our calibrated thresholds); the iris sensor; the printed-image attack.
+The main problem is hand pose. Without a guide, the hand arrives at 102-157\,mm and rotated up to about 60$^\circ$ (the sensor allows $\pm$20$^\circ$), the same risk that degraded every algorithm on the contactless CASIA 940 set. The reader must therefore \textbf{guide the hand}, with an LED or screen showing the SDK's hints (closer, farther, hold still) or with a physical guide.
+
+The final report will extend the test to 5-10 volunteers in two sessions with wet hands, run CompCode on the RD920 images, test the iris sensor and try a printed-image attack.
 
 \clearpage
 %----------------------------------------------------------------
-\section{Public Datasets, Algorithms and Statistical Methodology}\pages{$\approx$5-6 pages}
+\section{Public Datasets, Algorithms and Statistical Methodology}
 %----------------------------------------------------------------
 
 \subsection{Selection and Characterisation of the Public Datasets}
 
-\textbf{Seven public NIR datasets, free to download, all cleaned before use} (Table~\ref{tab:data}). Before any comparison we removed byte-identical copies and merged subject folders that hold the same person; otherwise a copied image becomes a perfect ``genuine'' pair and a duplicated person becomes a perfect ``impostor''. In GMBAMU this found 312 folders for 253 persons, two of them re-encoded copies that only the algorithms could reveal; in CASIA 940 it removed 39 duplicate images.
+We used seven free public NIR datasets (Table~\ref{tab:data}). Before use we removed duplicate images and merged folders of the same person, since a copied image fakes a perfect genuine pair and a duplicated person a perfect impostor; this found 312 folders for 253 persons in GMBAMU and 39 duplicates in CASIA 940. CASIA-Iris-Thousand and PolyU NIR are the main tests, large enough to measure the low FMR targets; the others check other sensors. For palm vein this matters, since PolyU also shows palm lines and uses hand pegs, while CASIA 940 and MMU are contactless and show veins only.
 
 \begin{table}[htbp]
 \centering\small
@@ -225,7 +228,7 @@ MMU palm vein~\cite{mmupalm} & contactless NIR, palm ROI & 98 & 1\,959 & CC BY-N
 
 \subsection{Pre-processing, Feature Extraction and Score Computation}
 
-\textbf{We start from published algorithms and evaluate them ourselves}; our code prepares the data, runs them and computes the statistics (Appendix~\ref{app:code}). Three iris and four palm vein methods from different families, so that the comparison is not between variants of one idea.
+We evaluate published algorithms with our own code (Appendix~\ref{app:code}): three iris and four palm vein methods from different families (Table~\ref{tab:algos}).
 
 \begin{table}[htbp]
 \centering\small
@@ -244,36 +247,31 @@ Palm & \textbf{CompCode} & 6 oriented Gabor filters, strongest response per pixe
 \end{tabular}
 \end{table}
 
-The iris implementations run unchanged. The palm vein methods were published for finger veins (bob.bio.vein) or palmprints (CompCode), so \textbf{we updated them to optimise them for palm vein ROIs}:
-\begin{itemize}
-\item \textbf{MC, WLD + Miura}: ROI resized to 128$\times$128, Miura search displacement 20\,px instead of 80-90\,px, WLD without its finger downscaling.
-\item \textbf{CompCode}: CLAHE contrast normalisation of the NIR image, Gabor scale set to the vein width on a 128\,px ROI, and a $\pm$4\,px translation search to absorb the hand placement between sessions.
-\item \textbf{LBP}: our own configuration of the operator (8 points, radius 2, 8$\times$8 blocks).
-\end{itemize}
+The iris code runs unchanged. The palm vein methods were made for finger veins or palmprints, so \textbf{we updated them for palm vein images}: MC and WLD work on a 128$\times$128 ROI with a 20\,px Miura search; CompCode adds CLAHE contrast normalisation, a Gabor scale matched to the vein width and a $\pm$4\,px translation search for hand placement; LBP uses 8 points, radius 2 and 8$\times$8 blocks.
 
 \subsection{Statistical Evaluation Plan}
 \label{sec:stats}
 
-\textbf{Protocol} (identical for all algorithms, ISO/IEC 19795-1 terms~\cite{iso19795}):
-\begin{itemize}
-\item \textbf{Genuine} pair: two images of the same eye or hand. \textbf{Impostor}: different persons (iris: same eye side; palm: any hand). On PolyU and CASIA 940, palm genuine pairs are only \textbf{across the two sessions}, as at the door days after enrolment.
-\item Persons split 50/50 into \textbf{dev} (fix the threshold) and \textbf{test} (report), so no result is tuned on the data it is reported on. CASIA 940 is too small to split and is only a check.
-\item \textbf{Failures count as rejections}: an image the algorithm cannot process is a rejected user, as at the door.
-\item Reported: DET curve, EER, FNMR at the target FMR, failure-to-acquire (FTA), decidability $d'$, 95\,\% bootstrap intervals over persons. A target FMR is only claimed if the test has enough impostor pairs (rule of 3 / 30): CASIA-Thousand test has 2.5 million impostor pairs, i.e.\ 75 expected false matches at \num{3e-5}; PolyU test has 4.5 million, i.e.\ 37 at \num{8.3e-6}.
-\item \textbf{Choice rule, fixed before seeing results:} lowest FNMR at the target FMR, failures counted, threshold from dev.
-\end{itemize}
+Each comparison gives a distance, and a pair is accepted below a threshold. \textbf{Genuine} pairs come from the same eye or hand, \textbf{impostor} pairs from different persons. The \textbf{FMR} is the share of impostor pairs accepted, the \textbf{FNMR} the share of genuine pairs rejected; moving the threshold trades one for the other, and the \textbf{EER} is where they are equal. The \textbf{FTA} is the share of images an algorithm cannot process. FMR and FNMR describe one comparison; FAR and FRR describe the system (Section~1).
 
-\textbf{Our measurement is correct.} On CASIA-Thousand, open-iris and ArcIris reproduce the published values~\cite{khan2026} within tolerance on all six metrics (e.g.\ open-iris EER 0.57\,\% vs 0.57\,\%; ArcIris FNMR at \num{1e-4} 6.09\,\% vs 6.29\,\%).
+The protocol follows ISO/IEC 19795-1~\cite{iso19795} and is the same for every algorithm. Persons are split 50/50: the threshold is fixed on \textbf{dev} and results are reported on \textbf{test}. Images that cannot be processed count as rejections, as at the door. Genuine palm pairs on PolyU and CASIA 940 cross the two sessions, as when a user returns days after enrolment.
 
-\textbf{Iris result: ArcIris is chosen, but misses the per-eye target} (Table~\ref{tab:iris}, Figure~\ref{fig:det}); its 95\,\% bootstrap interval at FMR \num{3e-5} (6.6-9.3\,\%) excludes the 1.80\,\% design value.
+We report DET curves, EER, FNMR at the target FMR, FTA, decidability $d'$ and 95\,\% bootstrap intervals over persons. A target FMR is claimed only if the test set can observe it (rule of 3 / 30): CASIA-Thousand test has 2.5 million impostor pairs (about 75 false matches expected at \num{3e-5}) and PolyU test 4.5 million (about 37 at \num{8.3e-6}). The choice rule, fixed in advance, is the lowest FNMR at the target FMR.
+
+Our measurement reproduces the published values~\cite{khan2026}: on CASIA-Thousand, open-iris and ArcIris agree on all six metrics (e.g.\ open-iris EER 0.57\,\% in both; ArcIris FNMR at \num{1e-4} 6.09\,\% vs 6.29\,\%).
+
+\subsection{Iris Results}
+\label{sec:irisres}
+
+\textbf{ArcIris is the best iris algorithm but misses the per-eye target} (Table~\ref{tab:iris}, Figure~\ref{fig:det}): 7.44\,\% FNMR at FMR \num{3e-5}, with a 95\,\% interval of 6.6-9.3\,\%, against 1.80\,\%.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Iris, CASIA-Iris-Thousand test, failures counted, threshold fixed on dev at FMR \num{3e-5}.}
+\caption{Iris, CASIA-Iris-Thousand test, failures counted, threshold fixed on dev at FMR \num{3e-5}. The fifth column is the FNMR at the same FMR on the other two sensors.}
 \label{tab:iris}
-\begin{tabular}{L{2.3cm} C{2.0cm} C{1.8cm} C{2.5cm} C{2.8cm} C{2.4cm}}
+\begin{tabular}{L{2.3cm} C{1.6cm} C{1.6cm} C{2.0cm} C{3.6cm} C{2.4cm}}
 \toprule
-\textbf{Algorithm} & \textbf{FTA} & \textbf{EER} & \textbf{FNMR} & \textbf{Interval / GMBAMU} & \textbf{Time/image} \\ \midrule
+\textbf{Algorithm} & \textbf{FTA} & \textbf{EER} & \textbf{FNMR} & \textbf{FNMR Interval / GMBAMU} & \textbf{Time / image} \\ \midrule
 \textbf{ArcIris} & 0\,\% & 1.45\,\% & \textbf{7.44\,\%} & 0.92 / 1.09\,\% & 0.10\,s \\
 open-iris & 7.66\,\% & 13.20\,\% & 14.23\,\% & 1.60 / 17.30\,\% & - \\
 HDBIF & 0.02\,\% & 3.34\,\% & 54.89\,\% & 2.25 / 1.20\,\% & - \\ \midrule
@@ -288,12 +286,7 @@ Target & & & $\le$ 1.80\,\% & & \\ \bottomrule
 \label{fig:det}
 \end{figure}
 
-Three findings:
-\begin{itemize}
-\item \textbf{The bottleneck is acquisition, not matching.} When failures are ignored, open-iris is the most accurate (EER 0.57\,\%); it loses because it cannot segment 7.7\,\% of the images. This is why the architecture has a quality gate and a retry.
-\item \textbf{ArcIris is consistent}: best on all three sensors, and below 1.80\,\% on CASIA-Interval and GMBAMU. Its encoder was not trained on CASIA-Thousand~\cite{khan2026}; its segmentation was trained on CASIA-Interval, so that value is optimistic.
-\item \textbf{HDBIF fails at low FMR} in our setup: a few degenerate templates match almost everyone, so the threshold for FMR \num{3e-5} falls to zero (Figure~\ref{fig:scores}). Its EER matches the paper but its low-FMR values do not, so this is likely a difference in our setup; it does not change the choice.
-\end{itemize}
+The bottleneck is \textbf{acquisition, not matching}: with failures ignored open-iris is the most accurate (EER 0.57\,\%), but it cannot segment 7.7\,\% of the images, each a rejected user. Hence the quality gate and the retry. ArcIris is the best on all three sensors and below 1.80\,\% on GMBAMU and CASIA-Interval (optimistic, as its segmentation was trained there), so CASIA-Thousand is a hard set. HDBIF collapses at low FMR because a few degenerate templates match almost everyone (Figure~\ref{fig:scores}); its EER matches the paper, so this is likely our setup, and it does not change the choice.
 
 \begin{figure}[htbp]
 \centering
@@ -302,21 +295,34 @@ Three findings:
 \label{fig:scores}
 \end{figure}
 
-\textbf{Consequence for the vault.} Measuring both eyes of the same capture (binocular camera, so correlation is included), and with the measured palm vein (0.24\,\%, below), the vault rejects 13.1\,\% of legitimate attempts in one try. Because the FAR has a large margin, we spend part of it on retries (Table~\ref{tab:retry}). \textbf{Two retries meet the 5\,\% target while keeping the FAR far below \num{1e-9}.} Retries help less than if attempts were independent (that estimate would give 1.8\,\%): failures concentrate on some eyes, which fail again.
+Measured on both eyes of the same capture and with the measured palm FNMR (0.24\,\%), the vault rejects \textbf{13.1\,\%} of legitimate attempts in one try. We spend part of the FAR margin on retries (Figure~\ref{fig:retry}): \textbf{two retries give 4.07\,\%}, while the FAR, tripled, stays at \num{1.1e-12}. Retries help less than for independent attempts, because failures concentrate on some eyes. A looser iris threshold (FMR \num{1e-4} per eye) would meet the target with one retry, at the cost of weaker protection if the palm were spoofed.
 
-\begin{table}[htbp]
-\centering\small
-\caption{Vault, measured: ArcIris on CASIA-Thousand test (both eyes of one capture) and CompCode on PolyU NIR test (FNMR 0.24\,\% at FMR \num{1e-4}).}
-\label{tab:retry}
-\begin{tabular}{L{3.4cm} C{3.0cm} C{3.0cm} C{3.0cm}}
-\toprule
- & \textbf{No retry} & \textbf{1 retry} & \textbf{2 retries} \\ \midrule
-Vault FRR (target $\le$ 5\,\%) & 13.10\,\% & 6.28\,\% & \textbf{4.07\,\%} \\
-Vault FAR (target $\le$ \num{1e-9}) & \num{3.6e-13} & \num{7.2e-13} & \num{1.1e-12} \\ \bottomrule
-\end{tabular}
-\end{table}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[bioaxis, width=0.78\linewidth, height=5.2cm,
+  ybar, bar width=17pt, enlarge x limits=0.25,
+  ymin=0, ymax=15, ylabel={Vault FRR (\%)},
+  symbolic x coords={No retry, 1 retry, 2 retries}, xtick=data,
+  xmajorgrids=false,
+  nodes near coords, nodes near coords style={font=\scriptsize, fill=white, inner sep=1pt},
+  legend style={at={(0.98,0.97)}, anchor=north east, legend columns=1}, legend cell align=left,
+  legend image code/.code={\draw[#1] (0cm,-0.1cm) rectangle (0.3cm,0.1cm);}]
+\addplot[fill=navy, draw=navy] coordinates {(No retry,13.10) (1 retry,6.28) (2 retries,4.07)};
+\addplot[fill=slate!60, draw=slate] coordinates {(No retry,10.71) (1 retry,4.95) (2 retries,3.16)};
+\legend{FMR \num{3e-5} per eye (design), FMR \num{1e-4} per eye}
+\draw[reddk, dashed, thick] (rel axis cs:0,0.3333) -- (rel axis cs:1,0.3333);
+\node[font=\footnotesize, text=reddk, anchor=south west] at (rel axis cs:0.01,0.3333) {target 5\,\%};
+\end{axis}
+\end{tikzpicture}
+\caption{Vault FRR with retries, measured: ArcIris on CASIA-Thousand test (both eyes of one capture) and CompCode on PolyU NIR test (FNMR 0.24\,\% at FMR \num{1e-4}). Vault FAR with 0 / 1 / 2 retries: \num{3.6e-13} / \num{7.2e-13} / \num{1.1e-12} at the design point, \num{4.0e-12} / \num{8.0e-12} / \num{1.2e-11} at FMR \num{1e-4} per eye, all far below \num{1e-9}.}
+\label{fig:retry}
+\end{figure}
 
-\textbf{Palm vein result: CompCode is chosen and meets both palm targets} (Table~\ref{tab:palm}, Figures~\ref{fig:palmdet} and~\ref{fig:palmscores}).
+\subsection{Palm Vein Results}
+\label{sec:palmres}
+
+\textbf{CompCode is chosen and meets both palm targets} (Table~\ref{tab:palm}, Figures~\ref{fig:palmdet} and~\ref{fig:palmscores}): 0.62\,\% FNMR at the suite FMR (limit 2\,\%) and 0.24\,\% at the vault FMR (0.5\,\% assumed in the design).
 
 \begin{table}[htbp]
 \centering\small
@@ -347,25 +353,27 @@ Target & & & $\le$ 2\,\% & $\le$ 0.5\,\% & & \\ \bottomrule
 \label{fig:palmscores}
 \end{figure}
 
-Three findings:
-\begin{itemize}
-\item \textbf{The suite target is met on public data, and the value is measurable}: 4.5 million impostor pairs in PolyU test give about 37 expected false matches at \num{8.3e-6}. With the threshold fixed on dev, the test FMR is \num{3e-6} (suite) and \num{1.1e-4} (vault). The 95\,\% bootstrap interval of the suite FNMR (0.07-1.15\,\%) stays below 2\,\%. One retry lowers the suite FRR to 0.29\,\%, two to 0.23\,\%.
-\item \textbf{CompCode wins by an order of magnitude.} The vein-map methods (MC, WLD) lose many cross-session genuine pairs; CompCode's orientation code with a small translation search tolerates the change in hand placement. It is also the fastest of the accurate methods, and its binary template suits a keyed permutation (cancelable template).
-\item \textbf{Contactless capture is the main risk.} On CASIA 940 all methods degrade (CompCode EER 5\,\%). Our reader is contactless too, and in the pilot of Section~3 hands arrived at different heights and rotations, so the reader must \textbf{guide the hand} to a fixed pose (distance hints, or a physical guide as in PolyU).
-\end{itemize}
+The suite value is measured, not extrapolated: the test FMR at the dev threshold is \num{3e-6} and the FNMR interval (0.07-1.15\,\%) stays below 2\,\%. CompCode wins by an order of magnitude because its orientation code with a small translation search tolerates the change in hand placement between sessions, which the vein-map methods do not. It is also fast, and its binary template suits a cancelable transform. \textbf{Contactless capture remains the main risk}: on CASIA 940 every method loses about two orders of magnitude (CompCode EER 5\,\%), which is why the reader must guide the hand.
 
 \clearpage
 %----------------------------------------------------------------
-\section{Conclusions, Limitations and Next Steps}\pages{$\approx$1-2 pages}
+\section{Conclusions, Limitations and Next Steps}
 %----------------------------------------------------------------
 
 \subsection{Summary of the Design Decisions}
 
-These conclusions are partial, as expected at this stage. Table~\ref{tab:check} checks every client target against what we measured.
+Figure~\ref{fig:summary} places each chosen algorithm against its target, and Table~\ref{tab:check} checks every client requirement.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{imgs/summary_targets.png}
+\caption{Results against the targets, test sets, failures counted. Diamonds are the targets; dots are the measured operating points of the chosen algorithms, with the threshold fixed on dev. A dot below and left of its diamond meets the target: CompCode meets both palm vein targets, ArcIris misses the per-eye value, which the vault recovers with retries (Figure~\ref{fig:retry}).}
+\label{fig:summary}
+\end{figure}
 
 \begin{table}[htbp]
-\centering\small
-\caption{Requirements check on public data (failures counted, thresholds fixed on dev); time and light from the RD920 pilot (Section~3, 1 volunteer).}
+\centering\footnotesize
+\caption{Requirements check on public data (failures counted, thresholds fixed on dev); time and light from the RD920 pilot (Section~\ref{sec:acq}, 1 volunteer).}
 \label{tab:check}
 \begin{tabular}{L{1.5cm} L{1.7cm} L{2.0cm} L{6.6cm} C{1.6cm}}
 \toprule
@@ -379,26 +387,21 @@ Vault & 50 lux & usable & palm: 0 failures in 10 at 12\,lux; iris sensor not tes
 \end{tabular}
 \end{table}
 
-\begin{itemize}
-\item \textbf{Suite moved to palm vein} for speed; it is now single-modality and its target (FMR \num{8.3e-6}, FRR 2\,\%) is the hardest in the project. \textbf{Palm vein: CompCode} meets it on public data (0.62\,\% FNMR, 0.03\,s), provided the reader guides the hand; on our RD920 reader a capture takes 1.66\,s on average.
-\item \textbf{Published algorithms, our own measurement.} The protocol is validated against the literature, so its numbers can be trusted beyond vendor datasheets (\id{C-05}).
-\item \textbf{Iris: ArcIris}, 7.44\,\% FNMR per eye, 5.6\,pp above the design value. The vault still works: FAR met by three orders of magnitude, FRR met with two retries (4.07\,\%).
-\item \textbf{Acquisition dominates the errors}, so capture quality and retries are design features, not details.
-\end{itemize}
+The suite works with palm vein alone: \textbf{CompCode} meets its accuracy target and our RD920 reader captures in 1.66\,s on average, provided it guides the hand. The vault works despite ArcIris missing the per-eye value: the FAR has three orders of magnitude of margin and two retries bring the FRR to 4.07\,\%. All figures are our own measurements, validated against the literature (\id{C-05}), and they show that acquisition, not matching, drives the errors. Table~\ref{tab:plan} lists what remains for the final report.
 
 \subsection{Identified Limitations and Work Plan}
 
-\begin{table}[htbp]
-\centering\small
+\begin{table}[H]
+\centering\footnotesize
 \caption{Limitations and plan until the final report.}
 \label{tab:plan}
-\begin{tabular}{L{5.6cm} L{6.6cm} L{2.8cm}}
+\begin{tabular}{L{7.0cm} L{8.0cm}}
 \toprule
-\textbf{Limitation} & \textbf{Next step} & \textbf{When} \\ \midrule
-Palm vein accuracy measured on public images; our reader is contactless and hand pose varies & Distance hints or hand guide on the reader; run CompCode on RD920 images & \pending{date} \\
-Retries measured offline & Implement the retry policy in the prototype & \pending{date} \\
-Acquisition pilot with 1 volunteer; iris sensor not tested & Full protocol (5-10 persons, two sessions, wet hand); IriShield once the software arrives & \pending{date} \\
-PAD and template protection not implemented & Cancelable templates in the pipeline; attack tests on the sensors & \pending{date} \\
-HDBIF differs from the paper & Optional: check weights and preprocessing & optional \\ \bottomrule
+\textbf{Limitation} & \textbf{Next step} \\ \midrule
+Palm vein accuracy measured on public images; our reader is contactless and hand pose varies & Distance hints or a hand guide on the reader; run CompCode on RD920 images \\
+Retries measured offline & Implement the retry policy in the prototype \\
+Acquisition pilot with 1 volunteer; iris sensor not tested & Full protocol (5-10 persons, two sessions, wet hand); IriShield once the software arrives \\
+PAD and template protection not implemented & Cancelable templates in the pipeline; attack tests on the sensors \\
+HDBIF differs from the paper & Optional: check its weights and preprocessing \\ \bottomrule
 \end{tabular}
 \end{table}
