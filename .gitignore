@@ -1,0 +1,20 @@
+# Biometric images of real people (acquisition tests): never committed.
+# The consent form promises they stay on one laptop and are deleted at the end.
+work/Measurements/images/
+Medicoes/
+**/palm_P*.bmp
+**/iris_P*.bmp
+**/rd920_*.bmp
+**/probe.bmp
+**/preview_*.bmp
+/hand*.bmp
+/olho*.png
+
+# Vendor software of the RD920 (proprietary, 226 MB)
+Palm Vein Rajinda RD920*/
+
+# Python and LaTeX build files
+__pycache__/
+*.pyc
+Reports/**/build/*
+!Reports/**/build/main.pdf
