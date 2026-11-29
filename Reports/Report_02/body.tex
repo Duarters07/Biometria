@@ -90,8 +90,8 @@ Figure~\ref{fig:arch} is the whole system. \textbf{Each trait keeps its own pipe
 \begin{tabular}{L{1.3cm} L{6.9cm} L{6.8cm}}
 \toprule
 \textbf{Zone} & \textbf{User flow} & \textbf{Time and ergonomics} \\ \midrule
-Suite & Rest the palm on the reader's hand guide $\to$ door opens & One gesture. Software: 0.03\,s with CompCode on a laptop (extraction + 12 comparisons). Capture time: \pending{acquisition test} vs 2\,s. Reader at a height usable from a wheelchair. \\
-Vault & Look at the binocular camera (one glance) and rest the palm on the hand guide $\to$ if rejected, capture again (max.~2 retries) $\to$ supervised exception & Two gestures. Iris software: 0.10\,s per image with ArcIris on a laptop (about 0.2\,s for both eyes and 8 comparisons). Both sensors carry their own NIR light, so 50 lux does not matter. \\ \bottomrule
+Suite & Hold the palm over the contactless reader (about 12\,cm), following its distance hints $\to$ door opens & One gesture. Software: 0.03\,s with CompCode on a laptop (extraction + 12 comparisons). Measured on our RD920 reader from 1\,m away: 1.66\,s on average (Section~3). Reader at a height usable from a wheelchair. \\
+Vault & Look at the binocular camera (one glance) and hold the palm over the reader $\to$ if rejected, capture again (max.~2 retries) $\to$ supervised exception & Two gestures. Iris software: 0.10\,s per image with ArcIris on a laptop (about 0.2\,s for both eyes and 8 comparisons). Both sensors carry their own NIR light; the palm reader worked at 12\,lux (Section~3). \\ \bottomrule
 \end{tabular}
 \end{table}
 
@@ -151,35 +151,51 @@ The palm vein result of~\cite{tome2015pad} corrects an assumption of Report 1: v
 \begin{tabular}{L{3.0cm} L{12.3cm}}
 \toprule
 \textbf{Item} & \textbf{Value} \\ \midrule
-Device / model & \pending{model and datasheet link} \\
-Spectrum and illumination & \pending{e.g. NIR 850\,nm, own LEDs} \\
-Resolution / interface & \pending{} \\
-Distance / contact & \pending{} \\
-Room lighting & \pending{measured with a lux meter; vault target 50 lux} \\ \bottomrule
+Palm vein sensor & \textbf{Rakinda RD920} palm vein module (datasheet: FAR $\le$ 0.0001\,\%, recognition $<$ 500\,ms, ToF anti-spoofing) \\
+Spectrum and illumination & NIR 850\,nm, own LEDs (2\,W peak); ToF distance sensor \\
+Resolution / interface & 480$\times$640, 8-bit grey, USB. The vendor SDK has no Linux PC build, so we capture on Ubuntu with \textbf{our own driver}: the USB commands (distance, grab image) were read from the SDK library \\
+Distance / contact & \textbf{Contactless}, 5-15\,cm, $\pm$20$^\circ$ rotation and tilt; no hand guide \\
+Room lighting & Room light (40\,lux measured at the sensor) and dark (lights off, 12\,lux) \\
+Iris sensor & IriTech IriShield MK 2120U (monocular, 640$\times$480, ISO/IEC 19794-6). \textbf{Not tested yet}: its capture software needs a vendor login we are still waiting for \\ \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Test Protocol and Acquisition Quality}
 
-\textbf{Protocol.} 5-10 volunteers, 5 attempts each, in four conditions: normal, with glasses (iris), dim light (50 lux), wet hand (palm). For each attempt we record the time from approach to ``capture ok'' and whether a usable image was obtained.
+\textbf{Protocol (pilot).} One volunteer from the group, both hands, 5 timed attempts per hand in each light condition. The volunteer starts 1\,m from the reader with the hands down; the timer starts at the ``go'' and stops at the first frame that passes the quality gate, so it includes the approach. No capture within 10\,s counts as a failure to acquire. 20 earlier attempts in room light, where the timer started with the hand already in place, are used for the failure rate only.
 
-\textbf{Acceptance criteria.} A sample is rejected if the region of interest is not fully visible, if it is out of focus or saturated, or if it fails the sensor's quality score.
+\textbf{Acceptance criteria (quality gate).} Palm at 100-150\,mm and still (less than 10\,mm change between frames), mean grey of the palm area $\ge$ 40, at most 5\,\% saturated pixels, and enough focus (variance of the Laplacian $\ge$ 20); the operator then checks that the whole palm is visible.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Acquisition results.}
+\caption{Acquisition results, RD920 pilot (1 volunteer). Times from 1\,m away, 10 attempts per condition.}
 \label{tab:acq}
-\begin{tabular}{L{5.0cm} L{3.0cm} L{3.0cm} L{4.0cm}}
+\begin{tabular}{L{3.4cm} L{2.4cm} L{2.3cm} L{2.0cm} L{4.3cm}}
 \toprule
-\textbf{Measure} & \textbf{Result} & \textbf{Target} & \textbf{Problems observed} \\ \midrule
-Capture time, mean & \pending{} & $<$ 2\,s (suite) & \\
-Capture time, worst 5\,\% & \pending{} & $<$ 2\,s (suite) & \\
-Failure to acquire & \pending{} & feeds the FRR & \\
-Glasses / wet hand / 50 lux & \pending{} & usable & \pending{reflections, blur, \ldots} \\ \bottomrule
+\textbf{Measure} & \textbf{Room light} & \textbf{Dark, 12\,lux} & \textbf{Target} & \textbf{Problems observed} \\ \midrule
+Capture time, mean (median) & \textbf{1.66\,s} (1.37\,s) & 2.08\,s (1.74\,s) & $<$ 2\,s (suite) & Includes walking 1\,m \\
+Capture time, worst & 3.25\,s & 3.19\,s & $<$ 2\,s (suite) & Hand searching for the right height \\
+Attempts under 2\,s & 8 / 10 & 5 / 10 & & \\
+Failure to acquire & 1 / 30 & 0 / 10 & feeds the FRR & Hand at 157\,mm, out of range \\
+Image quality (mean grey) & 67-90 & 57 & usable & Darker in the dark, still usable \\ \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Left for the final report:} \pending{whatever part of the protocol is not done by the deadline}.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{imgs/rd920_pilot.png}
+\caption{RD920 captures. (a, b) The palm is lit by the sensor's own NIR LEDs, so capture works in the dark. (c) Without a guide, hands often arrive rotated beyond the sensor's $\pm$20$^\circ$. (d) With the illumination removed, the vein network is visible, together with some palm lines.}
+\label{fig:rd920}
+\end{figure}
+
+What the pilot shows (Table~\ref{tab:acq}, Figure~\ref{fig:rd920}):
+\begin{itemize}
+\item \textbf{The suite time is met on average, not in every attempt}: mean 1.66\,s in room light, counted from 1\,m away; 2 of 10 attempts took longer than 2\,s, while the hand searched for the right height. Software adds only 0.03\,s.
+\item \textbf{50 lux is not a problem}: no failures even at 12\,lux, because the sensor brings its own light.
+\item \textbf{Hand pose varies a lot without a guide} (distance 102-157\,mm, rotation up to $\sim$60$^\circ$), the risk seen on the contactless CASIA 940 set. The reader therefore needs to \textbf{guide the hand}: a screen or LED telling the user to come closer, move away or hold still (the SDK already returns these hints), or a physical guide.
+\end{itemize}
+
+\textbf{Left for the final report:} 5-10 volunteers, two sessions, wet hand; CompCode on the RD920 images (genuine scores against our calibrated thresholds); the iris sensor; the printed-image attack.
 
 \clearpage
 %----------------------------------------------------------------
@@ -335,7 +351,7 @@ Three findings:
 \begin{itemize}
 \item \textbf{The suite target is met on public data, and the value is measurable}: 4.5 million impostor pairs in PolyU test give about 37 expected false matches at \num{8.3e-6}. With the threshold fixed on dev, the test FMR is \num{3e-6} (suite) and \num{1.1e-4} (vault). The 95\,\% bootstrap interval of the suite FNMR (0.07-1.15\,\%) stays below 2\,\%. One retry lowers the suite FRR to 0.29\,\%, two to 0.23\,\%.
 \item \textbf{CompCode wins by an order of magnitude.} The vein-map methods (MC, WLD) lose many cross-session genuine pairs; CompCode's orientation code with a small translation search tolerates the change in hand placement. It is also the fastest of the accurate methods, and its binary template suits a keyed permutation (cancelable template).
-\item \textbf{Contactless capture is the main risk.} On CASIA 940 all methods degrade (CompCode EER 5\,\%). The reader therefore needs a \textbf{hand guide} that fixes the position of the palm, as in PolyU; this is checked with our sensor in Section~3.
+\item \textbf{Contactless capture is the main risk.} On CASIA 940 all methods degrade (CompCode EER 5\,\%). Our reader is contactless too, and in the pilot of Section~3 hands arrived at different heights and rotations, so the reader must \textbf{guide the hand} to a fixed pose (distance hints, or a physical guide as in PolyU).
 \end{itemize}
 
 \clearpage
@@ -349,22 +365,22 @@ These conclusions are partial, as expected at this stage. Table~\ref{tab:check} 
 
 \begin{table}[htbp]
 \centering\small
-\caption{Requirements check on public data (failures counted, thresholds fixed on dev). Times are software only.}
+\caption{Requirements check on public data (failures counted, thresholds fixed on dev); time and light from the RD920 pilot (Section~3, 1 volunteer).}
 \label{tab:check}
 \begin{tabular}{L{1.5cm} L{1.7cm} L{2.0cm} L{6.6cm} C{1.6cm}}
 \toprule
 \textbf{Zone} & \textbf{Metric} & \textbf{Target} & \textbf{Measured} & \textbf{Status} \\ \midrule
 Suite & FAR & $\le$ \num{1e-4} & $12 \times$ \num{3e-6} = \num{3.6e-5} (CompCode, PolyU test) & \textcolor{tealdk}{\textbf{met}} \\
 Suite & FRR & $\le$ 2\,\% & 0.62\,\%; 0.23\,\% with two retries & \textcolor{tealdk}{\textbf{met}} \\
-Suite & Time & $<$ 2\,s & 0.03\,s software; capture time \pending{sensor test} & open \\
+Suite & Time & $<$ 2\,s & 1.66\,s mean from 1\,m (8 of 10 attempts under 2\,s); software 0.03\,s & \textcolor{tealdk}{\textbf{met}} (mean) \\
 Vault & FAR & $\le$ \num{1e-9} & $4 \times$ \num{3.7e-5} $\times$ \num{3.7e-5} $\times$ \num{1.1e-4} $\approx$ \num{6e-13} & \textcolor{tealdk}{\textbf{met}} \\
 Vault & FRR & $\le$ 5\,\% & 13.1\,\% in one try; \textbf{4.07\,\%} with two retries & \textcolor{tealdk}{\textbf{met}} (retries) \\
-Vault & 50 lux & usable & sensors with own NIR light; \pending{sensor test} & open \\ \bottomrule
+Vault & 50 lux & usable & palm: 0 failures in 10 at 12\,lux; iris sensor not tested yet & \textcolor{tealdk}{\textbf{met}} (palm) \\ \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{itemize}
-\item \textbf{Suite moved to palm vein} for speed; it is now single-modality and its target (FMR \num{8.3e-6}, FRR 2\,\%) is the hardest in the project. \textbf{Palm vein: CompCode} meets it on public data (0.62\,\% FNMR, 0.03\,s), provided the reader guides the hand.
+\item \textbf{Suite moved to palm vein} for speed; it is now single-modality and its target (FMR \num{8.3e-6}, FRR 2\,\%) is the hardest in the project. \textbf{Palm vein: CompCode} meets it on public data (0.62\,\% FNMR, 0.03\,s), provided the reader guides the hand; on our RD920 reader a capture takes 1.66\,s on average.
 \item \textbf{Published algorithms, our own measurement.} The protocol is validated against the literature, so its numbers can be trusted beyond vendor datasheets (\id{C-05}).
 \item \textbf{Iris: ArcIris}, 7.44\,\% FNMR per eye, 5.6\,pp above the design value. The vault still works: FAR met by three orders of magnitude, FRR met with two retries (4.07\,\%).
 \item \textbf{Acquisition dominates the errors}, so capture quality and retries are design features, not details.
@@ -379,9 +395,9 @@ Vault & 50 lux & usable & sensors with own NIR light; \pending{sensor test} & op
 \begin{tabular}{L{5.6cm} L{6.6cm} L{2.8cm}}
 \toprule
 \textbf{Limitation} & \textbf{Next step} & \textbf{When} \\ \midrule
-Palm vein measured on public images, not our reader; contactless capture much worse & Hand guide on the reader; run CompCode on images of our sensor & \pending{date} \\
+Palm vein accuracy measured on public images; our reader is contactless and hand pose varies & Distance hints or hand guide on the reader; run CompCode on RD920 images & \pending{date} \\
 Retries measured offline & Implement the retry policy in the prototype & \pending{date} \\
-No real-sensor test yet & Run the acquisition protocol of Section 3 & \pending{date} \\
+Acquisition pilot with 1 volunteer; iris sensor not tested & Full protocol (5-10 persons, two sessions, wet hand); IriShield once the software arrives & \pending{date} \\
 PAD and template protection not implemented & Cancelable templates in the pipeline; attack tests on the sensors & \pending{date} \\
 HDBIF differs from the paper & Optional: check weights and preprocessing & optional \\ \bottomrule
 \end{tabular}
