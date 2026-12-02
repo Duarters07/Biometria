@@ -1,0 +1,176 @@
+"""CompCode on our own RD920 images: ROI extraction + scores against the PolyU-calibrated thresholds.
+
+For every RD920 frame (work/Measurements/images/palm_rd920/palm_<code>_<condition>_<L|R>_<k>.bmp):
+    frame -> palm ROI 128 x 128 (palm_vault.roi_rd920) -> CompCode template -> all pairwise distances.
+
+Pairs:
+    genuine     same volunteer, same hand, different frames
+    other palm  different volunteer, or same volunteer and the other hand (left and right vein
+                patterns are unrelated, so these pairs behave like impostors)
+With --rotation-search, each pair is also compared with the probe ROI re-cut at +-5, 10, 15 degrees
+and the best distance is kept (diagnostic: how much of the FNMR is ROI misalignment). This also gives
+an impostor more chances, so a threshold for it would have to be recalibrated on PolyU.
+Thresholds: configs/recognizer.yaml (suite FMR 8.3e-6, vault FMR 1e-4, fixed on PolyU NIR dev).
+Codes that belong to the same person are merged with --same-person (the 2026-11-25 pilot used
+P01-P04 for one volunteer).
+
+Usage (from work/Algorithms/Palm_Vein/):
+    python scripts/rd920_eval.py --same-person P01,P02,P03,P04 --rotation-search
+Writes work/Measurements/palm_rd920/compcode_rd920.md and compcode_rd920_scores.png (no images of
+people); the ROI check sheet goes to work/Measurements/images/ (ignored by git).
+"""
+
+import argparse
+import itertools
+import re
+from pathlib import Path
+
+import cv2
+import matplotlib
+import numpy as np
+import yaml
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+from palm_vault.paths import CONFIGS, RESULTS  # noqa: E402
+from palm_vault.recognizer import PalmRecognizer  # noqa: E402
+from palm_vault.roi_rd920 import RoiError, extract_roi  # noqa: E402
+
+ANGLES = (-15, -10, -5, 5, 10, 15)
+
+
+def recut(img, info, dang):
+    """ROI of the same frame with the rotation changed by dang degrees."""
+    cx, cy = info.center
+    rot = cv2.getRotationMatrix2D((float(cx), float(cy)), info.angle_deg + dang, 1.0)
+    up = cv2.warpAffine(img, rot, (img.shape[1], img.shape[0]))
+    s = info.side
+    return cv2.resize(up[cy - s // 2:cy - s // 2 + s, cx - s // 2:cx - s // 2 + s], (128, 128), interpolation=cv2.INTER_AREA)
+
+ROOT = Path(__file__).resolve().parents[4]
+IMAGES = ROOT / "work" / "Measurements" / "images" / "palm_rd920"
+OUT = ROOT / "work" / "Measurements" / "palm_rd920"
+NAME = re.compile(r"palm_(P\d+)_([a-z-]+)_([LR])_(\d+)(_fail)?\.bmp$")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--images", type=Path, default=IMAGES)
+    ap.add_argument("--rotation-search", action="store_true")
+    ap.add_argument("--same-person", default="", help="comma-separated codes of one volunteer, e.g. P01,P02")
+    a = ap.parse_args()
+    alias = {c: "V1" for c in a.same_person.split(",") if c}
+
+    cfg = yaml.safe_load(open(CONFIGS / "recognizer.yaml"))
+    thr = {z: float(cfg["thresholds"][z]) for z in ("suite", "vault")}
+    rec = PalmRecognizer(zone="suite")
+
+    items, fails, sheet = [], [], []
+    for f in sorted(a.images.glob("*.bmp")):
+        m = NAME.search(f.name)
+        if not m:
+            continue
+        code, cond, side, _, failed = m.groups()
+        if failed:
+            fails.append((f.name, "capture failed (out of range)"))
+            continue
+        img = cv2.imread(str(f), cv2.IMREAD_GRAYSCALE)
+        try:
+            roi, info = extract_roi(img)
+        except RoiError as e:
+            fails.append((f.name, e.reason))
+            continue
+        hand = "left" if side == "L" else "right"
+        items.append(dict(name=f.name, person=alias.get(code, code), cond=cond, side=side,
+                          tpl=rec.enroll(roi, hand), angle=info.angle_deg,
+                          rots=[rec.enroll(recut(img, info, d), hand) for d in ANGLES] if a.rotation_search else []))
+        sheet.append(roi)
+
+    gen, oth, gen_r, oth_r = [], [], [], []
+    for x, y in itertools.combinations(items, 2):
+        d = float(rec._algo.compare(x["tpl"], y["tpl"]))
+        same = x["person"] == y["person"] and x["side"] == y["side"]
+        (gen if same else oth).append((d, x, y))
+        if a.rotation_search:
+            dr = min([d] + [float(rec._algo.compare(x["tpl"], r)) for r in y["rots"]])
+            (gen_r if same else oth_r).append(dr)
+    g = np.array([d for d, _, _ in gen])
+    o = np.array([d for d, _, _ in oth])
+
+    # PolyU NIR test, for reference
+    z = np.load(RESULTS / "scores" / "compcode" / "polyu_nir_test.npz", allow_pickle=False)
+    ok = z["status"] == 0
+    pg, pi = z["score"][ok & z["genuine"]], z["score"][ok & ~z["genuine"]]
+
+    # figure
+    fig, ax = plt.subplots(figsize=(8, 3.6))
+    bins = np.linspace(0.15, 0.55, 81)
+    ax.hist(pi, bins=bins, density=True, color="#c0392b", alpha=0.25, label="PolyU impostors")
+    ax.hist(pg, bins=bins, density=True, color="#2e8b57", alpha=0.25, label="PolyU genuine")
+    ax.hist(o, bins=bins, density=True, histtype="step", lw=2, color="#c0392b", label=f"RD920 other palm ({len(o)})")
+    ax.hist(g, bins=bins, density=True, histtype="step", lw=2, color="#1e2761", label=f"RD920 genuine ({len(g)})")
+    for zname, ls in (("suite", "--"), ("vault", ":")):
+        ax.axvline(thr[zname], color="black", ls=ls, lw=1.2, label=f"{zname} threshold {thr[zname]:.3f}")
+    ax.set_xlabel("CompCode distance (lower = more similar)")
+    ax.set_ylabel("density")
+    ax.legend(fontsize=7, frameon=False, loc="upper left")
+    plt.tight_layout()
+    OUT.mkdir(parents=True, exist_ok=True)
+    plt.savefig(OUT / "compcode_rd920_scores.png", dpi=180)
+
+    # ROI sheet (images of people: ignored folder)
+    if sheet:
+        rows = [np.hstack(sheet[i:i + 10] + [np.zeros_like(sheet[0])] * (10 - len(sheet[i:i + 10])))
+                for i in range(0, len(sheet), 10)]
+        cv2.imwrite(str(a.images.parent / "rd920_roi_sheet.png"), np.vstack(rows))
+
+    def fnmr(t):
+        return 100.0 * float(np.mean(g >= t)) if len(g) else float("nan")
+
+    def fmr(t):
+        return 100.0 * float(np.mean(o < t)) if len(o) else float("nan")
+
+    lines = [
+        "# CompCode on RD920 images",
+        "",
+        f"Frames: {len(items)} with a ROI, {len(fails)} without. Volunteers: {len({i['person'] for i in items})}. "
+        f"Thresholds from configs/recognizer.yaml (PolyU NIR dev).",
+        "",
+        "| Pairs | Count | Mean | Min | Max | Accepted at suite threshold | Accepted at vault threshold |",
+        "|---|---|---|---|---|---|---|",
+        f"| Genuine (same hand) | {len(g)} | {g.mean():.3f} | {g.min():.3f} | {g.max():.3f} | "
+        f"{100 - fnmr(thr['suite']):.1f} % (FNMR {fnmr(thr['suite']):.1f} %) | {100 - fnmr(thr['vault']):.1f} % (FNMR {fnmr(thr['vault']):.1f} %) |",
+        f"| Other palm | {len(o)} | {o.mean():.3f} | {o.min():.3f} | {o.max():.3f} | "
+        f"{fmr(thr['suite']):.2f} % (FMR) | {fmr(thr['vault']):.2f} % (FMR) |",
+        f"| PolyU genuine (ref.) | {len(pg)} | {pg.mean():.3f} | {pg.min():.3f} | {pg.max():.3f} | | |",
+        f"| PolyU impostors (ref.) | {len(pi)} | {pi.mean():.3f} | {pi.min():.3f} | {pi.max():.3f} | | |",
+        "",
+        "Genuine FNMR by condition pair (same hand):",
+        "",
+        "| Conditions | Pairs | Mean distance | FNMR suite | FNMR vault |",
+        "|---|---|---|---|---|",
+    ]
+    by = {}
+    for d, x, y in gen:
+        by.setdefault(" / ".join(sorted((x["cond"], y["cond"]))), []).append(d)
+    for k, v in sorted(by.items()):
+        v = np.array(v)
+        lines.append(f"| {k} | {len(v)} | {v.mean():.3f} | {100 * np.mean(v >= thr['suite']):.1f} % | {100 * np.mean(v >= thr['vault']):.1f} % |")
+    if a.rotation_search:
+        gr, orr = np.array(gen_r), np.array(oth_r)
+        lines += ["", "With a rotation search of +-15 degrees (diagnostic, threshold not recalibrated):", "",
+                  "| Pairs | Mean | Min | FNMR / FMR suite | FNMR / FMR vault |", "|---|---|---|---|---|",
+                  f"| Genuine | {gr.mean():.3f} | {gr.min():.3f} | {100 * np.mean(gr >= thr['suite']):.1f} % | {100 * np.mean(gr >= thr['vault']):.1f} % |",
+                  f"| Other palm | {orr.mean():.3f} | {orr.min():.3f} | {100 * np.mean(orr < thr['suite']):.2f} % | {100 * np.mean(orr < thr['vault']):.2f} % |"]
+    if fails:
+        lines += ["", "Frames without a ROI: " + ", ".join(f"{n} ({r})" for n, r in fails)]
+    lines += ["", "Other-palm pairs are few and come from few people: the FMR here is indicative only;",
+              "the FMR at 8.3e-6 can only be measured on PolyU."]
+    (OUT / "compcode_rd920.md").write_text("\n".join(lines) + "\n")
+    print("\n".join(lines))
+    print(f"\n[OK] {OUT / 'compcode_rd920.md'}")
+
+
+if __name__ == "__main__":
+    main()
