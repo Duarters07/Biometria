@@ -239,7 +239,7 @@ CASIA-Iris-Thousand~\cite{casia} & IrisKing IKEMB-100, binocular, 640$\times$480
 CASIA-Iris-Interval~\cite{casia} & CASIA close-up, 320$\times$280 & 249 & 2\,639 & research only & 2nd sensor \\
 GMBAMU-IRIS~\cite{gmbamu} & Cross Match I SCAN 2 & 253 & 4\,326 & CC BY 4.0 & 3rd sensor \\
 MMU1 & LG IrisAccess, 320$\times$240 & 45 & 450 & unknown & quick tests \\
-PolyU Multispectral, NIR~\cite{polyums} & contact, hand pegs, 128$\times$128 ROI, 2 sessions & 250 & 6\,000 & research only & \textbf{main palm test} \\
+PolyU Multispectral, NIR~\cite{polyums} & contact, hand pegs, 128$\times$128 ROI, 2 sessions & 500 palms & 6\,000 & research only & \textbf{main palm test} \\
 CASIA Multi-Spectral, 940\,nm~\cite{casiams} & contactless, 180$\times$180 ROI, 2 sessions & 100 & 561 & research only & contactless check \\
 MMU palm vein~\cite{mmupalm} & contactless NIR, palm ROI & 98 & 1\,959 & CC BY-NC 4.0 & 3rd palm set \\ \bottomrule
 \end{tabular}
@@ -318,7 +318,7 @@ With failures ignored (right), open-iris is the most accurate algorithm (EER 0.5
 
 The genuine tail of ArcIris beyond the threshold is its 7.44\,\% FNMR. ArcIris is still the best on all three sensors and stays below 1.80\,\% on GMBAMU and CASIA-Interval (optimistic, as its segmentation was trained there), so CASIA-Thousand is a hard set. HDBIF collapses at low FMR because a few degenerate templates match almost everyone, which puts its threshold at zero. Its EER matches the paper, so this is likely our setup, and it does not change the choice.
 
-Measured on both eyes of the same capture and with the measured palm FNMR (0.24\,\%), the vault rejects \textbf{13.1\,\%} of legitimate attempts in one try. We spend part of the FAR margin on retries (Figure~\ref{fig:retry}). \textbf{Two retries give 4.07\,\%}, while the FAR, tripled, stays at \num{1.1e-12}. Retries help less than for independent attempts, because failures concentrate on some eyes.
+Measured on both eyes of the same capture and with the measured palm FNMR (0.24\,\%), the vault rejects \textbf{13.1\,\%} of legitimate attempts in one try. We spend part of the FAR margin on retries (Figure~\ref{fig:retry}). \textbf{Two retries give 4.07\,\%}, while the measured FAR, tripled, stays at \num{1.8e-12}. Retries help less than for independent attempts, because failures concentrate on some eyes.
 
 \begin{figure}[H]
 \centering
@@ -410,7 +410,7 @@ Figure~\ref{fig:summary} places each chosen algorithm against its target, and Ta
 Suite & FAR & $\le$ \num{1e-4} & $12 \times$ \num{3e-6} = \num{3.6e-5} (CompCode, PolyU test) & \textcolor{tealdk}{\textbf{met}} \\
 Suite & FRR & $\le$ 2\,\% & PolyU 0.62\,\% (0.23\,\% with 2 retries), RD920 with free pose 43\,\% & \textcolor{tealdk}{\textbf{met}} / \textcolor{golddk}{\textbf{open}} \\
 Suite & Time & $<$ 2\,s & 1.66\,s mean from 1\,m (8 of 10 attempts under 2\,s), software 0.03\,s & \textcolor{tealdk}{\textbf{met}} (mean) \\
-Vault & FAR & $\le$ \num{1e-9} & $4 \times$ \num{3.7e-5} $\times$ \num{3.7e-5} $\times$ \num{1.1e-4} $\approx$ \num{6e-13} & \textcolor{tealdk}{\textbf{met}} \\
+Vault & FAR & $\le$ \num{1e-9} & $4 \times$ \num{3.7e-5} $\times$ \num{3.7e-5} $\times$ \num{1.1e-4} $\approx$ \num{6e-13}, \num{1.8e-12} with two retries & \textcolor{tealdk}{\textbf{met}} \\
 Vault & FRR & $\le$ 5\,\% & 13.1\,\% in one try, \textbf{4.07\,\%} with two retries & \textcolor{tealdk}{\textbf{met}} (retries) \\
 Vault & 50 lux & usable & palm: 0 failures in 10 at 12\,lux, iris not tested yet & \textcolor{tealdk}{\textbf{met}} (palm) \\ \bottomrule
 \end{tabular}
