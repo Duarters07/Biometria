@@ -3,7 +3,20 @@
 
 **Group 1:** Duarte Santos (113304) · Tiago Garcia · Miguel Reis · Diogo Silva
 **Version:** 0.2 (draft) — 2026-10-06
-**Consistent with:** `03_Modality_Matrix_and_Fusion.md` (iris-only suite, iris + palm vein vault)
+**Consistent with:** `02_Modality_Matrix_and_Fusion.md` (iris-only suite, iris + palm vein vault)
+
+> **Update after Report 2 (2026-12-03).** This document is the Report 1 design. Since Presentation 1
+> the suite uses **palm vein alone** (one gesture, within 2 s), not two irises. The vault is unchanged:
+> left iris AND right iris AND palm vein, decision level. Measured values (Report 2, section 4):
+>
+> | Zone | Design | Measured | Status |
+> |---|---|---|---|
+> | Suite | palm vein, FMR 8.3e-6, FNMR <= 2 % | CompCode on PolyU NIR test: FNMR 0.62 %, FAR 12 x 3e-6 = 3.6e-5; RD920 with free pose: 43 % | met on PolyU, open on RD920 |
+> | Vault FAR | 4 x 9e-10 x 1e-4 = 3.6e-13 | 4 x 3.7e-5 x 3.7e-5 x 1.1e-4 = 6e-13 (1.8e-12 with 2 retries) | met |
+> | Vault FRR | 3.03 % (estimate) | 13.1 % in one try, 4.07 % with 2 retries (ArcIris FNMR 7.44 % per eye) | met with retries |
+>
+> Sections about an iris suite (multi-instance AND at the suite, tau_suite) are kept as history only.
+> The current numbers are in `Reports/Report_02` and in `work/Algorithms/*/docs`.
 
 > **Read §0 first.** Both zones use **two eyes**. The vault is *not* a single-eye design.
 > One binocular camera = **one sensor, two instances**.

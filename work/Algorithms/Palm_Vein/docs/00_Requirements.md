@@ -7,7 +7,7 @@ Palm vein is used in both zones, with different roles:
 | Suite | Only modality (1:N over 12 members)   | 12 | 1e-4 / 12 = **8.3e-6**   | **2 %** (suite FRR)         |
 | Vault | Third factor, AND with both irises    | 4  | **1e-4** (design)        | 0.5 % assumed in the design |
 
-The suite is the harder case: palm vein alone must reach FMR 8.3e-6, with no other modality to help. The vault value only has to be measured and fed into the vault FRR (the iris retry analysis uses PALM_FNMR = 0.5 % until this is measured).
+The suite is the harder case: palm vein alone must reach FMR 8.3e-6, with no other modality to help. The vault value only has to be measured and fed into the vault FRR (measured: 0.24 %, used as PALM_FNMR = 0.0024 in the iris retry analysis).
 
 ## What the algorithm must do
 

@@ -74,12 +74,14 @@ Other datasets (failures counted, FNMR at FMR 3e-5, threshold on the same data):
 
 GMBAMU: before the fix, all three algorithms fell to about 20 % FNMR at FMR 3e-5; after it, ArcIris and HDBIF meet 1.80 % and no suspicious impostor pair is left (open-iris stays high because it fails on 13 % of the images). The lowest impostor scores all came from two pairs of folders, `M (39)` / `M (55)` and `M (32)` / `M (54)` (Age 21-30, Male): the same persons saved twice with re-encoded images, which the byte hash cannot detect. They are now merged through `same_person` in `configs/datasets.yaml` (255 -> 253 persons).
 
-Vault FRR with retries, measured on CASIA-Thousand with both eyes from the same capture (`python scripts/retry_analysis.py`, `results/evaluation/retry.md`), palm vein assumed at 0.5 %:
+Vault FRR with retries, measured on CASIA-Thousand with both eyes from the same capture (`python scripts/retry_analysis.py`, `results/evaluation/retry.md`), palm vein at its measured FNMR of 0.24 % (CompCode, PolyU NIR test, FMR 1e-4):
 
-| Per-eye FMR | Vault FAR (no retry) | Vault FRR, no retry | 1 retry | 2 retries |
-|-------------|----------------------|---------------------|---------|-----------|
-| 3e-5        | 3.6e-13              | 13.32 %             | 6.52 %  | 4.32 %    |
-| 5e-5        | 1.0e-12              | 12.36 %             | 6.00 %  | 3.98 %    |
-| 1e-4        | 4.0e-12              | 10.95 %             | 5.20 %  | 3.41 %    |
+| Per-eye FMR | Vault FAR (design, no / 1 / 2 retries) | Vault FRR, no retry | 1 retry | 2 retries |
+|-------------|----------------------------------------|---------------------|---------|-----------|
+| 3e-5        | 3.6e-13 / 7.2e-13 / 1.1e-12            | 13.10 %             | 6.28 %  | 4.07 %    |
+| 5e-5        | 1.0e-12 / 2.0e-12 / 3.0e-12            | 12.13 %             | 5.76 %  | 3.73 %    |
+| 1e-4        | 4.0e-12 / 8.0e-12 / 1.2e-11            | 10.71 %             | 4.95 %  | 3.16 %    |
 
-Each retry adds one impostor chance (vault FAR x2, x3), still far below 1e-9. Failures concentrate on some eyes, so a retry helps much less than the "independent attempts" estimate (1.8 %). With ArcIris, the vault meets FRR <= 5 % only with **2 retries** (3 attempts).
+With the FMR measured on the test sets (3.7e-5 per eye, 1.1e-4 palm) the chosen point gives a vault FAR of 6e-13, or 1.8e-12 with 2 retries. This is the value used in Report 2.
+
+Each retry adds one impostor chance (vault FAR x2, x3), still far below 1e-9. Failures concentrate on some eyes, so a retry helps much less than the "independent attempts" estimate. With ArcIris, the vault meets FRR <= 5 % only with **2 retries** (3 attempts).

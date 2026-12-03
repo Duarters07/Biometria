@@ -2,6 +2,10 @@
 
 > Report 1 requires a requirements table to define the project. The purpose of this document is to address this separate section with Functional Requirements, Performance Requirements, and constraints.
 
+> **Update after Report 2 (2026-12-03).** The requirements below are unchanged. Their check against
+> measured values is in Report 2, table "Requirements check" (suite: palm vein alone, vault: left iris
+> AND right iris AND palm vein). Final delivery (Report 3 and presentation): 2026-12-17.
+
 ## 1. Scope
 
 **Client**: FinCorp S.A., multinational financial institution in Lisbon. There were two invasion attempts:
