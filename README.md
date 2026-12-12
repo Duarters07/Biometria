@@ -64,7 +64,12 @@ Nenhuma modalidade isolada atinge 2,5e-10 com um FNMR utilizável, o que torna a
 │   │   └── 03_Architecture_Diagram.md          arquitetura em Mermaid e ASCII
 │   ├── Templates/                              modelo da folha A3 do docente (.drawio / .docx / .pdf)
 │   ├── datasets/                               bases de dados públicas para o Relatório
+│   ├── Acquisition/                            captura RD920 (Linux) e log do IriShield
+│   ├── Algorithms/Iris/, Algorithms/Palm_Vein/ ArcIris, CompCode, fusao do vault, template protection
+│   ├── Measurements/                           resultados (md, json, npz, graficos; sem imagens de pessoas)
 │   └── *.pdf                                   exportações dos markdowns
+│
+├── iris_acquisition/log.csv                    log da aquisicao IriShield (as imagens nunca vao para o git)
 │
 ├── Reports/
 │   ├── Report_01/                              Problem Definition - LaTeX, compila com `make`
@@ -72,11 +77,14 @@ Nenhuma modalidade isolada atinge 2,5e-10 com um FNMR utilizável, o que torna a
 │   │   ├── body.tex
 │   │   ├── imgs/
 │   │   └── build/
-│   ├── Report_02/                              System Architecture (por começar)
-│   └── Report_03/                              Implementation (por começar)
+│   ├── Report_02/                              System Architecture (entregue, 16 páginas)
+│   └── Report_03/                              Implementation (entrega a 2026-12-17)
 │
 └── Presentations/                              Apresentações
+    └── Presentation_03/                        deck HTML, scripts das figuras, GIFs e galeria (README.md)
 ```
+
+Nao versionado (`.gitignore`): imagens biometricas de pessoas, `Aulas/` (material das aulas), MP4 e software dos fabricantes.
 
 ---
 
@@ -85,8 +93,8 @@ Nenhuma modalidade isolada atinge 2,5e-10 com um FNMR utilizável, o que torna a
 | Etapa                   | Slides                                     |
 |-------------------------|--------------------------------------------|
 | 1 - Problem Definition  | [Link](https://canva.link/84q6i5iosr3ehhv) |
-| 2 - System Architecture | - |
-| 3 - Implementation      | - |
+| 2 - System Architecture | `Presentations/Presentation_02.pdf` |
+| 3 - Implementation      | Canva `DAHckpAYf4I`; figuras em `Presentations/Presentation_03/README.md` - apresentar a 2026-12-17 |
 
 ---
 
@@ -104,21 +112,43 @@ Feito:
 
 Em falta:
 
-- [ ] **Produzir a folha A3 propriamente dita** a partir de `work/Templates/A3-Template.drawio`
-- [ ] Finalizar a apresentação e colocar em `Presentations/`
-- [ ] **Sincronizar o `03_Architecture_Diagram.md`** - mantém o ponto de operação antigo (`FMR_comp 1e-14`, `FAR_sys 4e-14`, `FRR 4,43 %`) enquanto o `02` e o Relatório 1 já usam o atual (`9e-14`, `3.6e-13`, `3,02 %`);
-- [ ] Ver Datasets publicos e mencionar na apresentação/report;
-- [ ] Acabar Report;
-- [ ] Finalizar a arquitetura e confirmar se os fatores biometricos são os adequados.
+- [x] **Produzir a folha A3 propriamente dita** a partir de `work/Templates/A3-Template.drawio`
+- [x] Finalizar a apresentação e colocar em `Presentations/`
+- [x] **Sincronizar o `03_Architecture_Diagram.md`** - mantém o ponto de operação antigo (`FMR_comp 1e-14`, `FAR_sys 4e-14`, `FRR 4,43 %`) enquanto o `02` e o Relatório 1 já usam o atual (`9e-14`, `3.6e-13`, `3,02 %`);
+- [x] Ver Datasets publicos e mencionar na apresentação/report;
+- [x] Acabar Report;
+- [x] Finalizar a arquitetura e confirmar se os fatores biometricos são os adequados.
 
 ### Etapa 2 - System Architecture / Relatório 2
 
 > **Entregável:** descrição da arquitetura com as devidas justificações, suportada por ensaios em dispositivos físicos de aquisição e por dados de bases públicas. **Máximo de 20 páginas.** O grupo tem de contemplar todas as dimensões abrangidas pelos **9 módulos** da cadeira.
 
-TBD
+Feito: `Reports/Report_02` (16 páginas) e `Presentations/Presentation_02.pdf`. Suite com palm vein (CompCode), vault com íris L AND íris R AND palm vein (ArcIris + CompCode), piloto do RD920 em `work/Measurements/`.
 
 ### Etapa 3 - Implementation / Relatório 3 + apresentação final
 
 > **Entregável:** relatório final com o detalhe da implementação, mais o código desenvolvido. Apresentado na última aula. Avaliado em 50 % pelos colegas e 50 % pelo docente.
 
-TBD
+**Data: 2026-12-17** (apresentação e submissão do Relatório 3).
+
+- [x] Etapa 0 - pendentes do Relatório 2 (contagem PolyU, FAR do vault coerente, docs atualizados)
+- [ ] Etapa 1 - fusão do vault, compromissos do relatório do Module 7 (`Aulas/module7-report-1.pdf`), plano em `Report_3/Bloco_B.md`:
+  - [x] correlação L/R da íris (genuínos e impostores) no CASIA-Thousand
+  - [x] utilizadores virtuais íris (CASIA) + palma (PolyU), cerca de 20 emparelhamentos aleatórios
+  - [x] fusão por candidato (os 3 scores contra o mesmo signatário)
+  - [x] normalização Median/MAD, soma ponderada com pisos por traço
+  - [x] FAR por convolução das PDFs marginais dos impostores, FRR com as tentativas genuínas reais
+  - [x] pisos, pesos e τ pela fronteira de Pareto no dev, DET do vault no test, AND como base
+  - [x] linha "palma falsificada" (FMR_piso_L × FMR_piso_R)
+  - [ ] suite: vários templates por palma no PolyU, tabela da margem da FAR (retries × templates × duas mãos)
+  - [ ] secção no Relatório 3 e 3 slides na apresentação (ver `Report_3/Bloco_B.md`)
+- [x] Etapa 2 - ROI do RD920 pelos vales dos dedos (FNMR 42,9 % para 17,2 %), pesquisa de rotação recalibrada no PolyU (11,3 %), dicas de pose (`Report_3/Bloco_A.md`)
+- [ ] Etapa 3 - protótipo integrado: enrolment, porta da suite (1:N ao vivo), porta do vault, base de templates, log, apagar utilizador
+- [x] Etapa 4 - proteção de templates (permutação com chave no CompCode, rotação com chave no ArcIris), ISO/IEC 24745
+- [ ] Etapa 5 - PAD: palma impressa e ecrã no RD920, íris impressa, APCER / BPCER (ISO/IEC 30107-3), no fim
+- [ ] Etapa 6 - aquisição só para validar que funciona e mostrar limitações (estatística vem dos datasets):
+  - [x] íris no IriShield, sessão 1, 4 membros (FNMR 2 % sem óculos, 44 % com óculos, 0 de 378 impostores)
+  - [ ] palma no RD920 com os 4 membros (cerca de 5 imagens por mão, serve também o enrolment da demo)
+  - [x] fairness no GMBAMU por sexo e idade (`Report_3/Bloco_D.md`)
+- [ ] Etapa 7 - BOM final e análise crítica dos datasheets
+- [ ] Etapa 8 - Relatório 3, apresentação, demo e entrega do código
