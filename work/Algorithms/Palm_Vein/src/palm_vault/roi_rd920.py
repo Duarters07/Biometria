@@ -2,19 +2,32 @@
 
 The public datasets come with the palm ROI already cropped; the RD920 gives the whole hand at a
 variable distance and rotation. This module turns one RD920 frame into the 128 x 128 ROI that
-CompCode expects, normalising position, rotation and scale:
+CompCode expects, normalising position, rotation and scale. Two methods share steps 1 and 2:
 
     1. Hand mask: Otsu threshold (the background is dark in NIR), largest component, holes filled.
     2. Palm centre: maximum of the distance transform (the point farthest from the hand border);
        its value r is the radius of the largest circle inside the palm, used as the scale.
-    3. Orientation: remove a disk of 1.6 r around the centre; what is left is the fingers and,
-       if visible, the wrist (a wide part touching the image border). The hand axis points from
-       the palm centre to the fingers; with fewer than two separate fingers, from the wrist to
-       the palm centre.
-    4. Rotate the image so that the fingers point up, crop a square of side 1.3 r centred on the
-       palm (inside the inscribed circle) and resize it to 128 x 128.
 
-    roi, info = extract_roi(gray_uint8)        # raises RoiError(reason) if no usable hand
+    "valleys" (default, since 2026-12-09)
+    3. Finger valleys: convexity defects of the hand contour deeper than 0.15 r and within 2 r of
+       the palm centre. The valleys between the four fingers lie next to each other (gaps under
+       0.9 r), the thumb valley lies apart: the longest run of close neighbours along the contour
+       is kept (2 or 3 points). Without it (fingers closed) the frame is refused ("fingers_closed").
+    4. The line through the first and last valley gives the rotation (as on PolyU). The ROI is a
+       square of side 1.15 r centred 0.8 r below the valley midpoint, towards the palm.
+
+    "centroid" (first version, kept for comparison)
+    3. Orientation: remove a disk of 1.6 r around the centre; what is left is the fingers and,
+       if visible, the wrist. The hand axis points from the palm centre to the fingers; with
+       fewer than two separate fingers, from the wrist to the palm centre.
+    4. Rotate so that the fingers point up and crop a square of side 1.3 r on the palm centre.
+
+    roi, info = extract_roi(gray_uint8)                     # raises RoiError(reason)
+    roi, info = extract_roi(gray_uint8, method="centroid")
+
+On the 39 pilot frames (one volunteer) the valley method lowers the suite FNMR from 41.9 % to
+17.2 % on the same 35 frames; 4 frames with closed fingers are refused. The capture asks the
+user to spread the fingers, so a refusal costs a retry, not a false reject.
 
 Scale and rotation are normalised; the left hand is not mirrored (genuine comparisons are always
 between images of the same hand).
@@ -39,8 +52,9 @@ class RoiInfo:
     center: tuple          # (x, y) palm centre in the original frame
     radius: float          # inscribed palm radius in pixels (scale)
     angle_deg: float       # rotation applied so that the fingers point up
-    axis_from: str         # "wrist" or "fingers": what gave the orientation
+    axis_from: str         # "valleys", "wrist" or "fingers": what gave the orientation
     side: int              # crop side in original pixels
+    valleys: tuple = ()    # finger valley points (x, y) found, for drawing and pose hints
 
 
 def hand_mask(img: np.ndarray) -> np.ndarray:
@@ -63,7 +77,73 @@ def hand_mask(img: np.ndarray) -> np.ndarray:
     return m
 
 
-def extract_roi(img: np.ndarray, size: int = 128, side_factor: float = 1.3) -> tuple:
+def palm_centre(mask: np.ndarray) -> tuple:
+    dist = cv2.distanceTransform(mask, cv2.DIST_L2, 5)
+    cy, cx = np.unravel_index(int(np.argmax(dist)), dist.shape)
+    return int(cx), int(cy), float(dist[cy, cx])
+
+
+def finger_valleys(mask: np.ndarray, cx: int, cy: int, r: float,
+                   min_depth: float = 0.15, max_gap: float = 0.9):
+    """Valleys between the four fingers (2 or 3 points, along the contour), or None."""
+    cs, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    c = max(cs, key=cv2.contourArea)
+    defects = cv2.convexityDefects(c, cv2.convexHull(c, returnPoints=False))
+    if defects is None:
+        return None
+    cand = []
+    for _, _, f, depth in defects[:, 0]:
+        p = c[f, 0].astype(float)
+        if depth / 256.0 > min_depth * r and np.hypot(p[0] - cx, p[1] - cy) < 2.0 * r:
+            cand.append((f, p))
+    cand.sort(key=lambda t: t[0])
+    best = []
+    for i in range(len(cand)):          # longest run of close neighbours (cyclic contour)
+        run = [cand[i][1]]
+        for j in range(1, len(cand)):
+            q = cand[(i + j) % len(cand)][1]
+            if np.linalg.norm(q - run[-1]) >= max_gap * r:
+                break
+            run.append(q)
+        if len(run) > len(best):
+            best = run
+    return np.array(best) if 2 <= len(best) <= 3 else None
+
+
+def extract_roi(img: np.ndarray, size: int = 128, method: str = "valleys") -> tuple:
+    if method == "centroid":
+        return extract_roi_centroid(img, size)
+    if method != "valleys":
+        raise ValueError(method)
+    img = np.asarray(img, dtype=np.uint8)
+    h, w = img.shape
+    mask = hand_mask(img)
+    if mask.sum() / 255 < 0.03 * h * w:
+        raise RoiError("hand_too_small")
+    cx, cy, r = palm_centre(mask)
+    if r < 25:
+        raise RoiError("palm_too_small")
+    P = finger_valleys(mask, cx, cy, r)
+    if P is None:
+        raise RoiError("fingers_closed")
+    u = (P[-1] - P[0]) / (np.linalg.norm(P[-1] - P[0]) + 1e-9)
+    n = np.array([-u[1], u[0]])
+    if np.dot(n, np.array([cx, cy]) - P.mean(0)) < 0:
+        n = -n                                         # n points from the fingers into the palm
+    ctr = P.mean(0) + 0.8 * r * n
+    angle = -float(np.degrees(np.arctan2(n[0], n[1])))  # rotation that makes n point down
+    rot = cv2.getRotationMatrix2D((float(ctr[0]), float(ctr[1])), angle, 1.0)
+    upright = cv2.warpAffine(img, rot, (w, h), flags=cv2.INTER_LINEAR, borderValue=0)
+    side = int(round(1.15 * r))
+    x0, y0 = int(ctr[0]) - side // 2, int(ctr[1]) - side // 2
+    if x0 < 0 or y0 < 0 or x0 + side > w or y0 + side > h:
+        raise RoiError("palm_at_border")
+    roi = cv2.resize(upright[y0:y0 + side, x0:x0 + side], (size, size), interpolation=cv2.INTER_AREA)
+    return roi, RoiInfo((int(ctr[0]), int(ctr[1])), r, angle, "valleys", side,
+                        tuple(tuple(int(v) for v in p) for p in P))
+
+
+def extract_roi_centroid(img: np.ndarray, size: int = 128, side_factor: float = 1.3) -> tuple:
     img = np.asarray(img, dtype=np.uint8)
     h, w = img.shape
     mask = hand_mask(img)

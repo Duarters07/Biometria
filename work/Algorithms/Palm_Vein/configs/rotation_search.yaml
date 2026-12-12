@@ -1,0 +1,21 @@
+# CompCode thresholds when the probe is also compared at +-5, 10, 15 degrees (min distance).
+# Written by scripts/calibrate_rotation.py (do not edit by hand). Used by rd920_eval.py --rotation-search.
+algorithm: compcode
+angles_deg:
+- -15
+- -10
+- -5
+- 5
+- 10
+- 15
+thresholds:
+  suite: 0.3702957034111023
+  vault: 0.3860544264316559
+calibration:
+  dataset: polyu_nir
+  threshold_from: dev
+  targets_fmr:
+    suite: 8.33e-06
+    vault: 0.0001
+  check_max_score_difference: 0.0
+  date: '2026-12-09'

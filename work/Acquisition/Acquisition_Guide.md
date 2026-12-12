@@ -160,6 +160,12 @@ Change the order of the palm and iris blocks between participants (odd: palm fir
 - it is in focus and not saturated (no white patches over the palm or the iris),
 - and it passes the device quality score, if the device shows one.
 
+**Pose hints (RD920).** `rd920_capture.py` only accepts a frame when the palm ROI can be cut
+from it (finger valleys found, hand tilted less than 30 degrees) and prints what to change:
+"Spread your fingers", "Move closer", "Straighten your hand (fingers up)", ... Read the hint out
+to the participant. On the pilot images, open fingers and an upright hand cut the false rejects
+from 43 % to 10-17 %.
+
 **Failure reasons** (one code each): `nocapture` (timeout), `pose` (hand out of range or tilted), `blur`, `reflection` (glasses or wet skin), `eyelid` (iris covered), `quality` (rejected by the device), `other` (write a note).
 
 ### 3.3 Conditions, exactly
@@ -170,6 +176,7 @@ Change the order of the palm and iris blocks between participants (odd: palm fir
 | 50 lux | Blinds closed, lights off, one lamp; 45-55 lux measured at the sensor |
 | Wet hand | Dip the hand in water, shake it once, present it straight away |
 | Glasses | The participant's own glasses, kept on |
+| Contact lenses | The participant's own clear lenses, kept in (condition `contacts`). If the person can take them out, also do `normal` without lenses; write "contact lenses" in the notes of every iris attempt made with them |
 | Free hand | No guide: the participant holds the palm over the RD920 at the distance they think is right |
 | Hand guide | Palm resting on the guide, ~10 cm above the reader |
 
@@ -178,10 +185,14 @@ Change the order of the palm and iris blocks between participants (odd: palm fir
 Name the images as follows; the logger fills them in automatically if you press Enter:
 
 ```
-<sensor>_<participant>_<condition>_<side>_<attempt>.<ext>
-palm_P03_guided-wet_R_2.bmp
-iris_P03_glasses_L_4.bmp
+<sensor>_<participant>_<session>_<condition>_<side>_<attempt>.<ext>
+palm_P12_s1_guided-wet_R_2.bmp
+iris_P12_s2_glasses_L_4.bmp
 ```
+
+The pilot of 2026-11-25 used P01-P04 for one person and had no session in the name. The group
+members of the Report 3 campaign are P11-P14, so the two never mix. `rd920_capture.py run` names
+the palm images itself.
 
 ### 3.5 Photos
 

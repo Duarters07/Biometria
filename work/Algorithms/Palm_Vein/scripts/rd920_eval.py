@@ -1,23 +1,30 @@
 """CompCode on our own RD920 images: ROI extraction + scores against the PolyU-calibrated thresholds.
 
-For every RD920 frame (work/Measurements/images/palm_rd920/palm_<code>_<condition>_<L|R>_<k>.bmp):
+For every RD920 frame (work/Measurements/images/palm_rd920/palm_<code>[_<session>]_<condition>_<L|R>_<k>.bmp,
+e.g. palm_P03_free_L_2.bmp from the pilot or palm_P12_s1_guided_L_3.bmp from rd920_capture.py):
     frame -> palm ROI 128 x 128 (palm_vault.roi_rd920) -> CompCode template -> all pairwise distances.
 
 Pairs:
     genuine     same volunteer, same hand, different frames
     other palm  different volunteer, or same volunteer and the other hand (left and right vein
                 patterns are unrelated, so these pairs behave like impostors)
+The genuine pairs across sessions and the impostor pairs between different persons are also
+reported alone: they are the ones that matter for a door. With no false match among N pairs the
+95 % upper bound of the FMR is 3 / N (rule of three).
 With --rotation-search, each pair is also compared with the probe ROI re-cut at +-5, 10, 15 degrees
-and the best distance is kept (diagnostic: how much of the FNMR is ROI misalignment). This also gives
-an impostor more chances, so a threshold for it would have to be recalibrated on PolyU.
+and the best distance is kept. This also gives an impostor more chances, so these pairs are judged
+with the thresholds of configs/rotation_search.yaml (same search on PolyU NIR dev,
+scripts/calibrate_rotation.py).
 Thresholds: configs/recognizer.yaml (suite FMR 8.3e-6, vault FMR 1e-4, fixed on PolyU NIR dev).
 Codes that belong to the same person are merged with --same-person (the 2026-11-25 pilot used
 P01-P04 for one volunteer).
 
 Usage (from work/Algorithms/Palm_Vein/):
     python scripts/rd920_eval.py --same-person P01,P02,P03,P04 --rotation-search
+    python scripts/rd920_eval.py --same-person P01,P02,P03,P04 --roi centroid   # first ROI, for comparison
 Writes work/Measurements/palm_rd920/compcode_rd920.md and compcode_rd920_scores.png (no images of
-people); the ROI check sheet goes to work/Measurements/images/ (ignored by git).
+people; "_centroid" is added to the names with --roi centroid); the ROI check sheet goes to
+work/Measurements/images/ (ignored by git).
 """
 
 import argparse
@@ -51,19 +58,23 @@ def recut(img, info, dang):
 ROOT = Path(__file__).resolve().parents[4]
 IMAGES = ROOT / "work" / "Measurements" / "images" / "palm_rd920"
 OUT = ROOT / "work" / "Measurements" / "palm_rd920"
-NAME = re.compile(r"palm_(P\d+)_([a-z-]+)_([LR])_(\d+)(_fail)?\.bmp$")
+NAME = re.compile(r"palm_(P\d+)_(?:(s\d+)_)?([a-z0-9-]+)_([LR])_(\d+)(_fail)?\.bmp$")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--images", type=Path, default=IMAGES)
     ap.add_argument("--rotation-search", action="store_true")
+    ap.add_argument("--roi", choices=["valleys", "centroid"], default="valleys", help="ROI method (palm_vault.roi_rd920)")
     ap.add_argument("--same-person", default="", help="comma-separated codes of one volunteer, e.g. P01,P02")
     a = ap.parse_args()
     alias = {c: "V1" for c in a.same_person.split(",") if c}
 
     cfg = yaml.safe_load(open(CONFIGS / "recognizer.yaml"))
     thr = {z: float(cfg["thresholds"][z]) for z in ("suite", "vault")}
+    rot_cfg = CONFIGS / "rotation_search.yaml"
+    thr_r = ({z: float(v) for z, v in yaml.safe_load(open(rot_cfg))["thresholds"].items()}
+             if rot_cfg.exists() else None)
     rec = PalmRecognizer(zone="suite")
 
     items, fails, sheet = [], [], []
@@ -71,18 +82,18 @@ def main() -> None:
         m = NAME.search(f.name)
         if not m:
             continue
-        code, cond, side, _, failed = m.groups()
+        code, session, cond, side, _, failed = m.groups()
         if failed:
             fails.append((f.name, "capture failed (out of range)"))
             continue
         img = cv2.imread(str(f), cv2.IMREAD_GRAYSCALE)
         try:
-            roi, info = extract_roi(img)
+            roi, info = extract_roi(img, method=a.roi)
         except RoiError as e:
             fails.append((f.name, e.reason))
             continue
         hand = "left" if side == "L" else "right"
-        items.append(dict(name=f.name, person=alias.get(code, code), cond=cond, side=side,
+        items.append(dict(name=f.name, person=alias.get(code, code), session=session or "s1", cond=cond, side=side,
                           tpl=rec.enroll(roi, hand), angle=info.angle_deg,
                           rots=[rec.enroll(recut(img, info, d), hand) for d in ANGLES] if a.rotation_search else []))
         sheet.append(roi)
@@ -117,13 +128,14 @@ def main() -> None:
     ax.legend(fontsize=7, frameon=False, loc="upper left")
     plt.tight_layout()
     OUT.mkdir(parents=True, exist_ok=True)
-    plt.savefig(OUT / "compcode_rd920_scores.png", dpi=180)
+    suffix = "" if a.roi == "valleys" else "_" + a.roi
+    plt.savefig(OUT / f"compcode_rd920_scores{suffix}.png", dpi=180)
 
     # ROI sheet (images of people: ignored folder)
     if sheet:
         rows = [np.hstack(sheet[i:i + 10] + [np.zeros_like(sheet[0])] * (10 - len(sheet[i:i + 10])))
                 for i in range(0, len(sheet), 10)]
-        cv2.imwrite(str(a.images.parent / "rd920_roi_sheet.png"), np.vstack(rows))
+        cv2.imwrite(str(a.images.parent / f"rd920_roi_sheet{suffix}.png"), np.vstack(rows))
 
     def fnmr(t):
         return 100.0 * float(np.mean(g >= t)) if len(g) else float("nan")
@@ -135,7 +147,7 @@ def main() -> None:
         "# CompCode on RD920 images",
         "",
         f"Frames: {len(items)} with a ROI, {len(fails)} without. Volunteers: {len({i['person'] for i in items})}. "
-        f"Thresholds from configs/recognizer.yaml (PolyU NIR dev).",
+        f"ROI method: {a.roi}. Thresholds from configs/recognizer.yaml (PolyU NIR dev).",
         "",
         "| Pairs | Count | Mean | Min | Max | Accepted at suite threshold | Accepted at vault threshold |",
         "|---|---|---|---|---|---|---|",
@@ -157,19 +169,43 @@ def main() -> None:
     for k, v in sorted(by.items()):
         v = np.array(v)
         lines.append(f"| {k} | {len(v)} | {v.mean():.3f} | {100 * np.mean(v >= thr['suite']):.1f} % | {100 * np.mean(v >= thr['vault']):.1f} % |")
+    def row(label, v, kind):
+        v = np.array(v)
+        if not len(v):
+            return f"| {label} | 0 | | | |"
+        if kind == "gen":
+            cells = [f"{100 * np.mean(v >= thr[z]):.1f} %" for z in ("suite", "vault")]
+        else:
+            cells = []
+            for z in ("suite", "vault"):
+                k = int(np.sum(v < thr[z]))
+                cells.append(f"{k} of {len(v)}" + (f" (FMR < {100 * 3 / len(v):.2g} %)" if k == 0 else f" ({100 * k / len(v):.2g} %)"))
+        return f"| {label} | {len(v)} | {v.mean():.3f} | {cells[0]} | {cells[1]} |"
+
+    g_cross = [d for d, x, y in gen if x["session"] != y["session"]]
+    o_pers = [d for d, x, y in oth if x["person"] != y["person"]]
+    o_hand = [d for d, x, y in oth if x["person"] == y["person"]]
+    lines += ["", "Pairs that matter for a door (FNMR for genuine, false matches for impostors):", "",
+              "| Pairs | Count | Mean | Suite | Vault |", "|---|---|---|---|---|",
+              row("Genuine, different sessions", g_cross, "gen"),
+              row("Impostor, different persons", o_pers, "imp"),
+              row("Other hand, same person", o_hand, "imp")]
     if a.rotation_search:
         gr, orr = np.array(gen_r), np.array(oth_r)
-        lines += ["", "With a rotation search of +-15 degrees (diagnostic, threshold not recalibrated):", "",
+        tr, note = (thr_r, "thresholds recalibrated on PolyU NIR dev, configs/rotation_search.yaml") if thr_r \
+            else (thr, "threshold NOT recalibrated, run scripts/calibrate_rotation.py")
+        lines += ["", f"With a rotation search of +-15 degrees ({note}: "
+                  f"suite {tr['suite']:.4f}, vault {tr['vault']:.4f}):", "",
                   "| Pairs | Mean | Min | FNMR / FMR suite | FNMR / FMR vault |", "|---|---|---|---|---|",
-                  f"| Genuine | {gr.mean():.3f} | {gr.min():.3f} | {100 * np.mean(gr >= thr['suite']):.1f} % | {100 * np.mean(gr >= thr['vault']):.1f} % |",
-                  f"| Other palm | {orr.mean():.3f} | {orr.min():.3f} | {100 * np.mean(orr < thr['suite']):.2f} % | {100 * np.mean(orr < thr['vault']):.2f} % |"]
+                  f"| Genuine | {gr.mean():.3f} | {gr.min():.3f} | {100 * np.mean(gr >= tr['suite']):.1f} % | {100 * np.mean(gr >= tr['vault']):.1f} % |",
+                  f"| Other palm | {orr.mean():.3f} | {orr.min():.3f} | {100 * np.mean(orr < tr['suite']):.2f} % | {100 * np.mean(orr < tr['vault']):.2f} % |"]
     if fails:
         lines += ["", "Frames without a ROI: " + ", ".join(f"{n} ({r})" for n, r in fails)]
     lines += ["", "Other-palm pairs are few and come from few people: the FMR here is indicative only;",
               "the FMR at 8.3e-6 can only be measured on PolyU."]
-    (OUT / "compcode_rd920.md").write_text("\n".join(lines) + "\n")
+    (OUT / f"compcode_rd920{suffix}.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
-    print(f"\n[OK] {OUT / 'compcode_rd920.md'}")
+    print(f"\n[OK] {OUT / f'compcode_rd920{suffix}.md'}")
 
 
 if __name__ == "__main__":

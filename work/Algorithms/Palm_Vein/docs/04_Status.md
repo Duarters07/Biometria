@@ -35,8 +35,9 @@ Done for Report 2 (2026-12-03):
 
 For Report 3 (2026-12-17):
 
-- [ ] **ROI alignment** on RD920 frames (finger valleys) and **rotation search with the threshold recalibrated on PolyU dev**.
-- [ ] **Pose hints** in `rd920_capture.py` (tilt, too close, too far).
+- [x] **ROI alignment** on RD920 frames (finger valleys, `roi_rd920.py`, 2026-12-09): suite FNMR on the pilot 42.9 % -> 17.2 % (41.9 % with the old ROI on the same 35 frames). 4 frames with closed fingers are refused.
+- [x] **Rotation search with the threshold recalibrated on PolyU dev** (`scripts/calibrate_rotation.py`, `configs/rotation_search.yaml`): suite threshold 0.3726 -> 0.3703, PolyU test FMR 5.6e-6 and FNMR 0.59 %. RD920 pilot FNMR with the search 11.3 %.
+- [x] **Pose hints** in `rd920_capture.py`: frame accepted only when the ROI can be cut and the tilt is under 30 degrees (pilot: 10 % FNMR between such frames), hint printed otherwise. Session in the file names.
 - [ ] **Acquisition campaign**: 5-10 volunteers, 2 sessions, room light, 50 lux, wet hands; genuine and impostor pairs on RD920 between different persons.
 - [ ] **Template protection** for CompCode (keyed permutation, probe shifts in memory): DET with and without, revocability, unlinkability.
 - [ ] **PAD test** on RD920 (printed palm, phone screen): APCER / BPCER.

@@ -17,6 +17,13 @@ Usage (from work/Acquisition/, see Acquisition_Guide.md):
     python3 rd920_capture.py probe                     # check the device, save probe.bmp
     python3 rd920_capture.py preview                   # live values (window if OpenCV is installed)
     python3 rd920_capture.py run --log ~/acq_data/log.csv --out ~/acq_data/palm
+
+Pose hints: when OpenCV is installed, every frame that passes the distance and image checks is
+also cut into the palm ROI used for matching (work/Algorithms/Palm_Vein/src/palm_vault/roi_rd920.py,
+finger valleys). A frame is only accepted when that works and the hand is not tilted more than
+--max-angle; otherwise the script says what to change ("Spread your fingers", "Move closer", ...),
+in the preview window and in the terminal during 'run'. --no-roi-gate turns this off.
+Images are named palm_<participant>_<session>_<condition>_<L|R>_<k>.bmp (e.g. palm_P12_s1_guided_L_3.bmp).
 """
 
 import argparse
@@ -35,6 +42,30 @@ except ImportError:
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from acq_logger import TIMEOUT_S, append_row, ask  # noqa: E402  (same folder)
+
+
+def _load_roi_module():
+    """palm_vault.roi_rd920 loaded from its file (needs only OpenCV and numpy), or None."""
+    try:
+        import importlib.util
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Algorithms", "Palm_Vein",
+                            "src", "palm_vault", "roi_rd920.py")
+        spec = importlib.util.spec_from_file_location("roi_rd920", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+    except Exception:  # noqa: BLE001  (no OpenCV or file missing: capture works without hints)
+        return None
+
+
+ROI = _load_roi_module()
+HINTS = {  # RoiError reason or gate code -> what the participant should do
+    "far": "Move closer", "near": "Move away", "moving": "Hold still",
+    "hand_too_small": "Move closer", "palm_too_small": "Move closer", "no_hand": "Place your hand",
+    "palm_at_border": "Center your hand", "fingers_closed": "Spread your fingers",
+    "tilted": "Straighten your hand (fingers up)", "quality": "More light / closer",
+    "reflection": "Dry your hand / move away", "blur": "Hold still",
+}
 
 VID, PID_BASE = 0xA7A9, 0x0617
 RAW_W, RAW_H = 640, 480
@@ -98,19 +129,32 @@ def metrics(img: np.ndarray) -> dict:
     return {"mean": float(c.mean()), "sat": float((c >= 250).mean()), "sharp": float(lap.var())}
 
 
-def check(dist: int, prev_dist, m: dict, a) -> str:
-    """Empty string if the frame passes our quality gate, else a failure code of the guide."""
-    if not a.dmin <= dist <= a.dmax:
-        return "pose"
+def check(dist: int, prev_dist, m: dict, a, img=None) -> tuple:
+    """("", "") if the frame passes our quality gate, else (failure code of the guide, hint key)."""
+    if dist > a.dmax:
+        return "pose", "far"
+    if dist < a.dmin:
+        return "pose", "near"
     if prev_dist is None or abs(dist - prev_dist) > a.dmove:
-        return "pose"          # hand still moving
+        return "pose", "moving"
     if m["mean"] < a.min_mean:
-        return "quality"       # too dark
+        return "quality", "quality"        # too dark
     if m["sat"] > a.max_sat:
-        return "reflection"    # saturated (too close, wet skin)
+        return "reflection", "reflection"  # saturated (too close, wet skin)
     if m["sharp"] < a.min_sharp:
-        return "blur"
-    return ""
+        return "blur", "blur"
+    if img is not None and ROI is not None and not a.no_roi_gate:
+        try:
+            _, info = ROI.extract_roi(img)
+        except ROI.RoiError as e:
+            return "pose", e.reason
+        if abs(info.angle_deg) > a.max_angle:
+            return "pose", "tilted"
+    return "", ""
+
+
+def hint(key: str) -> str:
+    return HINTS.get(key, key) if key else "OK"
 
 
 def save_bmp(path: str, img: np.ndarray) -> None:
@@ -148,14 +192,22 @@ def preview(a) -> None:
         while True:
             d, img = dev.distance(), dev.image()
             m = metrics(img)
-            why = check(d, prev, m, a)
+            why, key = check(d, prev, m, a, img)
             prev = d
             line = f"{describe(d, m)}  {'OK' if not why else why}"
             if cv2 is None:
-                print(line)
+                print(f"{line}  {hint(key)}")
                 continue
             view = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
-            cv2.putText(view, line, (5, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (0, 255, 0) if not why else (0, 0, 255), 1)
+            colour = (0, 255, 0) if not why else (0, 0, 255)
+            if ROI is not None and not why:
+                _, info = ROI.extract_roi(img)
+                for p in info.valleys:
+                    cv2.circle(view, p, 6, (0, 0, 255), -1)
+                box = cv2.boxPoints((info.center, (info.side, info.side), -info.angle_deg))
+                cv2.polylines(view, [box.astype(np.int32)], True, (0, 255, 0), 2)
+            cv2.putText(view, line, (5, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.42, colour, 1)
+            cv2.putText(view, hint(key), (10, view.shape[0] - 20), cv2.FONT_HERSHEY_SIMPLEX, 1.0, colour, 2)
             cv2.imshow("RD920 (S save, Q quit)", view)
             k = cv2.waitKey(1) & 0xFF
             if k == ord("q"):
@@ -176,16 +228,19 @@ def attempt(dev: RD920, a):
         return None            # hand already over the reader at 'go': the time would not include the approach
     print("\a\n  >>>>>>>>>>  GO!  <<<<<<<<<<   (say 'go' out loud)\n", flush=True)
     t0 = time.perf_counter()
-    prev, img, reason, m, d = None, None, "nocapture", {}, 0
+    prev, img, reason, m, d, shown = None, None, "nocapture", {}, 0, ""
     while time.perf_counter() - t0 < TIMEOUT_S:
         d, img = dev.distance(), dev.image()
         m = metrics(img)
-        why = check(d, prev, m, a)
+        why, key = check(d, prev, m, a, img)
         prev = d
         if not why:
             return time.perf_counter() - t0, img, "", m, d
-        if d < 400:            # a hand is there: remember why it was not good enough
+        if d < 400:            # a hand is there: remember why it was not good enough, say what to do
             reason = why
+            if key != shown and key != "moving":
+                print(f"     -> {hint(key)}", flush=True)
+                shown = key
     return time.perf_counter() - t0, img, reason, m, d
 
 
@@ -220,7 +275,8 @@ def run(a) -> None:
                     usable, reason = "0", ask("  Failure reason", ["pose", "blur", "reflection", "quality", "other"])
                 name = ""
                 if img is not None and (usable == "1" or a.save_fail):
-                    name = f"palm_{b['participant']}_{b['condition']}_{b['side']}_{k}{'' if usable == '1' else '_fail'}.bmp"
+                    name = (f"palm_{b['participant']}_{b['session'].lower()}_{b['condition']}_{b['side']}_{k}"
+                            f"{'' if usable == '1' else '_fail'}.bmp")
                     save_bmp(os.path.join(a.out, name), img)
                 append_row(a.log, {
                     "timestamp": dt.datetime.now().isoformat(timespec="seconds"), "operator": operator,
@@ -252,6 +308,8 @@ def main() -> None:
     g.add_argument("--min-mean", type=float, default=40, help="min mean grey of the palm area")
     g.add_argument("--max-sat", type=float, default=0.05, help="max fraction of saturated pixels")
     g.add_argument("--min-sharp", type=float, default=20, help="min Laplacian variance (focus)")
+    g.add_argument("--max-angle", type=float, default=30, help="max hand tilt from fingers-up, degrees")
+    g.add_argument("--no-roi-gate", action="store_true", help="accept frames even if the palm ROI cannot be cut (no hints)")
     a = p.parse_args()
     {"probe": probe, "preview": preview, "run": run}[a.command](a)
 
