@@ -85,3 +85,5 @@ Vault FRR with retries, measured on CASIA-Thousand with both eyes from the same 
 With the FMR measured on the test sets (3.7e-5 per eye, 1.1e-4 palm) the chosen point gives a vault FAR of 6e-13, or 1.8e-12 with 2 retries. This is the value used in Report 2.
 
 Each retry adds one impostor chance (vault FAR x2, x3), still far below 1e-9. Failures concentrate on some eyes, so a retry helps much less than the "independent attempts" estimate. With ArcIris, the vault meets FRR <= 5 % only with **2 retries** (3 attempts).
+
+> **Report 3 update.** The table above is the AND rule of Report 2, whose FAR multiplies the two eyes as if they were independent. They are not (impostor joint tail 5.2 × the product). The vault now uses score-level fusion with floors (`scripts/fuse_vault.py`): FAR **4.8e-10** for 4 signatories and 3 attempts, FRR **6.35 % / 2.10 % / 0.91 %** after 1 / 2 / 3 attempts. The vault keeps **2 retries**. Details in `work/Measurements/fusion/fusion.md`.

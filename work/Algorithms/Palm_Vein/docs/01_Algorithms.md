@@ -68,7 +68,7 @@ Run on 2026-11-23 (commit `4839085`). **CompCode is chosen** (`configs/recognize
 | Target      |        | <= 2 %                  | <= 0.5 % (assumed)    |                     | < 2 s        |
 
 - CompCode, PolyU test: d' 6.16; test FMR 3e-6 at the suite threshold and 1.1e-4 at the vault threshold; 95 % bootstrap interval of the suite FNMR 0.07-1.15 %; suite FRR 0.29 % with one retry, 0.23 % with two.
-- The measured vault palm FNMR (0.24 %) is now `PALM_FNMR` in `work/Algorithms/Iris/scripts/retry_analysis.py`: vault FRR 13.10 % / 6.28 % / 4.07 % with 0 / 1 / 2 retries.
+- The measured vault palm FNMR (0.24 %) is now `PALM_FNMR` in `work/Algorithms/Iris/scripts/retry_analysis.py`: vault FRR 13.10 % / 6.28 % / 4.07 % with 0 / 1 / 2 retries (AND rule, Report 2). With score-level fusion (Report 3): 6.35 % / 2.10 % / 0.91 % (`work/Measurements/fusion/fusion.md`).
 
 ### How far these results go (review of 2026-11-25)
 

@@ -5,18 +5,26 @@
 - **Depends on:** `01_Requirements_Specification.md` (requirement IDs used throughout)
 - **Report 02**
 
-> **Update after Report 2 (2026-12-03).** This document is the Report 1 design. Since Presentation 1
-> the suite uses **palm vein alone** (one gesture, within 2 s), not two irises. The vault is unchanged:
-> left iris AND right iris AND palm vein, decision level. Measured values (Report 2, section 4):
+> **Update for Report 3 (2026-12-14).** This document is the Report 1 design, kept as history.
+> The current architecture is in `03_Architecture_Diagram.md`. What changed:
 >
-> | Zone | Design | Measured | Status |
+> 1. **Suite:** palm vein alone (one gesture, within 2 s), not two irises (since Presentation 1).
+>    Parts B.5 and B.7 (iris suite, multi-instance AND, tau_suite) are history only.
+> 2. **Vault:** left iris, right iris and palm vein are fused at **score level** (weighted sum with a
+>    floor per trait, per candidate), no longer decision-level AND (Report 2). Measured on
+>    CASIA-Iris-Thousand + PolyU NIR (`work/Measurements/fusion/fusion.md`).
+> 3. **Independence (B.2, B.8):** the two eyes are **not** independent for impostors: the joint tail
+>    is 5.2 × the product of the eyes (Pearson 0.12 impostor, 0.46 genuine). The FAR products in
+>    Part B are therefore optimistic; the vault FAR is now measured from the score distributions.
+> 4. **Templates:** one key per person and per zone (HMAC of the zone master key, kept in an HSM),
+>    not one key per zone (`work/Algorithms/Palm_Vein/docs/05_Template_Protection.md`).
+>
+> | Zone | Report 1 design | Report 2 (AND) | Current (Report 3) |
 > |---|---|---|---|
-> | Suite | palm vein, FMR 8.3e-6, FNMR <= 2 % | CompCode on PolyU NIR test: FNMR 0.62 %, FAR 12 x 3e-6 = 3.6e-5; RD920 with free pose: 43 % | met on PolyU, open on RD920 |
-> | Vault FAR | 4 x 9e-10 x 1e-4 = 3.6e-13 | 4 x 3.7e-5 x 3.7e-5 x 1.1e-4 = 6e-13 (1.8e-12 with 2 retries) | met |
-> | Vault FRR | 3.03 % (estimate) | 13.1 % in one try, 4.07 % with 2 retries (ArcIris FNMR 7.44 % per eye) | met with retries |
->
-> Sections about an iris suite (multi-instance AND at the suite, tau_suite) are kept as history only.
-> The current numbers are in `Reports/Report_02` and in `work/Algorithms/*/docs`.
+> | Suite FAR | 12 × 8.3e-6 = 1e-4 | 12 × 3e-6 = 3.6e-5 (PolyU test) | same, max. 1 retry (2 retries would give 1.08e-4) |
+> | Suite FNMR | <= 2 % | 0.62 % PolyU; RD920 free pose 43 % | 0.62 % PolyU; RD920 17.2 % (finger-valley ROI), 11.3 % with rotation search |
+> | Vault FAR | 3.6e-13 | 6e-13 (1.8e-12 with 2 retries), assuming independent eyes | **4.8e-10** with 2 retries (convolution, test); 1.7e-10 with fitted tails |
+> | Vault FRR | 3.03 % (estimate) | 13.1 % in one try, 4.07 % with 2 retries | **6.35 % in one try, 0.91 % with 2 retries** |
 
 # PART A - Modality Selection
 

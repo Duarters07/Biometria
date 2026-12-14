@@ -11,12 +11,12 @@ Palm vein has two roles, with different targets:
 | Zone | Role | N | Per-comparison FMR | FNMR limit |
 | --- | --- | :-: | :-: | --- |
 | **Suite** | Only modality, 1:N over the 12 board members | 12 | **8.3e-6** | **2 %** (suite FRR, FTA included) |
-| Vault | Third factor, AND with both irises | 4 | 1e-4 | 2.53 % (vault FRR ≤ 5 %); 0.5 % assumed in Report 1 |
+| Vault | Third trait, score-level fusion with both irises (Report 2: AND) | 4 | 1e-4 (Report 2); floor at 0.1 + weighted sum (Report 3) | 2.53 % (vault FRR ≤ 5 %); 0.5 % assumed in Report 1 |
 
 - **Mode:** *open-set* identification. There is no claimed identity (no card, no PIN); the impostor is not enrolled and must be rejected.
 - **Decision rule:** compare the sample against the enrolled templates, keep the best score, accept only if it passes the zone's threshold τ. At the vault the candidate must also be the one the iris identified.
 - **Suite:** no second modality to lean on. FAR\_system = 12 × FMR\_palm ≤ 1e-4 gives FMR\_palm ≤ 8.3e-6, and FRR = FTA + (1 − FTA) × FNMR ≤ 2 %.
-- **Vault, role in the fusion:** AND with both irises (9e-10). FAR\_system = 4 × 9e-10 × FMR\_palm = 3.6e-13 with FMR\_palm = 1e-4.
+- **Vault, role in the fusion:** in Report 1 and 2, AND with both irises (9e-10): FAR\_system = 4 × 9e-10 × FMR\_palm = 3.6e-13 with FMR\_palm = 1e-4. In Report 3, score-level fusion with floors: vault FAR 4.8e-10 with 2 retries, FRR 0.91 % (`work/Measurements/fusion/fusion.md`).
 - **Vault, FNMR budget:** with FTA = 1 % and FNMR\_iris(2 eyes) = 1.554 %, the vault FRR stays ≤ 5 % (A-03) only if FNMR\_palm ≤ 2.53 %. These iris figures are Report 1 placeholders; the iris evaluation (`work/Algorithms/Iris`) has since measured worse values, so this budget must be recomputed once palm vein is measured.
 - **Sensor:** NIR, contactless. The hand rotates, shifts and changes distance between captures; the algorithm has to tolerate this.
 
@@ -101,7 +101,7 @@ m = \frac{p\,(1-p)}{\sigma^2}, \qquad \mathrm{FMR}(\tau) = \sum_{k=0}^{\lfloor \
 
 ## Risks and questions for the professor
 
-The biggest risk is that the provisional FNMR of 0.5 % is optimistic; the second is that palm vein is easier to spoof than our diagram assumes.
+The biggest risk was that the provisional FNMR of 0.5 % is optimistic (measured: 0.24 % on PolyU NIR, but 17.2 % on our RD920 with one volunteer); the second is that palm vein is easier to spoof than our diagram assumes.
 
 - **Suite target:** FNMR ≤ 2 % at FMR 8.3e-6 with palm vein alone is more demanding than any published VERA result (best EER 0.61 %). It may need retries or a better capture; `scripts/retry_analysis.py` measures both zones with 0, 1 and 2 retries.
 - **Optimistic FNMR:** the best published result on VERA is an EER of 0.61 %, so the FNMR at FMR = 1e-4 will be higher. There is margin up to 2.53 %, but it has to be measured. Mitigating factor: the commercial reader produces better images than VERA.

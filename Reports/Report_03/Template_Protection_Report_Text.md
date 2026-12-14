@@ -82,9 +82,9 @@ the group; not priced here.
 
 ## Consistency to check in files we did not edit
 
-`work/Markdowns/02_*` and `03_Architecture_Diagram.md` still say "one key per zone" and show a
-"Key store" box with no HSM or matching location; they should say per-user, per-zone keys in an
-HSM and matching on the server.
+Done (2026-12-14): `03_Architecture_Diagram.md` shows per-person, per-zone keys, the HSM and
+matching on the server; `02_*` has an update note. Still to check: the architecture figure of
+Report 2 (`figures/architecture.tex`, "one key per zone") if it is reused in Report 3.
 
 ## For the author to verify before submitting
 

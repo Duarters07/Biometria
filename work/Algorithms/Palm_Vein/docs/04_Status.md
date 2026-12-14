@@ -8,8 +8,8 @@ Last review: 2026-12-03 (after Report 2). Final delivery (Report 3 and presentat
 
 | Zone  | Role                                 | Target                     | Measured (PolyU NIR test, CompCode)        | Status |
 |-------|--------------------------------------|----------------------------|--------------------------------------------|--------|
-| Suite | Only modality (after Presentation 1) | FNMR <= 2 % at FMR 8.3e-6  | 0.62 % (CI 0.07-1.15 %); 0.23 % with 2 retries | met on PolyU; **not met on pure-vein contactless data** (CASIA 940 EER 5.03 %, RD920 free pose 42.9 %) |
-| Vault | Third factor, AND with both irises   | FNMR at FMR 1e-4 (0.5 % assumed) | 0.24 %                               | met; the vault FRR is limited by the iris (13.1 % in one try, 4.07 % with 2 retries) |
+| Suite | Only modality (after Presentation 1) | FNMR <= 2 % at FMR 8.3e-6  | 0.62 % (CI 0.07-1.15 %); max. 1 retry (with 2 the suite FAR is 3 × 3.6e-5 = 1.08e-4 > 1e-4) | met on PolyU; **not met on pure-vein contactless data** (CASIA 940 EER 5.03 %, RD920 1 volunteer: 17.2 % with finger-valley ROI, 11.3 % with rotation search) |
+| Vault | Third trait, score-level fusion with both irises | floor at FMR 0.1, weight 0.5 (Report 2: FNMR at FMR 1e-4) | 0.24 % at FMR 1e-4 | met; vault FAR 4.8e-10, FRR 6.35 % in one try, 0.91 % with 2 retries (`work/Measurements/fusion/fusion.md`) |
 
 ## 2. Done
 
@@ -30,7 +30,7 @@ Done for Report 2 (2026-12-03):
 - [x] Report 2 wording for the suite result: "met on PolyU NIR", RD920 with free pose "open".
 - [x] CompCode on our own sensor (RD920 pilot, one volunteer, no hand guide).
 - [x] PolyU count in Report 2: 500 palms (see 4.4).
-- [x] Vault FAR consistent in Report 2: design 3.6e-13 (section 2), measured 6e-13 and 1.8e-12 with 2 retries (results and requirements check).
+- [x] Vault FAR consistent in Report 2: design 3.6e-13 (section 2), measured 6e-13 and 1.8e-12 with 2 retries (results and requirements check). Superseded in Report 3 by score-level fusion: 4.8e-10 with 2 retries.
 - [x] `work/Markdowns/01-03`: note at the top with the design after Report 2 (palm vein suite).
 
 For Report 3 (2026-12-17):

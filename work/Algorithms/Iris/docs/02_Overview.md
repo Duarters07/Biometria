@@ -44,7 +44,7 @@ Before trusting step 6, we check that one algorithm (open-iris) gives on our dat
 - **Chosen algorithm: ArcIris.** On CASIA-Thousand it rejects 7.44 % of legitimate users per eye while letting in about 3.7 impostors in 100 000. It never fails to read an image and takes 0.1 s per image. Details in [01_Algorithms](01_Algorithms.md#4-results-on-our-datasets).
 - **No algorithm meets the 1.8 % limit.** ArcIris misses it by 5.6 points. open-iris is very accurate when it reads the eye, but fails to segment 7.7 % of the images (14 % rejections in total).
 - **Our measuring is correct:** open-iris and ArcIris give the same numbers as the published paper.
-- **Consequence for the vault:** with 7.44 % per eye, the vault rejects about 13 % of legitimate attempts (limit 5 %). Measured on real captures, 1 retry gives 6.5 % and 2 retries give 4.3 %, while the false accept rate stays far below 1 in a billion. Report 2 must choose the retry policy.
+- **Consequence for the vault:** with 7.44 % per eye, the vault rejects about 13 % of legitimate attempts (limit 5 %). Measured on real captures, 1 retry gives 6.5 % and 2 retries give 4.3 % (AND rule, Report 2). With score-level fusion (Report 3) the vault rejects 6.35 % in one try and **0.91 % with the 2 retries allowed**, at a vault FAR of 4.8e-10 (`work/Measurements/fusion/fusion.md`).
 - **The databases had hidden problems.** CASIA-Thousand had 48 repeated images; in GMBAMU, 312 "people" are really 253 (some were copied into several folders, two of them re-encoded so only the algorithms could spot them). Left uncorrected, they distort the results.
 - **HDBIF behaves worse than published**, most likely because of our setup; it was not chosen.
 

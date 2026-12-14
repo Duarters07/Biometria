@@ -77,11 +77,11 @@ Nenhuma modalidade isolada atinge 2,5e-10 com um FNMR utilizável, o que torna a
 │   │   ├── body.tex
 │   │   ├── imgs/
 │   │   └── build/
-│   ├── Report_02/                              System Architecture (entregue, 16 páginas)
+│   ├── Report_02/                              System Architecture (entregue, 17 páginas)
 │   └── Report_03/                              Implementation (entrega a 2026-12-17)
 │
 └── Presentations/                              Apresentações
-    └── Presentation_03/                        deck HTML, scripts das figuras, GIFs e galeria (README.md)
+    └── Presentation_03/                        (por adicionar) deck HTML, scripts das figuras, GIFs e galeria
 ```
 
 Nao versionado (`.gitignore`): imagens biometricas de pessoas, `Aulas/` (material das aulas), MP4 e software dos fabricantes.
@@ -94,7 +94,7 @@ Nao versionado (`.gitignore`): imagens biometricas de pessoas, `Aulas/` (materia
 |-------------------------|--------------------------------------------|
 | 1 - Problem Definition  | [Link](https://canva.link/84q6i5iosr3ehhv) |
 | 2 - System Architecture | `Presentations/Presentation_02.pdf` |
-| 3 - Implementation      | Canva `DAHckpAYf4I`; figuras em `Presentations/Presentation_03/README.md` - apresentar a 2026-12-17 |
+| 3 - Implementation      | Canva `DAHckpAYf4I`; figuras em `work/Assets/` - apresentar a 2026-12-17 |
 
 ---
 
@@ -123,7 +123,7 @@ Em falta:
 
 > **Entregável:** descrição da arquitetura com as devidas justificações, suportada por ensaios em dispositivos físicos de aquisição e por dados de bases públicas. **Máximo de 20 páginas.** O grupo tem de contemplar todas as dimensões abrangidas pelos **9 módulos** da cadeira.
 
-Feito: `Reports/Report_02` (16 páginas) e `Presentations/Presentation_02.pdf`. Suite com palm vein (CompCode), vault com íris L AND íris R AND palm vein (ArcIris + CompCode), piloto do RD920 em `work/Measurements/`.
+Feito: `Reports/Report_02` (17 páginas) e `Presentations/Presentation_02.pdf`. Suite com palm vein (CompCode), vault com íris L AND íris R AND palm vein (ArcIris + CompCode; no Relatório 3 passa a fusão por soma com pisos, ver `work/Measurements/fusion/fusion.md`), piloto do RD920 em `work/Measurements/`.
 
 ### Etapa 3 - Implementation / Relatório 3 + apresentação final
 
@@ -132,7 +132,7 @@ Feito: `Reports/Report_02` (16 páginas) e `Presentations/Presentation_02.pdf`. 
 **Data: 2026-12-17** (apresentação e submissão do Relatório 3).
 
 - [x] Etapa 0 - pendentes do Relatório 2 (contagem PolyU, FAR do vault coerente, docs atualizados)
-- [ ] Etapa 1 - fusão do vault, compromissos do relatório do Module 7 (`Aulas/module7-report-1.pdf`), plano em `Report_3/Bloco_B.md`:
+- [ ] Etapa 1 - fusão do vault, compromissos do relatório do Module 7 (`Aulas/module7-report-1.pdf`), resultados em `work/Measurements/fusion/fusion.md`; vault com no máximo 2 repetições (FAR 4,8e-10, FRR 0,91 %):
   - [x] correlação L/R da íris (genuínos e impostores) no CASIA-Thousand
   - [x] utilizadores virtuais íris (CASIA) + palma (PolyU), cerca de 20 emparelhamentos aleatórios
   - [x] fusão por candidato (os 3 scores contra o mesmo signatário)
@@ -141,14 +141,14 @@ Feito: `Reports/Report_02` (16 páginas) e `Presentations/Presentation_02.pdf`. 
   - [x] pisos, pesos e τ pela fronteira de Pareto no dev, DET do vault no test, AND como base
   - [x] linha "palma falsificada" (FMR_piso_L × FMR_piso_R)
   - [ ] suite: vários templates por palma no PolyU, tabela da margem da FAR (retries × templates × duas mãos)
-  - [ ] secção no Relatório 3 e 3 slides na apresentação (ver `Report_3/Bloco_B.md`)
-- [x] Etapa 2 - ROI do RD920 pelos vales dos dedos (FNMR 42,9 % para 17,2 %), pesquisa de rotação recalibrada no PolyU (11,3 %), dicas de pose (`Report_3/Bloco_A.md`)
+  - [ ] secção no Relatório 3 e 3 slides na apresentação (ver `work/Measurements/fusion/fusion.md`)
+- [x] Etapa 2 - ROI do RD920 pelos vales dos dedos (FNMR 42,9 % para 17,2 %), pesquisa de rotação recalibrada no PolyU (11,3 %), dicas de pose (`work/Measurements/palm_rd920/compcode_rd920.md`)
 - [ ] Etapa 3 - protótipo integrado: enrolment, porta da suite (1:N ao vivo), porta do vault, base de templates, log, apagar utilizador
 - [x] Etapa 4 - proteção de templates (permutação com chave no CompCode, rotação com chave no ArcIris), ISO/IEC 24745
 - [ ] Etapa 5 - PAD: palma impressa e ecrã no RD920, íris impressa, APCER / BPCER (ISO/IEC 30107-3), no fim
 - [ ] Etapa 6 - aquisição só para validar que funciona e mostrar limitações (estatística vem dos datasets):
   - [x] íris no IriShield, sessão 1, 4 membros (FNMR 2 % sem óculos, 44 % com óculos, 0 de 378 impostores)
   - [ ] palma no RD920 com os 4 membros (cerca de 5 imagens por mão, serve também o enrolment da demo)
-  - [x] fairness no GMBAMU por sexo e idade (`Report_3/Bloco_D.md`)
+  - [x] fairness no GMBAMU por sexo e idade (`work/Measurements/fairness/fairness_gmbamu.md`)
 - [ ] Etapa 7 - BOM final e análise crítica dos datasheets
 - [ ] Etapa 8 - Relatório 3, apresentação, demo e entrega do código

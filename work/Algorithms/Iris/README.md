@@ -1,12 +1,12 @@
 # Iris Recognition - Algorithms
 
-This folder contains the iris recognition work for the High-Security Vault. The vault grants access only when the left iris, the right iris and the palm vein all match, and every error rate behind that design (FMR 3e-5 and FNMR 0.78 % per eye) is a placeholder taken from the literature. The goal here is to run existing open-source iris algorithms on public NIR databases and compare them, so that Report 2 rests on measured DET curves and we have an independent reference to audit the commercial reader's datasheet (C-05). The algorithms are used as published; our code prepares the data, runs them and computes the statistics.
+This folder contains the iris recognition work for the High-Security Vault. The vault fuses the left iris, the right iris and the palm vein at score level (weighted sum with a floor per trait, `scripts/fuse_vault.py`); in Report 1 and Report 2 it was a decision-level AND whose error rates (FMR 3e-5 and FNMR 0.78 % per eye) were placeholders taken from the literature. The goal here is to run existing open-source iris algorithms on public NIR databases and compare them, so that Report 2 rests on measured DET curves and we have an independent reference to audit the commercial reader's datasheet (C-05). The algorithms are used as published; our code prepares the data, runs them and computes the statistics.
 
-**Result:** ArcIris is chosen (FNMR 7.44 % per eye at FMR 3e-5 on CASIA-Thousand, 0 % FTA, 0.1 s per image). It misses the 1.80 % limit; with 2 retries the vault FRR is 4.3 %. Numbers and reasons in [`docs/01_Algorithms.md`](docs/01_Algorithms.md#4-results-on-our-datasets).
+**Result:** ArcIris is chosen (FNMR 7.44 % per eye at FMR 3e-5 on CASIA-Thousand, 0 % FTA, 0.1 s per image). It misses the 1.80 % limit of the AND design (Report 2: vault FRR 4.07 % with 2 retries). With score-level fusion (Report 3) the vault FRR is 6.35 % in one try and 0.91 % with 2 retries, at a vault FAR of 4.8e-10 (`work/Measurements/fusion/fusion.md`). Numbers and reasons in [`docs/01_Algorithms.md`](docs/01_Algorithms.md#4-results-on-our-datasets).
 
 ## Scope after the suite correction
 
-Every requirement in [`docs/00_Requirements.md`](docs/00_Requirements.md) is derived from the vault. Report 1, `work/Markdowns/02_*` and `03_*` still describe the old iris-at-the-suite design and have not yet been updated.
+Every requirement in [`docs/00_Requirements.md`](docs/00_Requirements.md) is derived from the vault. Report 1 describes the old iris-at-the-suite design; `work/Markdowns/02_*` keeps it as history with an update note, and `03_Architecture_Diagram.md` shows the current design.
 
 ## Documents
 
