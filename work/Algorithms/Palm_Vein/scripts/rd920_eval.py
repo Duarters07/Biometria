@@ -114,22 +114,34 @@ def main() -> None:
     ok = z["status"] == 0
     pg, pi = z["score"][ok & z["genuine"]], z["score"][ok & ~z["genuine"]]
 
-    # figure
-    fig, ax = plt.subplots(figsize=(8, 3.6))
-    bins = np.linspace(0.15, 0.55, 81)
-    ax.hist(pi, bins=bins, density=True, color="#c0392b", alpha=0.25, label="PolyU impostors")
-    ax.hist(pg, bins=bins, density=True, color="#2e8b57", alpha=0.25, label="PolyU genuine")
-    ax.hist(o, bins=bins, density=True, histtype="step", lw=2, color="#c0392b", label=f"RD920 other palm ({len(o)})")
-    ax.hist(g, bins=bins, density=True, histtype="step", lw=2, color="#1e2761", label=f"RD920 genuine ({len(g)})")
-    for zname, ls in (("suite", "--"), ("vault", ":")):
-        ax.axvline(thr[zname], color="black", ls=ls, lw=1.2, label=f"{zname} threshold {thr[zname]:.3f}")
-    ax.set_xlabel("CompCode distance (lower = more similar)")
-    ax.set_ylabel("density")
-    ax.legend(fontsize=7, frameon=False, loc="upper left")
-    plt.tight_layout()
+    # figure: one without the rotation search (Report 2 thresholds) and, with --rotation-search,
+    # one with the search and the thresholds recalibrated for it (the final operating point)
+    def score_figure(g_, o_, thr_, path, search):
+        fig, ax = plt.subplots(figsize=(8, 3.6))
+        bins = np.linspace(0.15, 0.55, 81)
+        ref = " (no search)" if search else ""
+        ax.hist(pi, bins=bins, density=True, color="#c0392b", alpha=0.25, label=f"PolyU impostors{ref}")
+        ax.hist(pg, bins=bins, density=True, color="#2e8b57", alpha=0.25, label=f"PolyU genuine{ref}")
+        tag = ", rotation search" if search else ""
+        ax.hist(o_, bins=bins, density=True, histtype="step", lw=2, color="#c0392b",
+                label=f"RD920 other palm ({len(o_)}{tag})")
+        ax.hist(g_, bins=bins, density=True, histtype="step", lw=2, color="#1e2761",
+                label=f"RD920 genuine ({len(g_)}{tag})")
+        for zname, ls in (("suite", "--"), ("vault", ":")):
+            ax.axvline(thr_[zname], color="black", ls=ls, lw=1.2, label=f"{zname} threshold {thr_[zname]:.3f}")
+        ax.set_xlabel("CompCode distance (lower = more similar)")
+        ax.set_ylabel("density")
+        ax.legend(fontsize=7, frameon=False, loc="upper left")
+        plt.tight_layout()
+        plt.savefig(path, dpi=180)
+        plt.close(fig)
+
     OUT.mkdir(parents=True, exist_ok=True)
     suffix = "" if a.roi == "valleys" else "_" + a.roi
-    plt.savefig(OUT / f"compcode_rd920_scores{suffix}.png", dpi=180)
+    score_figure(g, o, thr, OUT / f"compcode_rd920_scores{suffix}.png", search=False)
+    if a.rotation_search and thr_r:
+        score_figure(np.array(gen_r), np.array(oth_r), thr_r,
+                     OUT / f"compcode_rd920_scores{suffix}_rotation.png", search=True)
 
     # ROI sheet (images of people: ignored folder)
     if sheet:
