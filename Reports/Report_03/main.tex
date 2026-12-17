@@ -1,0 +1,144 @@
+\documentclass[a4paper,11pt]{article}
+
+%================================================================
+% Report 3 --- Implementation (same layout as Report 2)
+%================================================================
+\usepackage[margin=2.3cm,top=2.4cm,bottom=2.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{titlesec}
+\usepackage{longtable}
+\usepackage[hidelinks]{hyperref}
+
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc,shapes.geometric}
+\pgfplotsset{compat=1.18}
+\rowcolors{2}{white}{gray!20}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.42\baselineskip}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{5pt}
+\captionsetup{font=small,labelfont=bf}
+\captionsetup[table]{position=top,skip=5pt}
+\captionsetup[figure]{position=bottom,skip=5pt}
+\setlist[itemize]{nosep,topsep=2pt,leftmargin=1.4em,label=\textbf{\textendash}}
+\setlist[enumerate]{nosep,topsep=2pt,leftmargin=1.6em}
+\hbadness=10000 \vbadness=10000 \hfuzz=4pt
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.75}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 3pt}
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+
+\definecolor{navy}{HTML}{1E2761}
+\definecolor{tealdk}{HTML}{046A5C}
+\definecolor{golddk}{HTML}{8A6D13}
+\definecolor{reddk}{HTML}{B3261E}
+\definecolor{slate}{HTML}{7A8CA8}
+\definecolor{icegrey}{HTML}{EEF1F6}
+
+\titleformat{\section}{\normalfont\Large\bfseries\color{navy}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{navy!80!black}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.9ex plus .4ex minus .2ex}{0.9ex}
+\titlespacing*{\subsection}{0pt}{1.4ex plus .3ex minus .2ex}{0.5ex}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+\newcommand{\EUR}{\texteuro}
+\newcommand{\id}[1]{\textcolor{navy}{\texttt{\textbf{#1}}}}
+\newcommand{\num}[1]{\texttt{#1}}
+\newcommand{\met}{\textcolor{tealdk}{\textbf{met}}}
+\newcommand{\open}{\textcolor{golddk}{\textbf{open}}}
+\newcommand{\partl}{\textcolor{golddk}{\textbf{partial}}}
+\newcommand{\impl}{\textcolor{tealdk}{\textbf{implemented}}}
+
+%----------------------------------------------------------------
+% Draft markers. Every \todo box must be gone before submission:
+% set \drafttrue -> \draftfalse to check that none is left
+% (the build then stops at the first one still in the text).
+%----------------------------------------------------------------
+\newif\ifdraft \drafttrue
+\newcommand{\todo}[1]{\ifdraft\par\noindent\fcolorbox{reddk}{reddk!6}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small\textbf{\textcolor{reddk}{TODO:}} #1}}\par\else\errmessage{TODO left in the report}\fi}
+\newcommand{\tbd}{\textcolor{reddk}{\textbf{[TBD]}}}
+
+\begin{document}
+\pagenumbering{roman}
+
+\begin{titlepage}
+\centering
+{\large Departamento de Eletr\'onica, Telecomunica\c{c}\~oes e Inform\'atica\\
+Universidade de Aveiro\par}
+\vspace{14mm}
+\includegraphics[height=74pt]{./imgs/uaveiro}\par
+\vspace{26mm}
+{\huge\bfseries Access Control System for Executive\\[2mm] Management and High-Security Vault\par}
+\vspace{7mm}
+{\Large Report 3 --- Implementation\par}
+\vspace{10mm}
+{\large Biometrics (41788) --- Project 5 --- Group 1\par}
+\vspace{4mm}
+{\large Duarte Santos (113304), Tiago Garcia (114184),\\ Miguel Reis (108545), Diogo Silva (108212)\par}
+\vfill
+{\large\today\par}
+\end{titlepage}
+
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+Report 2 defined the architecture of FinCorp's card-free access system: \textbf{palm vein} alone at the Executive Suite (12 board members) and \textbf{left iris, right iris and palm vein} at the Vault (4 signatories). This report describes how it was implemented and what the implementation measured. On our Rakinda RD920 reader, a palm ROI cut from the finger valleys and a rotation search recalibrated on PolyU lower the rejection of genuine pairs from 43\,\% to \textbf{11.3\,\%}, still above the suite target, so the reader must guide the hand. The IriShield iris sensor accepts 98\,\% of genuine pairs without glasses but only 56\,\% with them. In the vault, a \textbf{weighted sum of the three scores with a minimum per trait} replaces the AND rule: on public data the vault FAR is \num{4.8e-10} (4 candidates, 3 attempts) and the FRR falls from 6.35\,\% in one try to \textbf{0.91\,\%} with two retries. Templates are stored only after a keyed, revocable transform with one key per person and zone, which costs no accuracy, makes the suite and vault databases unlinkable and allows deletion by discarding a salt. A stolen key and template together still break it, so the keys live in an HSM and matching runs on the server. \todo{Add one sentence each on the prototype, the PAD test and the BOM total once Sections~\ref{sec:proto}, \ref{sec:pad} and~\ref{sec:bom} are filled in.}
+
+\clearpage
+{\small\tableofcontents}
+
+\clearpage
+\pagenumbering{arabic}
+\input{body}
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}
+\bibitem{report2} Group 1. \textit{Report 2 --- System Architecture}. Biometrics (41788), Universidade de Aveiro, 2026.
+\bibitem{jain2004} A.~K. Jain, A.~Ross and S.~Prabhakar. \textit{An Introduction to Biometric Recognition}. IEEE Transactions on Circuits and Systems for Video Technology, vol.~14, no.~1, pp.~4-20, 2004.
+\bibitem{ross2006} A.~A. Ross, K.~Nandakumar and A.~K. Jain. \textit{Handbook of Multibiometrics}. Springer, 2006.
+\bibitem{jain2005norm} A.~K. Jain, K.~Nandakumar and A.~Ross. \textit{Score normalization in multimodal biometric systems}. Pattern Recognition, vol.~38, no.~12, pp.~2270-2285, 2005.
+\bibitem{daugman2004} J.~Daugman. \textit{How Iris Recognition Works}. IEEE Transactions on Circuits and Systems for Video Technology, vol.~14, no.~1, pp.~21-30, 2004.
+\bibitem{cvrl} CVRL, University of Notre Dame. \textit{OpenSourceIrisRecognition} (ArcIris). \url{https://github.com/CVRL/OpenSourceIrisRecognition}.
+\bibitem{kong2004} A.~W.-K. Kong and D.~Zhang. \textit{Competitive Coding Scheme for Palmprint Verification}. ICPR, 2004.
+\bibitem{casia} Chinese Academy of Sciences, Institute of Automation. \textit{CASIA-IrisV4} (Thousand). \url{https://nlpr-sir.github.io/dataset/casia-irisv4/}.
+\bibitem{gmbamu} \textit{GMBAMU-IRIS dataset}. Zenodo, record 7726601. CC BY 4.0. \url{https://zenodo.org/records/7726601}.
+\bibitem{polyums} D.~Zhang, Z.~Guo, G.~Lu, L.~Zhang and W.~Zuo. \textit{An Online System of Multispectral Palmprint Verification}. IEEE Transactions on Instrumentation and Measurement, vol.~59, no.~2, 2010.
+\bibitem{tome2015pad} P.~Tome and S.~Marcel. \textit{On the Vulnerability of Palm Vein Recognition to Spoofing Attacks}. ICB, 2015.
+\bibitem{ratha2001} N.~K. Ratha, J.~H. Connell and R.~M. Bolle. \textit{Enhancing security and privacy in biometrics-based authentication systems}. IBM Systems Journal, vol.~40, no.~3, 2001.
+\bibitem{rathgeb2013} C.~Rathgeb, F.~Breitinger and C.~Busch. \textit{Alignment-free cancelable iris biometric templates based on adaptive Bloom filters}. ICB, 2013.
+\bibitem{teoh2004} A.~B.~J. Teoh, D.~C.~L. Ngo and A.~Goh. \textit{BioHashing: two factor authentication featuring fingerprint data and tokenised random number}. Pattern Recognition, vol.~37, no.~11, 2004.
+\bibitem{jin2018} Z.~Jin, J.~Y. Hwang, Y.-L. Lai, S.~Kim and A.~B.~J. Teoh. \textit{Ranking-Based Locality Sensitive Hashing-Enabled Cancelable Biometrics: Index-of-Max Hashing}. IEEE Transactions on Information Forensics and Security, vol.~13, no.~2, 2018.
+\bibitem{gomez2018} M.~Gomez-Barrero, J.~Galbally, C.~Rathgeb and C.~Busch. \textit{General Framework to Evaluate Unlinkability in Biometric Template Protection Systems}. IEEE Transactions on Information Forensics and Security, vol.~13, no.~6, 2018.
+\bibitem{fips202} NIST. \textit{FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions}, 2015.
+\bibitem{rfc2104} H.~Krawczyk, M.~Bellare and R.~Canetti. \textit{HMAC: Keyed-Hashing for Message Authentication}. RFC 2104, 1997.
+\bibitem{mansfield2002} A.~J. Mansfield and J.~L. Wayman. \textit{Best Practices in Testing and Reporting Performance of Biometric Devices}, v2.01. NPL Report CMSC 14/02, 2002.
+\bibitem{iso19795} ISO/IEC 19795-1. \textit{Biometric performance testing and reporting, Part 1: Principles and framework}.
+\bibitem{iso30107} ISO/IEC 30107-3. \textit{Biometric presentation attack detection, Part 3: Testing and reporting}.
+\bibitem{iso24745} ISO/IEC 24745. \textit{Biometric information protection}.
+\bibitem{gdpr} European Union. \textit{Regulation (EU) 2016/679 (General Data Protection Regulation)}, Articles 5, 9, 17, 25 and 35.
+\bibitem{law58} Assembleia da Rep\'ublica. \textit{Lei n.\textordmasculine{} 58/2019, de 8 de agosto} (execution of the GDPR in Portugal), Article 28.
+\end{thebibliography}
+
+\end{document}

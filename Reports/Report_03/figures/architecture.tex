@@ -1,0 +1,84 @@
+% Final architecture (Report 3). One pipeline per trait; the vault fuses the three scores per candidate.
+% Changes from Report 2: sum with floors instead of AND, one key per person and zone held in an HSM,
+% matching on the server (the reader only captures).
+\begin{tikzpicture}[
+    font=\footnotesize,
+    >={Stealth[length=4pt]},
+    box/.style={draw=navy!70, rounded corners=2pt, fill=white, minimum height=7mm, align=center, inner sep=2pt},
+    sensor/.style={box, fill=icegrey, text width=27mm},
+    step/.style={box, text width=#1},
+    match/.style={box, fill=navy!8, text width=21mm},
+    zone/.style={draw=slate!70, rounded corners=4pt, inner sep=6pt},
+    zonelabel/.style={font=\footnotesize\bfseries, text=navy, anchor=south west},
+    head/.style={font=\scriptsize\scshape, text=slate},
+    flow/.style={->, draw=navy!80, line width=0.6pt},
+    aux/.style={->, draw=slate, dashed, line width=0.5pt},
+]
+% column headers
+\node[head] at (1.4, 1.9) {sensor};
+\node[head] at (4.1, 1.9) {quality, liveness};
+\node[head] at (6.8, 1.9) {features};
+\node[head] at (9.5, 1.9) {protected matching};
+\node[head] at (12.2, 1.9) {fusion};
+\node[head] at (15.0, 1.9) {decision};
+
+% ---------------- suite
+\node[sensor] (sS) at (1.4, 0) {Palm vein reader\\{\scriptsize RD920, hand guide}};
+\node[step=21mm] (sQ) at (4.1, 0) {Quality gate,\\pose hints, PAD};
+\node[step=22mm] (sF) at (6.8, 0) {Valley ROI,\\CompCode};
+\node[match] (sM) at (9.5, 0) {1:N over 12\\{\scriptsize rotation $\pm$15$^\circ$}};
+\draw[flow] (sS) -- (sQ); \draw[flow] (sQ) -- (sF); \draw[flow] (sF) -- (sM);
+
+% ---------------- vault
+\node[sensor, minimum height=17mm] (vI) at (1.4, -2.5) {Binocular iris\\camera\\[1pt]{\scriptsize one glance}};
+\node[step=21mm] (lQ) at (4.1, -2.0) {Quality gate,\\PAD};
+\node[step=22mm] (lF) at (6.8, -2.0) {ArcIris (left)};
+\node[match] (lM) at (9.5, -2.0) {score $s_L$\\{\scriptsize per candidate}};
+\node[step=21mm] (rQ) at (4.1, -3.0) {Quality gate,\\PAD};
+\node[step=22mm] (rF) at (6.8, -3.0) {ArcIris (right)};
+\node[match] (rM) at (9.5, -3.0) {score $s_R$\\{\scriptsize per candidate}};
+\node[sensor] (vP) at (1.4, -4.3) {Palm vein reader\\{\scriptsize RD920}};
+\node[step=21mm] (pQ) at (4.1, -4.3) {Quality gate,\\PAD};
+\node[step=22mm] (pF) at (6.8, -4.3) {Valley ROI,\\CompCode};
+\node[match] (pM) at (9.5, -4.3) {score $s_P$\\{\scriptsize per candidate}};
+\draw[flow] (vI.east |- lQ) -- node[above, font=\scriptsize, text=slate] {L} (lQ);
+\draw[flow] (vI.east |- rQ) -- node[above, font=\scriptsize, text=slate] {R} (rQ);
+\foreach \a/\b in {lQ/lF, lF/lM, rQ/rF, rF/rM, vP/pQ, pQ/pF, pF/pM} \draw[flow] (\a) -- (\b);
+
+\node[box, draw=golddk, fill=golddk!8, text width=24mm, font=\scriptsize, inner sep=1pt] (fu) at (12.3, -3.0) {each $s \ge$ its floor, and\\[1pt] $s_L + s_R + w\,s_P \ge \tau$};
+\draw[flow] (lM.east) -| (fu.north);
+\draw[flow] (rM.east) -- (fu.west);
+\draw[flow] (pM.east) -| (fu.south);
+
+% ---------------- decision
+\node[box, draw=navy, line width=0.8pt, text width=21mm] (dec) at (15.0, -1.6) {\textbf{Access decision}};
+\draw[flow] (sM.east) -- node[above, font=\scriptsize, text=slate, pos=0.4] {no fusion} (15.0, 0) -- (dec.north);
+\draw[flow] (fu.east) -- (13.55, -3.0) |- (dec.west);
+\node[box, fill=tealdk!8, draw=tealdk, text width=11mm] (ok) at (14.25, -3.3) {Unlock};
+\node[box, fill=reddk!6, draw=reddk, text width=15mm] (ex) at (15.9, -3.3) {Supervised\\exception};
+\draw[flow] (dec.south -| ok) -- node[right, font=\scriptsize, text=slate] {grant} (ok);
+\draw[flow] (dec.south -| ex) -- node[right, font=\scriptsize, text=slate] {deny} (ex);
+\node[box, draw=slate, text width=22mm, font=\scriptsize] (log) at (15.1, -4.5) {Audit log\\(every attempt, no images)};
+\draw[aux] (ok.south) -- (ok.south |- log.north); \draw[aux] (ex.south) -- (ex.south |- log.north);
+
+% ---------------- zones (drawn behind)
+\begin{scope}[on background layer]
+\node[zone, fill=navy!3, fit=(sS)(sM)] (zS) {};
+\node[zone, fill=golddk!4, fit=(vI)(lM)(pM)(fu)] (zV) {};
+\end{scope}
+\node[zonelabel] at (zS.north west) {Executive Suite, floor 15};
+\node[zonelabel] at (zV.north west) {Vault, floor $-2$};
+
+% ---------------- retry loop (vault)
+\draw[aux] (ex.east) -- ++(0.35,0) |- ([yshift=-4mm,xshift=-3mm]zV.south west) |- (vI.west);
+\node[font=\scriptsize, text=slate, fill=white, inner sep=1pt] at ([yshift=-4mm]zV.south west -| vP.east) {vault rejected: capture again (at most 2 retries)};
+
+% ---------------- storage and keys (server side)
+\node[cylinder, shape border rotate=90, aspect=0.12, draw=navy!70, fill=icegrey, minimum width=40mm, minimum height=11mm, align=center] (db) at (9.5, -7.1) {Protected template DB\\{\scriptsize encrypted at rest, no raw templates}};
+\node[box, fill=reddk!4, draw=reddk!70, text width=40mm] (hsm) at (15.0, -7.1) {\textbf{HSM} (primary + spare)\\{\scriptsize zone master keys, derives each user key}};
+\node[box, text width=30mm] (enr) at (3.6, -7.1) {Enrolment station\\{\scriptsize enrol, revoke, delete (drop salt)}};
+\draw[aux] (enr) -- (db);
+\draw[aux] (hsm) -- (db);
+\draw[aux] (db.north) -- node[right, font=\scriptsize, text=slate, pos=0.3] {protected templates} (pM.south);
+\node[font=\scriptsize, text=slate, anchor=west] at (0.2, -8.25) {Reader $\to$ server over mutual TLS; the reader's on-board matcher is disabled, matching runs on the server in the protected domain.};
+\end{tikzpicture}

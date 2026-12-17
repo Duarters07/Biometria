@@ -1,0 +1,406 @@
+%================================================================
+% Report 3 --- Implementation
+% Red TODO boxes mark what is still missing (prototype, PAD, BOM,
+% RD920 with the 4 members). Every number outside them comes from
+% work/Measurements/ or work/Algorithms/*/docs/ (source in comments).
+%================================================================
+
+%----------------------------------------------------------------
+\section{Introduction and Changes Since Report 2}
+%----------------------------------------------------------------
+
+FinCorp removed cards and PINs after a cloned RFID card and a PIN obtained by social engineering. Without a claimed identity, every access is an \textbf{identification (1:N)}: the sample is compared with every enrolled person, so the system FAR grows with the number $N$ of people and of attempts. Table~\ref{tab:req} recalls the targets of Reports 1 and 2.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Targets carried over from Reports 1 and 2.}
+\label{tab:req}
+\begin{tabular}{L{2.6cm} L{6.0cm} L{6.5cm}}
+\toprule
+ & \textbf{Executive Suite (floor 15)} & \textbf{Vault (floor $-2$)} \\ \midrule
+Users / mode & 12 board members, 1:N & 4 signatories, 1:N \\
+Modalities & Palm vein alone (one gesture) & Left iris, right iris and palm vein \\
+System target & FAR $\le$ \num{1e-4}, FRR $\le$ 2\,\%, $t <$ 2\,s & FAR $\le$ \num{1e-9}, FRR $\le$ 5\,\% (assumption A-03), minimal friction, 50 lux \\
+Per comparison & FMR $\le$ \num{8.3e-6} (\num{1e-4}/12, one attempt) & FAR per attempt and candidate $\le$ \num{8.3e-11} (\num{1e-9} / 4 candidates / 3 attempts) \\
+Constraints & \multicolumn{2}{L{12.5cm}}{\EUR20\,000 in total (\id{C-02}); unlinkable, revocable templates under GDPR Art.~9 (\id{C-03}); deletion on departure (\id{C-04}); no lab promises (\id{C-05}); fair error rates (\id{C-06}).} \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Report 2 ended with a work plan~\cite{report2}. Table~\ref{tab:changes} summarises what the implementation changed. The rest of the report follows the same order: the final architecture and its code (Section~\ref{sec:impl}), the real sensors (Section~\ref{sec:acq}), the vault fusion (Section~\ref{sec:fusion}), security and privacy (Section~\ref{sec:sec}), cost (Section~\ref{sec:bom}) and the final requirements check (Section~\ref{sec:concl}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{What changed between Report 2 and this report.}
+\label{tab:changes}
+\begin{tabular}{L{2.6cm} L{5.6cm} L{6.9cm}}
+\toprule
+\textbf{Item} & \textbf{Report 2} & \textbf{Report 3} \\ \midrule
+Vault fusion & AND of the three decisions; FRR 13.1\,\% in one try, 4.07\,\% with 2 retries & Weighted sum of normalised scores with a floor per trait; FRR 6.35\,\% in one try, \textbf{0.91\,\%} with 2 retries, FAR \num{4.8e-10} (Section~\ref{sec:fusion}) \\
+Palm ROI on RD920 & Palm centre from the hand outline; 42.9\,\% of genuine pairs rejected & ROI from the finger valleys, rotation search recalibrated on PolyU, pose hints; \textbf{11.3\,\%} (Section~\ref{sec:rd920}) \\
+Iris sensor & Not tested (software access pending) & IriShield MK 2120U with the 4 group members (Section~\ref{sec:irishield}) \\
+Template protection & Designed, one key per zone & Implemented and measured, one key per person and zone, HSM, matching on the server (Section~\ref{sec:tp}) \\
+Fairness & Not measured & ArcIris by sex and age on GMBAMU (Section~\ref{sec:fair}) \\
+Prototype & Not started & \tbd{} (Section~\ref{sec:proto}) \\
+PAD & Countermeasures listed & \tbd{} (Section~\ref{sec:pad}) \\
+Cost & Not priced & \tbd{} (Section~\ref{sec:bom}) \\ \bottomrule
+\end{tabular}
+\end{table}
+
+%----------------------------------------------------------------
+\section{Final Architecture and Implementation}
+\label{sec:impl}
+%----------------------------------------------------------------
+
+\subsection{Final Architecture}
+
+Figure~\ref{fig:arch} shows the system as implemented. Each trait keeps its own pipeline. The suite decides on palm vein alone. The vault computes, for each of the 4 signatories, the scores of the left iris, the right iris and the palm against that signatory's templates, and fuses the three scores of the same candidate. Two decisions of Report 2 were revised by the template protection work (Section~\ref{sec:tp}): keys are per person and zone instead of per zone, and the readers only capture, while matching runs on the server, where the keys are reachable through a hardware security module (HSM).
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/architecture}}
+\caption{Final architecture. The suite decides on palm vein alone; the vault fuses the three scores of each candidate with a weighted sum and a floor per trait. Templates are stored only in protected form, with keys derived inside an HSM.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Software Components}
+
+All code is in the project repository (\url{https://github.com/Duarters07/Biometria}). We did not develop new comparison algorithms: the two chosen ones, CompCode~\cite{kong2004} and ArcIris~\cite{cvrl}, are published methods. What we wrote is everything around them, listed in Table~\ref{tab:code}.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Implemented components and where they are in the repository (paths relative to \texttt{work/}; \texttt{palm\_vault} is in \texttt{Algorithms/Palm\_Vein/src/}, \texttt{iris\_vault} in \texttt{Algorithms/Iris/src/}).}
+\label{tab:code}
+\begin{tabular}{L{3.1cm} L{5.4cm} L{6.6cm}}
+\toprule
+\textbf{Component} & \textbf{File(s)} & \textbf{What it does} \\ \midrule
+RD920 capture driver & \texttt{Acquisition/rd920\_capture.py} & Linux driver written from the USB commands of the vendor SDK (no Linux build exists); quality gate, pose hints, session naming \\
+Acquisition logger & \texttt{Acquisition/acq\_logger.py} & Timed attempts, failures to acquire, summaries \\
+Palm ROI & \texttt{palm\_vault/roi\_rd920.py} & 128$\times$128 ROI from the finger valleys; refuses frames with closed fingers \\
+Palm recognizer & \texttt{palm\_vault/recognizer.py}, \texttt{algorithms/compcode.py}, \texttt{configs/recognizer.yaml}, \texttt{rotation\_search.yaml} & CompCode with CLAHE, $\pm$4-cell translation search, optional $\pm$15$^\circ$ rotation search; calibrated thresholds \\
+Iris recognizer & \texttt{Iris/src/iris\_vault/recognizer.py} & ArcIris 512-D embedding and angular distance; calibrated threshold \\
+Template protection & \texttt{palm\_vault/protection.py}, \texttt{iris\_vault/protection.py} & Keyed transforms, per-person keys, revocation and deletion (Section~\ref{sec:tp}) \\
+Vault fusion & \texttt{Iris/scripts/fuse\_vault.py} & Score normalisation, sum with floors, FAR by convolution, Pareto search \\
+Evaluation & \texttt{*/scripts/evaluate.py}, \texttt{rd920\_eval.py}, \texttt{irishield\_eval.py}, \texttt{fairness.py}, \texttt{protection\_eval*.py}, \texttt{protection\_attack.py} & ISO/IEC 19795-1 protocol, DET, bootstrap intervals; every result table of this report \\
+Integrated prototype & \tbd{} & Enrolment, suite door, vault door, deletion (Section~\ref{sec:proto}) \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Enrolment, Identification and Deletion with Protected Templates}
+\label{sec:flow}
+
+\textbf{Enrolment.} The capture passes the quality gate, the ROI is cut and the template computed (CompCode map or ArcIris embedding). The HSM derives the key of that person in that zone,
+\[ k_{u,z} = \mathrm{HMAC\text{-}SHA256}\big(K_z,\; z \,|\, u \,|\, \mathrm{revision} \,|\, \mathrm{salt}_u\big)\text{~\cite{rfc2104}}, \]
+where $K_z$ is the master key of the zone, and only the transformed template is written to the database. The raw template and image are discarded.
+
+\textbf{Identification.} The live probe is compared with every enrolled person of the zone. For each candidate the HSM supplies that person's key; CompCode's 81 translations are applied to the probe in memory, each shifted copy is transformed with the key, and the distance is computed in the protected domain, so a stored template is never unprotected. On a laptop core this costs about \textbf{1.7\,ms} per palm comparison against 0.6\,ms unprotected, i.e.\ about 20\,ms for the 12 suite templates, small against the 2\,s limit.
+
+\textbf{Revocation and deletion.} A suspected leak means a new salt and revision for the affected person and a new enrolment; nobody else is touched. When a person leaves (GDPR Art.~17), the salt is discarded and the stored template can no longer be matched or linked to anything.
+
+\subsection{Integrated Prototype}
+\label{sec:proto}
+
+\todo{Describe the prototype as built: what runs where (laptop/server, readers), the screens or CLI, and the three flows (enrolment, suite door 1:N live, vault door with retries), plus deletion and the audit log. Add one screenshot or photo of the demo, the measured end-to-end time at the suite door (capture + ROI + 12 protected comparisons + decision) and the path of the code in the repository. If the prototype still stores keys in a file instead of an HSM, say so (demo only).}
+
+\subsection{Operating Policy}
+\label{sec:policy}
+
+\textbf{Suite.} One palm, compared with 12 templates at the threshold calibrated on PolyU dev. With the $\pm$15$^\circ$ rotation search the threshold moves from 0.3726 to 0.3703 so that the FMR stays at \num{8.3e-6}; on PolyU test this gives FMR \num{5.6e-6} and FNMR 0.59\,\%, so the suite FAR of one attempt is $12 \times \num{5.6e-6} = \num{6.7e-5}$. A retry doubles it to \num{1.3e-4}, above the target, so a suite retry is only allowed with a stricter threshold.
+\todo{Margin table for the suite: FAR and FRR for 0/1 retries $\times$ 1/several templates per palm $\times$ one or both hands enrolled (both hands double $N$ to 24). Pick the policy and update this paragraph.}
+
+\textbf{Vault.} One glance and one palm per attempt, at most two retries (three attempts), all counted in the FAR (Section~\ref{sec:fusion}). A user rejected three times goes to the \textbf{supervised exception}: a security officer and a second signatory. A PIN is never offered, since a weaker fallback would set the real FAR, as in the second intrusion.
+
+%----------------------------------------------------------------
+\section{Validation of the Real Acquisition Hardware}
+\label{sec:acq}
+%----------------------------------------------------------------
+
+As planned in Report 2, the sensors validate acquisition, pipeline and human factors; error rates at the target FMR come from the public datasets, since a handful of volunteers cannot observe an FMR of \num{8.3e-6} (rule of three~\cite{mansfield2002}). The capture times measured in Report 2 (1.66\,s mean from 1\,m away in room light, 2.08\,s at 12\,lux) still hold for the RD920.
+
+\subsection{Palm Vein on the Rakinda RD920}
+\label{sec:rd920}
+
+In Report 2, CompCode with the PolyU thresholds rejected 43\,\% of genuine pairs on RD920 frames, and the cause was hand pose: guided pairs were all accepted. We made three changes:
+\begin{enumerate}
+\item \textbf{ROI from the finger valleys} (\texttt{roi\_rd920.py}). The ROI is placed and rotated from the valleys between the fingers instead of from the palm centre, which is more stable when the hand tilts (Figure~\ref{fig:roi}). Frames with closed fingers are refused, and the capture driver asks the user to spread the fingers.
+\item \textbf{Rotation search recalibrated on PolyU.} The probe is also compared at $\pm$5, 10 and 15$^\circ$ and the smallest distance kept. More comparisons give impostors more chances, so the thresholds were set again on PolyU dev (suite 0.3703, vault 0.3861).
+\item \textbf{Pose hints.} The driver accepts a frame only when the ROI can be cut and the tilt is under 30$^\circ$, and otherwise tells the user what to correct.
+\end{enumerate}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{imgs/rd920_roi_valleys.png}
+\caption{Palm ROI on RD920 frames, upright and rotated hands (top), and the 128$\times$128 ROI that is the only input to CompCode (bottom).}
+\label{fig:roi}
+\end{figure}
+\todo{Check that Figure~\ref{fig:roi} is the finger-valley version (it was taken from \texttt{Reports/Report\_02/imgs/rd920\_roi.png}); if not, regenerate it with \texttt{roi\_rd920.py}.}
+
+\begin{table}[htbp]
+\centering\small
+\caption{CompCode on the RD920 pilot frames (1 volunteer, both hands, 35 frames with a ROI). FNMR at the suite threshold; the other hand of the volunteer serves as an unrelated palm.}
+\label{tab:rd920}
+\begin{tabular}{L{6.4cm} C{2.0cm} C{2.0cm} C{3.6cm}}
+\toprule
+\textbf{Pipeline} & \textbf{Genuine pairs} & \textbf{FNMR suite} & \textbf{Other palm accepted} \\ \midrule
+Report 2: ROI from the palm centre & 361 & 42.9\,\% & 0 of 380 \\
+Finger-valley ROI & 291 & 17.2\,\% & 0 of 304 \\
+Finger-valley ROI + rotation search (recalibrated) & 291 & \textbf{11.3\,\%} & 0 of 304 \\ \midrule
+\quad of which both frames guided & 13 & 0.0\,\% & \\
+\quad of which both frames with tilt $<$ 30$^\circ$ (pose hints) & & 10\,\% & \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:rd920} and Figure~\ref{fig:rd920scores} show the effect. The valley ROI alone cuts the rejections from 42.9\,\% to 17.2\,\% (41.9\,\% with the old ROI on the same 35 frames, so the gain is the ROI and not the frame set), and the rotation search to 11.3\,\%. The other-palm distances stay where the PolyU impostors are, and none passes either threshold. With the valley ROI the remaining errors concentrate in the dark (31\,\% between two dark frames, against 0\,\% between two guided ones), where the veins have less contrast.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{imgs/rd920_scores_rotation.png}
+\caption{CompCode distances on RD920 frames with the valley ROI and the rotation search, against the PolyU distributions and the recalibrated thresholds.}
+\label{fig:rd920scores}
+\end{figure}
+
+The suite target (2\,\%) is still not met with free pose, which confirms Report 2: the reader needs a \textbf{physical hand guide} as well as the hints. With one volunteer, the FMR column only shows that the impostor distribution has not shifted; it is not an FMR measurement.
+
+\todo{Add the RD920 session with the 4 group members (about 5 images per hand, room light and dark, with the hand guide if built): FTA, capture time, genuine FNMR within and across sessions, impostor pairs between members. Update Table~\ref{tab:rd920} and the text, and say whether the hand guide closes the gap to 2\,\%.}
+
+\subsection{Iris on the IriShield MK 2120U}
+\label{sec:irishield}
+
+The vendor software arrived after Report 2, and the four group members were captured in one session (46 images; one member with glasses, one with contact lenses). ArcIris ran with the vault threshold calibrated on CASIA-Thousand (1.2068, FMR \num{3e-5} per eye). Results are in Table~\ref{tab:irishield} and Figure~\ref{fig:irishield}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{ArcIris on IriShield images (4 persons, 1 session) at the per-eye vault threshold.}
+\label{tab:irishield}
+\begin{tabular}{L{6.3cm} C{1.6cm} C{2.8cm} L{4.0cm}}
+\toprule
+\textbf{Pairs} & \textbf{Count} & \textbf{Result} & \textbf{Note} \\ \midrule
+Genuine, no glasses (normal / normal) & 51 & FNMR 2.0\,\% & CASIA-Thousand: 7.4\,\% \\
+Genuine, contact lenses & 20 & FNMR 0.0\,\% & \\
+Genuine, glasses / glasses & 16 & FNMR 43.8\,\% & reflections on the lenses \\
+Genuine, glasses / no glasses & 45 & FNMR 46.7\,\% & \\
+Impostor (other person, same eye side) & 378 & 0 accepted & FMR $<$ 0.79\,\% (rule of three) \\
+Other eye of the same person & 150 & 0 accepted & \\
+Both eyes (AND), glasses excluded & 31 / 105 & 3.2\,\% rejected & 0 of 105 impostor pairs accepted \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{imgs/irishield_scores.png}
+\caption{ArcIris distances on IriShield images against the CASIA-Thousand distributions and the per-eye threshold.}
+\label{fig:irishield}
+\end{figure}
+
+Without glasses the sensor and the pipeline work: genuine distances fall in the CASIA genuine range and impostors in the CASIA impostor range. \textbf{Glasses are the main problem}: reflections on the lenses raise the genuine distance, and almost half of the pairs fail. Report 2 allowed glasses at the vault; the procedure now asks signatories to remove them, or to enrol with them, which still has to be measured. The IriShield is monocular, so the vault design keeps a \textbf{binocular} camera to capture both eyes in one glance; with the IriShield the vault would take three gestures.
+\todo{If the IriShield was also tested at 50\,lux (vault lighting), add the result here and in Table~\ref{tab:check}.}
+
+%----------------------------------------------------------------
+\section{Vault Fusion}
+\label{sec:fusion}
+%----------------------------------------------------------------
+
+\subsection{Why the AND Rule Was Replaced}
+
+The AND rule of Report 2 needed all three samples to pass strict individual thresholds, and the vault rejected 13.1\,\% of legitimate attempts in one try. It also relied on the two eyes being independent for impostors, which the data do not confirm. On CASIA-Thousand binocular captures the left and right distances correlate (Pearson $\rho$ = 0.12 for impostors and 0.43--0.46 for genuine pairs), and the empirical tail of the impostor pair is heavier than the product of the marginals: at a normalised sum of 6 it is $\num{9.6e-5}$ against $\num{2.8e-5}$ (Figure~\ref{fig:tail}). Over the iris thresholds tested, the joint false-match rate of the two eyes is up to 5.2 times the product of the per-eye rates, so the AND product of Report 2 was optimistic; the AND rows below include this factor.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.58\linewidth]{imgs/fusion_tail.png}
+\caption{Tail of the sum of the two normalised iris scores for impostors on CASIA-Thousand dev: empirical joint distribution against the product of the two marginals. The flat part is the resolution of the data.}
+\label{fig:tail}
+\end{figure}
+
+\subsection{Method}
+
+The fusion follows the commitments of the Module 7 assignment and is implemented in \texttt{fuse\_vault.py}.
+\begin{itemize}
+\item \textbf{Data.} Iris: CASIA-Iris-Thousand, where the left and right images of one capture are a binocular presentation (about 5\,000 presentations of 500 subjects per split, 12.4 million impostor presentation pairs on dev). Palm: PolyU NIR, cross-session. Each iris subject is paired with a random PolyU palm (virtual user), repeated over 20 random pairings.
+\item \textbf{Normalisation.} Each distance becomes $s = (\mathrm{median} - d)/(1.4826\,\mathrm{MAD})$ using the dev impostors of that trait~\cite{jain2005norm}, so that impostors sit near 0 and genuine attempts are high.
+\item \textbf{Rule, per candidate.} Accept a candidate if $s_L \ge f_I$, $s_R \ge f_I$, $s_P \ge f_P$ and $s_L + s_R + w\,s_P \ge \tau$. The floors keep each trait in play, so a strong palm cannot open the door with two weak irises.
+\item \textbf{FAR.} The iris pair uses the empirical joint distribution, correlation included. The palm is a different modality and is taken as independent of the iris: its marginal is convolved with the distribution of $s_L + s_R$, both cut at the floors. Vault FAR $= 4 \text{ candidates} \times 3 \text{ attempts} \times$ FAR per attempt.
+\item \textbf{FRR.} Real genuine attempts of the test split. Retries use the failure rate $p$ of each subject, $\mathrm{FRR}_r = \mathrm{mean}(p^{\,r+1})$, which keeps users who fail often (``goats'') instead of assuming independent attempts.
+\item \textbf{Choice.} Floors, weight and $\tau$ are searched on dev for each FAR target (Pareto frontier), with $\tau$ set for a FAR ten times below the target, since test tails are heavier than dev; the result is reported on test. A spoof limit asks that, with the palm perfectly spoofed, the two irises alone keep the FAR per attempt below a set value.
+\end{itemize}
+
+\subsection{Results}
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{imgs/fusion_pareto.png}\caption{FRR per attempt against vault FAR (dev).}\end{subfigure}\hfill
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{imgs/fusion_tradeoff.png}\caption{FRR against the FAR with a spoofed palm (test).}\end{subfigure}
+\caption{Fusion rules. Left: at every FAR the sum with floors rejects fewer legitimate attempts than the best AND. Right: what each rule leaves if the palm is perfectly spoofed.}
+\label{fig:pareto}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Vault rules on test (CASIA-Thousand + PolyU, mean of 20 virtual-user pairings). Vault FAR includes 4 candidates and 3 attempts.}
+\label{tab:fusion}
+\begin{tabular}{L{4.9cm} C{2.3cm} C{2.6cm} C{4.4cm}}
+\toprule
+\textbf{Rule} & \textbf{Vault FAR} & \textbf{FAR, palm spoofed (per attempt)} & \textbf{FRR, 0 / 1 / 2 retries} \\ \midrule
+AND, Report 2 thresholds & \num{5.7e-12} & \num{4.7e-9} & 13.13 / 5.47 / 2.89\,\% \\
+AND, best thresholds (Pareto) & \num{6.3e-11} & \num{5.2e-6} & 7.68 / 2.71 / 1.36\,\% \\
+Sum, no spoof limit & \num{5.9e-11} & \num{1.4e-2} & 1.08 / 0.24 / 0.07\,\% \\
+Sum, spoof limit \num{1e-4} & \num{4.8e-10} & \num{4.1e-5} & 4.64 / 1.38 / 0.54\,\% \\
+\textbf{Sum, spoof limit \num{1e-5} (chosen)} & \textbf{\num{4.8e-10}} & \textbf{\num{8.8e-6}} & \textbf{6.35 / 2.10 / 0.91\,\%} \\
+Sum, spoof limit \num{1e-6} & \num{4.0e-10} & \num{2.3e-6} & 8.35 / 3.03 / 1.41\,\% \\ \midrule
+Target & $\le$ \num{1e-9} & & $\le$ 5\,\% \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Every rule meets the vault FAR (Table~\ref{tab:fusion}). They differ in what they cost the legitimate users and what they leave if the palm is spoofed (Figure~\ref{fig:pareto}). The sum without a spoof limit rejects only 1.08\,\% in one try, but it lets a perfectly spoofed palm open the door with two weak irises 1.4\,\% of the time. We chose the \textbf{sum with a spoof limit of \num{1e-5}}: iris floors at FMR \num{1e-3} per eye, palm floor at FMR 0.1, palm weight $w$ = 0.5 and $\tau$ = 12. It gives a vault FAR of \num{4.8e-10} (\num{1.7e-10} with fitted exponential tails), an FRR of 6.35\,\% in one try and \textbf{0.91\,\%} with two retries, against 2.89\,\% for the AND rule measured in the same way.\footnote{The AND figures here (13.13 / 5.47 / 2.89\,\%) differ from those of Report 2 (13.1 / 6.28 / 4.07\,\%) only in the retry model: per-subject failure rates instead of the eye-level analysis of Report 2.}
+
+The FAR margin is much smaller than in Report 2 (a factor of 2 below \num{1e-9}, against about 500). We spent it deliberately on the FRR, because the client's catch is friction: signatories who are rejected leave the door open.
+
+\textbf{Limits.} The users are virtual (iris of one person, palm of another), which is the usual practice when no multimodal dataset exists, but it assumes the palm and iris scores of one person are independent. The FRR comes from CASIA-Thousand, not from our sensors, and glasses on the IriShield raise the iris rejection far above it (Section~\ref{sec:irishield}). The \num{4.8e-10} rests on the empirical tail of 12 million impostor pairs; the fitted-tail value (\num{1.7e-10}) is a check, not a measurement.
+
+%----------------------------------------------------------------
+\section{Security and Privacy}
+\label{sec:sec}
+%----------------------------------------------------------------
+
+\subsection{Presentation Attack Detection}
+\label{sec:pad}
+
+Report 2 listed the attacks and countermeasures per sensor, and showed from the literature that a printed vein image can fool a palm vein reader~\cite{tome2015pad}. The RD920 has a time-of-flight distance sensor, which should reject a flat print, and the vault adds a second modality, so a spoofed palm alone is bounded by the floors (\num{8.8e-6} per attempt, Table~\ref{tab:fusion}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{PAD test following ISO/IEC 30107-3~\cite{iso30107}. APCER: attacks wrongly accepted as bona fide; BPCER: bona fide presentations wrongly rejected.}
+\label{tab:pad}
+\begin{tabular}{L{1.7cm} L{4.2cm} C{2.1cm} C{1.8cm} C{1.8cm} L{2.8cm}}
+\toprule
+\textbf{Sensor} & \textbf{Attack (PAI species)} & \textbf{Attempts} & \textbf{APCER} & \textbf{BPCER} & \textbf{Note} \\ \midrule
+RD920 & Printed NIR palm image & \tbd & \tbd & \tbd & \\
+RD920 & Palm image on a phone screen & \tbd & \tbd & \tbd & \\
+IriShield & Printed iris & \tbd & \tbd & \tbd & \\ \bottomrule
+\end{tabular}
+\end{table}
+\todo{Fill Table~\ref{tab:pad} with the PAD test: how the attack instruments were made (printer, paper, screen, NIR image source), number of attempts, whether the sensor refused the capture (ToF, no image) or the matcher rejected it, APCER and BPCER. With few attempts, give the rule-of-three bound instead of 0\,\%.}
+
+\subsection{Template Protection}
+\label{sec:tp}
+
+No raw template is stored. Each CompCode map and ArcIris embedding is stored only after a keyed, repeatable transform (cancelable biometrics~\cite{ratha2001}, ISO/IEC 24745~\cite{iso24745}), with the per-person, per-zone key of Section~\ref{sec:flow}. Every random choice comes from SHAKE-256~\cite{fips202} keyed with that key, rather than from a numerical library whose random streams may change between versions and silently invalidate every stored template.
+
+\textbf{Transforms.} \emph{Palm}: keyed permutation of the 32$\times$32 cells, of the 3 bits inside each cell, and a keyed XOR pad. \emph{Iris}: keyed orthogonal rotation of the 512-D embedding. Both are isometries of their distance, so protected and unprotected scores are identical. Table~\ref{tab:tp} gives the four properties we measured.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Template protection, measured on public data (palm: PolyU NIR test; iris: GMBAMU). FNMR thresholds set on the same sample, so the rows compare schemes with each other.}
+\label{tab:tp}
+\begin{tabular}{L{4.1cm} C{2.2cm} C{2.3cm} C{2.6cm} C{3.4cm}}
+\toprule
+\textbf{Scheme} & \textbf{FNMR at FMR \num{1e-4}} & \textbf{Revoked key: match rate} & \textbf{Unlinkability $D_{sys}$ (floor)} & \textbf{Key + template stolen: accepted} \\ \midrule
+Palm, unprotected & 0.26\,\% & --- & 0.999 & --- \\
+\textbf{Palm, permutation + XOR} & \textbf{0.26\,\%} & 0.00\,\% & 0.026 (0.026) & 99.7\,\% \\
+Palm, Bloom filter 2$\times$2~\cite{rathgeb2013} & 0.57\,\% & 0.00\,\% & 0.027 (0.025) & 33.0\,\% \\
+Palm, Bloom filter 4$\times$4 & 2.07\,\% & 0.00\,\% & 0.027 (0.024) & 19.5\,\% \\
+Iris, unprotected & 0.93\,\% & --- & 0.992 & --- \\
+\textbf{Iris, keyed rotation} & \textbf{0.93\,\%} & 0.00\,\% & 0.025 (0.029) & 98.9\,\% \\
+Iris, BioHashing 128~\cite{teoh2004} & 5.16\,\% & 0.00\,\% & 0.025 (0.029) & 41.4\,\% \\
+Iris, IoM 512/16~\cite{jin2018} & 1.14\,\% & 0.00\,\% & 0.031 (0.027) & 98.7\,\% \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Accuracy.} The chosen transforms cost nothing: the scores equal the unprotected ones (palm EER 0.09\,\%, iris EER 0.63\,\%).
+\item \textbf{Revocability.} An old template compared with the same person's probe under a new key matches no more often than an unrelated pair (0.00\,\% at FMR \num{1e-3}, over 3\,000 pairs).
+\item \textbf{Unlinkability.} The global measure $D_{sys}$~\cite{gomez2018} between the suite and vault databases is at the noise floor obtained with shuffled labels (0.026 palm, 0.025 iris), against 0.999 and 0.992 for unprotected templates, which shows the measure does detect linkable data.
+\item \textbf{Stolen key and template.} An attacker holding both inverts the transform: the reconstructed palm code is accepted 99.7\,\% of the time at FMR \num{1e-4}. We tested the usual ways of making it irreversible and report them: keeping half of the cells still gave 99.1\,\%, because orientation fields are smooth; folding bit pairs gave an EER of 4\,\%. Bloom filters and BioHashing lower the attack's success to 20--41\,\%, but at an accuracy cost the suite and vault cannot afford, and with one simple attack model, so they are not presented as safe.
+\end{itemize}
+
+The transform therefore protects a \textbf{leaked database}, and the architecture around it covers the stolen-key case: (1) the zone master keys live in an \textbf{HSM} that derives the person's key inside, and the database holds no key; (2) \textbf{matching runs on the server}, so the RD920's on-board matcher, which would bypass the transform, is disabled; (3) readers talk to the server over \textbf{mutual TLS} with reader identity, so a reconstructed code cannot be injected from outside, and liveness is checked at the sensor; (4) the database is \textbf{encrypted at rest} with a storage key distinct from the transform keys; (5) a suspected leak triggers \textbf{revocation} of the affected users. If an attacker controls both the matching server and the HSM, no template transform helps; Table~\ref{tab:limits} states this.
+
+\subsection{Privacy and Legal Compliance}
+
+The legal basis is unchanged from Reports 1 and 2: GDPR Art.~6(1)(f) and Art.~9(2)(b)~\cite{gdpr} with Portuguese Law 58/2019~\cite{law58} for employee access control, without relying on consent, and a DPIA before deployment. Only transformed representations are stored, never the raw template, in line with Art.~28 of Law 58/2019. \todo{Check Lei 58/2019 Art.~28 no.~6 against the consolidated text in Di\'ario da Rep\'ublica before citing it (only summaries were read).} Erasure under Art.~17 is done by discarding the person's salt (crypto-shredding), and the suite and vault templates of one person cannot be linked (\id{C-03}, \id{C-04}). The audit log keeps decisions, never images. During the project, images of the group members were kept outside the repository and are deleted at the end.
+
+\subsection{Fairness}
+\label{sec:fair}
+
+The client's earlier face system failed with darker-skinned users (\id{C-06}). No dataset we use labels skin tone, so we measured what was labelled: ArcIris on GMBAMU by sex and age, at the vault threshold (Figure~\ref{fig:fair}). The FNMR varies from 0.45\,\% (age $\le$ 20) to 1.59\,\% (age $>$ 50), but the 95\,\% bootstrap intervals all overlap, so no group is significantly worse with these sample sizes. The within-group FMR at this per-eye threshold is higher for women (\num{1.7e-4}, 108 of 0.62 million pairs) than for men (\num{3.8e-5}); we report the difference, but these samples are too small to explain it. Since GMBAMU uses another sensor, only the differences between groups are read, not the absolute values.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.6\linewidth]{imgs/fairness_gmbamu.png}
+\caption{ArcIris FNMR at the vault threshold by sex and age on GMBAMU, with 95\,\% bootstrap intervals over persons (number of persons in brackets).}
+\label{fig:fair}
+\end{figure}
+
+%----------------------------------------------------------------
+\section{Cost and Critical Analysis of the Datasheets}
+\label{sec:bom}
+%----------------------------------------------------------------
+
+\begin{table}[htbp]
+\centering\small
+\caption{Bill of materials against the \EUR20\,000 budget (\id{C-02}).}
+\label{tab:bom}
+\begin{tabular}{L{4.6cm} C{1.2cm} L{4.0cm} C{2.0cm} C{2.2cm}}
+\toprule
+\textbf{Item} & \textbf{Qty} & \textbf{Model / source} & \textbf{Unit (\EUR)} & \textbf{Total (\EUR)} \\ \midrule
+Palm vein reader (suite + vault) & \tbd & Rakinda RD920 & \tbd & \tbd \\
+Hand guide for the palm reader & \tbd & & \tbd & \tbd \\
+Binocular iris camera (vault) & \tbd & & \tbd & \tbd \\
+Matching server & \tbd & & \tbd & \tbd \\
+HSM, primary + spare & 2 & & \tbd & \tbd \\
+Door controllers and locks & \tbd & & \tbd & \tbd \\
+Software licences & --- & open-source algorithms (CompCode, ArcIris) & 0 & 0 \\
+Installation, integration, DPIA & \tbd & & \tbd & \tbd \\ \midrule
+\textbf{Total} & & & & \tbd{} / 20\,000 \\ \bottomrule
+\end{tabular}
+\end{table}
+\todo{Fill Table~\ref{tab:bom} with the prices and sources the group collected (supplier, date of the quote), split suite vs vault, and explain in 3--4 sentences why the vault justifies the higher cost (FAR 5 orders of magnitude stricter, banking licence at stake).}
+
+\textbf{Datasheets against our measurements.} The client asked for real-world performance, not lab promises (\id{C-05}). The RD920 datasheet claims FAR $\le$ 0.0001\,\% (\num{1e-6}) and recognition in under 500\,ms. We do not use its on-board matcher (Section~\ref{sec:tp}), and the claim cannot be checked: it does not state the dataset, the number of users, the threshold or the FRR at that FAR. What we measured instead is a mean capture time of 1.66\,s for a user walking up to the reader, and a genuine rejection of 11.3\,\% with free pose. The time-of-flight anti-spoofing is tested in Section~\ref{sec:pad}.
+\todo{Add the same comparison for the iris camera chosen for the vault (claimed FAR/FRR, test conditions stated or not, our IriShield results as the closest evidence).}
+
+%----------------------------------------------------------------
+\section{Requirements Check, Limitations and Conclusions}
+\label{sec:concl}
+%----------------------------------------------------------------
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Final requirements check. Accuracy comes from public data; time, light and sensor behaviour from our RD920 and IriShield tests.}
+\label{tab:check}
+\begin{tabular}{L{1.1cm} L{1.4cm} L{1.7cm} L{7.6cm} C{1.9cm}}
+\toprule
+\textbf{Zone} & \textbf{Metric} & \textbf{Target} & \textbf{Measured} & \textbf{Status} \\ \midrule
+Suite & FAR & $\le$ \num{1e-4} & $12 \times \num{5.6e-6} = \num{6.7e-5}$ in one attempt (CompCode with rotation search, PolyU test) & \met{} \\
+Suite & FRR & $\le$ 2\,\% & PolyU 0.59\,\%; RD920 with free pose 11.3\,\% (1 volunteer) & \met{} (PolyU) / \open{} (RD920) \\
+Suite & Time & $<$ 2\,s & capture 1.66\,s mean from 1\,m (8 of 10 under 2\,s); protected matching about 20\,ms & \partl{} \\
+Vault & FAR & $\le$ \num{1e-9} & \num{4.8e-10} with 4 candidates and 3 attempts (sum with floors) & \met{} \\
+Vault & FRR & $\le$ 5\,\% & 6.35\,\% in one try, \textbf{0.91\,\%} with two retries (CASIA-Thousand + PolyU); glasses raise it on the IriShield & \met{} (retries) \\
+Vault & Spoofed palm & bounded & irises alone keep \num{8.8e-6} per attempt & \met{} \\
+Vault & 50 lux & usable & palm: 0 failures in 10 at 12\,lux; iris \tbd & \open{} \\
+Both & Liveness & tested & \tbd{} (Table~\ref{tab:pad}) & \open{} \\
+Both & GDPR & unlinkable, deletable & per-person keys, $D_{sys}$ at the noise floor, deletion by salt, no accuracy cost & \impl{} \\
+Both & Fairness & no group worse & overlapping intervals by sex and age (iris); skin tone not labelled & \partl{} \\
+Both & Budget & $\le$ \EUR20\,000 & \tbd{} (Table~\ref{tab:bom}) & \open{} \\
+Both & No lab promises & own data & every figure measured by us on public data or our sensors & \met{} \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Limitations of the final system and of its evaluation.}
+\label{tab:limits}
+\begin{tabular}{L{5.4cm} L{9.6cm}}
+\toprule
+\textbf{Limitation} & \textbf{Effect} \\ \midrule
+Palm accuracy at the target FMR measured on PolyU (contact, pegs, palm lines visible) & On contactless pure-vein data every method degrades (CompCode EER 5.03\,\% on CASIA 940); the RD920 result depends on the hand guide. \\
+Few volunteers on our sensors & They validate acquisition and pipeline; they cannot measure an FMR of \num{8.3e-6} or \num{2.5e-10}. \\
+Virtual users in the vault fusion & Assumes independent iris and palm scores within a person; the vault FRR comes from CASIA-Thousand, not from our sensors. \\
+Glasses on the IriShield & 44--47\,\% of genuine pairs rejected; signatories remove them or enrol with them. \\
+Key and template stolen together & The transform alone is broken (99.7\,\% palm, 98.9\,\% iris); the HSM, server matching and authenticated channel carry the protection. An attacker controlling server and HSM is out of reach of any transform. \\
+Template protection evaluated on public ROI images & The transform is an isometry, so no cost is expected on RD920 frames, but this is a consequence, not a measurement. \\
+Skin tone not labelled in any dataset & Fairness checked by sex and age only. \\
+Suite retries & With the rotation search, one retry raises the suite FAR above \num{1e-4} unless the threshold is tightened (Section~\ref{sec:policy}). \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Conclusions.} The vault is the requirement that drove the project, and it is met on public data with a better balance than in Report 2: a weighted sum with floors keeps the FAR at \num{4.8e-10}, bounds a spoofed palm, and brings the FRR to 0.91\,\% with two retries, so signatories are rarely stopped. The suite meets its targets on PolyU, but on our contactless reader the rejection of legitimate users is still 11.3\,\% with free pose; the ROI and the rotation search removed three quarters of the errors of Report 2, and the rest depends on guiding the hand. Templates are protected, revocable, deletable and unlinkable at no accuracy cost, and the measured weakness of the transform (a stolen key) is assigned to the HSM and the server, not hidden. Throughout, acquisition, not matching, drove the errors: hand pose on the palm reader, glasses on the iris sensor.
+\todo{Finish the conclusions with the prototype, PAD and BOM results, and add a short ``future work'' paragraph if space allows (larger contactless palm vein dataset such as TJ-PV or VERA, NMRT as a vein-specific alternative, binocular camera test at 50\,lux, CompCode on Tongji palmprint).}
