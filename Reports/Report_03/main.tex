@@ -14,6 +14,8 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
 \usepackage[table]{xcolor}
 \usepackage{enumitem}
 \usepackage{caption}
@@ -27,12 +29,12 @@
 
 \usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc,shapes.geometric}
 \pgfplotsset{compat=1.18}
-\rowcolors{2}{white}{gray!20}
+
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.42\baselineskip}
 \setlength{\emergencystretch}{3em}
-\renewcommand{\arraystretch}{1.12}
+\renewcommand{\arraystretch}{1.18}
 \setlength{\tabcolsep}{5pt}
 \captionsetup{font=small,labelfont=bf}
 \captionsetup[table]{position=top,skip=5pt}
@@ -62,10 +64,18 @@
 
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{Z}{>{\centering\arraybackslash}X}
+% table helpers: shaded header row, group label row, highlighted (chosen) row
+\newcommand{\hrow}{\rowcolor{icegrey}}
+\newcommand{\grp}[2]{\multicolumn{#1}{l}{\textcolor{navy}{\textbf{\scshape #2}}}\\}
+\newcommand{\best}{\rowcolor{tealdk!8}}
 
 \newcommand{\EUR}{\texteuro}
 \newcommand{\id}[1]{\textcolor{navy}{\texttt{\textbf{#1}}}}
-\newcommand{\num}[1]{\texttt{#1}}
+\usepackage{siunitx}
+\sisetup{exponent-product=\times, print-unity-mantissa=false}
 \newcommand{\met}{\textcolor{tealdk}{\textbf{met}}}
 \newcommand{\open}{\textcolor{golddk}{\textbf{open}}}
 \newcommand{\partl}{\textcolor{golddk}{\textbf{partial}}}
@@ -76,7 +86,7 @@
 % set \drafttrue -> \draftfalse to check that none is left
 % (the build then stops at the first one still in the text).
 %----------------------------------------------------------------
-\newif\ifdraft \drafttrue
+\newif\ifdraft \draftfalse
 \newcommand{\todo}[1]{\ifdraft\par\noindent\fcolorbox{reddk}{reddk!6}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small\textbf{\textcolor{reddk}{TODO:}} #1}}\par\else\errmessage{TODO left in the report}\fi}
 \newcommand{\tbd}{\textcolor{reddk}{\textbf{[TBD]}}}
 
@@ -104,15 +114,17 @@ Universidade de Aveiro\par}
 \section*{Abstract}
 \addcontentsline{toc}{section}{Abstract}
 
-Report 2 defined the architecture of FinCorp's card-free access system: \textbf{palm vein} alone at the Executive Suite (12 board members) and \textbf{left iris, right iris and palm vein} at the Vault (4 signatories). This report describes how it was implemented and what the implementation measured. On our Rakinda RD920 reader, a palm ROI cut from the finger valleys and a rotation search recalibrated on PolyU lower the rejection of genuine pairs from 43\,\% to \textbf{11.3\,\%}, still above the suite target, so the reader must guide the hand. The IriShield iris sensor accepts 98\,\% of genuine pairs without glasses but only 56\,\% with them. In the vault, a \textbf{weighted sum of the three scores with a minimum per trait} replaces the AND rule: on public data the vault FAR is \num{4.8e-10} (4 candidates, 3 attempts) and the FRR falls from 6.35\,\% in one try to \textbf{0.91\,\%} with two retries. Templates are stored only after a keyed, revocable transform with one key per person and zone, which costs no accuracy, makes the suite and vault databases unlinkable and allows deletion by discarding a salt. A stolen key and template together still break it, so the keys live in an HSM and matching runs on the server. \todo{Add one sentence each on the prototype, the PAD test and the BOM total once Sections~\ref{sec:proto}, \ref{sec:pad} and~\ref{sec:bom} are filled in.}
+Report 2 defined the architecture of FinCorp's card-free access system: \textbf{palm vein} alone at the Executive Suite (12 board members) and \textbf{left iris, right iris and palm vein} at the Vault (4 signatories). This report recalls that design, describes how it was implemented and reports what the implementation measured. Measuring both eyes together showed that they are correlated, so the AND rule of Report 2 overstated its security and rejected 13.1\,\% of signatories; it is replaced by a \textbf{weighted sum of the three scores with a floor per trait}, which on public data gives a vault FAR of \num{4.8e-10} (4 candidates, 3 attempts), bounds a spoofed palm at \num{8.8e-6} per attempt and lowers the FRR to 6.35\,\% in one try and \textbf{2.10\,\%} with one retry. The suite meets its targets on PolyU with one retry (FAR \num{9.6e-5}, FNMR 0.36\,\%). On our Rakinda RD920 reader, a palm ROI cut from the finger valleys and a recalibrated rotation search lower the rejection of genuine pairs from 43\,\% to \textbf{11.3\,\%}, still above the suite target, so the reader needs a hand guide. The IriShield iris sensor accepted no impostor in 378 pairs and 98\,\% of genuine pairs without glasses, but only about half with them, so signatories remove glasses at the vault. Templates are stored only after a keyed, revocable transform with one key per person and zone, which costs no accuracy, makes the suite and vault databases unlinkable and allows deletion by discarding a salt; a stolen key and template together still break it, so the keys live in an HSM and matching runs on the server. Fairness by sex and age shows no significant FNMR gap but a higher FMR within women. Presentation attack detection is specified as an acceptance test, not yet run. The system costs \EUR19\,635, within the \EUR20\,000 budget.
 
-\clearpage
-{\small\tableofcontents}
+\vspace{6mm}
+
+{\small\setcounter{tocdepth}{1}\tableofcontents}
 
 \clearpage
 \pagenumbering{arabic}
 \input{body}
 
+{\small
 \begin{thebibliography}{99}
 \setlength{\itemsep}{1pt}
 \bibitem{report2} Group 1. \textit{Report 2 --- System Architecture}. Biometrics (41788), Universidade de Aveiro, 2026.
@@ -137,8 +149,9 @@ Report 2 defined the architecture of FinCorp's card-free access system: \textbf{
 \bibitem{iso19795} ISO/IEC 19795-1. \textit{Biometric performance testing and reporting, Part 1: Principles and framework}.
 \bibitem{iso30107} ISO/IEC 30107-3. \textit{Biometric presentation attack detection, Part 3: Testing and reporting}.
 \bibitem{iso24745} ISO/IEC 24745. \textit{Biometric information protection}.
-\bibitem{gdpr} European Union. \textit{Regulation (EU) 2016/679 (General Data Protection Regulation)}, Articles 5, 9, 17, 25 and 35.
+\bibitem{gdpr} European Union. \textit{Regulation (EU) 2016/679 (General Data Protection Regulation)}, Articles 6, 9, 17, 22, 25, 33 and 35.
 \bibitem{law58} Assembleia da Rep\'ublica. \textit{Lei n.\textordmasculine{} 58/2019, de 8 de agosto} (execution of the GDPR in Portugal), Article 28.
 \end{thebibliography}
+}
 
 \end{document}

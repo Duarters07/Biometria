@@ -42,3 +42,6 @@ Presentations/Presentation_03/canva/rops_*.json
 Presentations/Presentation_03/canva/align_*.json
 Presentations/Presentation_03/canva/design_content.json
 Presentations/Presentation_03/canva/elements.txt
+
+# Report figures with photos of hands (consent: never in git). Kept locally for the LaTeX build.
+Reports/Report_03/imgs/rd920_roi_valleys.png
